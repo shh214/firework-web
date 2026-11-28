@@ -90,15 +90,23 @@
     const explanationIndices = new Set(colorExplanation.slots.map(({ index }) => index));
     const explanationOrder = circleOrder.filter(index => explanationIndices.has(index));
     const remainingCircles = circleOrder.filter(index => !explanationIndices.has(index));
-    // The river depicts Boston itself. Use only photos originally taken there,
-    // starting from their positions in the third act.
-    const bostonCity = originalCircles.cities.findIndex(([name]) => name === "Boston");
-    const bostonPhotos = new Set(originalCircles.circles.filter(([, city]) => city === bostonCity).map(([id]) => id));
+    // The timeline and river use the photos originally taken in Boston.
+    const bostonCity = bubbles.cities.findIndex(([name]) => name === "Boston");
+    const originalBoston = originalCircles.cities.findIndex(([name]) => name === "Boston");
+    const bostonPhotos = new Set(originalCircles.circles.filter(([, city]) => city === originalBoston).map(([id]) => id));
     const bostonRiver = window.createBostonRiver(
       document.getElementById("boston-river"),
-      bubbles.circles.filter(([id]) => bostonPhotos.has(id)),
+      bubbles.circles.filter(([, city]) => city === bostonCity),
+      bostonPhotos,
       bubbles.palette,
-      projectCircleField,
+      id => {
+        const index = photoIndex.get(id);
+        return [fireworkPositions[index * 2], fireworkPositions[index * 2 + 1], endFrame[index * 6 + 2] / 2];
+      },
+      bubbles.alpha,
+      reducedMotion,
+      requestDraw,
+      readingTime,
     );
     const cityMotion = { focus: 0, firework: 0, blend: 1 };
     const outgoingCityFrame = new Float32Array(frame.length);
@@ -226,11 +234,13 @@
     }
 
     function moveBetweenActs(enter) {
+      const continuous = selectedCity === bostonCity;
       cityReadyAt = Infinity;
       if (enter) {
         cityStep = "later";
         showNextActCity();
         nextAct.hidden = false;
+        if (continuous) bostonRiver.advance(1);
       }
       scrollBetweenScenes(enter ? () => nextAct.offsetTop : cityScrollTop, () => {
         if (enter) {
@@ -240,17 +250,17 @@
           hideNextAct();
           axis.focus({ preventScroll: true });
         }
-      });
+      }, continuous);
     }
 
-    function scrollBetweenScenes(destination, onArrival) {
+    function scrollBetweenScenes(destination, onArrival, immediate = false) {
       function finish() {
         pageTween = null;
         onArrival();
         requestDraw();
       }
       const from = window.scrollY;
-      if (reducedMotion.matches || Math.abs(from - destination()) <= 1) {
+      if (immediate || reducedMotion.matches || Math.abs(from - destination()) <= 1) {
         scrollPage(destination());
         finish();
         return;
@@ -265,19 +275,23 @@
 
     function handlesCityScroll(direction) {
       if (selectedCity < 0) return false;
-      return !!pageTween || cityStep !== "later"
+      return !!pageTween || selectedCity === bostonCity || cityStep !== "later"
         || (direction < 0 ? window.scrollY <= nextAct.offsetTop + 1 : !canAdvanceCity(1));
     }
 
-    function canAdvanceCity(direction) {
-      return !pageTween && cityMotion.blend === 1 && cityStep !== "clearing"
-        && (direction < 0 || performance.now() >= cityReadyAt);
+    function canAdvanceCity(direction, continuingReturn) {
+      const sceneReady = direction < 0 ? !continuingReturn || cityReadyAt !== Infinity
+        : performance.now() >= cityReadyAt;
+      return !(selectedCity === bostonCity && cityStep === "later" && !bostonRiver.ready(direction, continuingReturn))
+        && !pageTween && cityMotion.blend === 1 && cityStep !== "clearing"
+        && sceneReady;
     }
 
     function advanceCity(direction) {
       if (!canAdvanceCity(direction)) return;
       if (cityStep === "later") {
-        if (direction < 0) moveBetweenActs(false);
+        if (selectedCity === bostonCity && (direction > 0 || !bostonRiver.atStart)) bostonRiver.advance(direction);
+        else if (direction < 0) moveBetweenActs(false);
       } else if (cityStep === "columns") {
         if (direction > 0) playFirework(true);
         else if (cityMotion.firework === 0) clearCity();
@@ -294,7 +308,7 @@
       if (Math.abs(delta) > 1 && (cityStep !== "later" || delta < 0 || !canAdvanceCity(1))) {
         // Also handle native scroll that arrives without a cancelable gesture.
         scrollPage(top);
-        advanceCity(Math.sign(delta));
+        if (cityStep !== "later" || selectedCity !== bostonCity) advanceCity(Math.sign(delta));
       }
       return true;
     }
@@ -468,7 +482,11 @@
     function draw() {
       requested = false;
       const nextTop = nextAct.hidden ? Infinity : nextAct.getBoundingClientRect().top;
-      bostonRiver.draw(nextTop);
+      const bostonAxisOpacity = bostonRiver.draw(axisHeight);
+      if (cityStep === "later" && selectedCity === bostonCity && bostonRiver.atStart) {
+        moveBetweenActs(false);
+        return;
+      }
       startCityReadingWhenShown();
       const { matrixTravel: t, matrixOpacity, pointOpacity, cityArrival } = colorExplanation.readFrame();
       const placement = clamp01(cityArrival / cityPlacementEnd);
@@ -478,7 +496,7 @@
       const namesOpacity = (1 - explorer.progress) * smooth((t - .79) / .20) * matrixOpacity;
       names.style.opacity = String(namesOpacity);
       names.setAttribute("aria-hidden", String(namesOpacity === 0));
-      axis.style.opacity = String(reveal);
+      axis.style.opacity = String(reveal * bostonAxisOpacity);
       axis.inert = !colorExplanation.scroll.atCities || cityArrival < 1;
       entries.hidden = selectedCity >= 0 || axis.inert;
       if (nextTop <= 0) return;

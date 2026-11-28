@@ -19,18 +19,15 @@
   const galleryStep = 2;
   const wheelThreshold = 140;
   const cityWheelThreshold = 48;
-  const reverseWheelThreshold = 440;
-  const reverseWheelEventLimit = 80;
-  const wheelAccumulationGap = 500;
 
   function createChapterScroll(showStep, cityEntry, readingTime) {
     let start, end;
     let step = -1, readyAt = 0;
-    let lastWheel = -Infinity, wheelDirection = 0, wheelDistance = 0;
-    let touch;
     const isAnchored = () => step <= galleryStep;
     const anchor = () => step < 0 ? 0 : Math.round(start + (end - start) * step / galleryStep);
-    const canAdvance = (direction, now = performance.now()) => direction < 0 || now >= readyAt;
+    const canAdvance = (direction, continuingReturn) => direction < 0
+      ? !continuingReturn || readyAt !== Infinity
+      : performance.now() >= readyAt;
 
     function scrollTo(top) {
       if (Math.abs(window.scrollY - top) >= 1) window.scrollTo({ top, behavior: "instant" });
@@ -39,7 +36,6 @@
     function select(next, immediate = false) {
       step = next;
       readyAt = step === -1 && immediate ? 0 : Infinity;
-      wheelDistance = 0;
       showStep(step, immediate);
       if (isAnchored()) scrollTo(anchor());
     }
@@ -70,79 +66,13 @@
     }
 
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("wheel", event => {
-      if (start === undefined || event.defaultPrevented || event.ctrlKey || event.metaKey
-          || Math.abs(event.deltaX) > Math.abs(event.deltaY) || !event.deltaY) return;
-      const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1);
-      const direction = Math.sign(delta);
-      const distance = Math.abs(delta);
-      const now = performance.now();
-      const inCityEntry = !isAnchored() && cityEntry.handlesScroll(direction);
-      if (!isAnchored() && !inCityEntry) {
-        if (entersFromCities(direction, distance)) {
-          event.preventDefault();
-          advance(direction);
-        }
-        return;
-      }
-      if (step === -1 && direction < 0) return;
-      event.preventDefault();
-      // Count wheel input only after the reading interval. Continuing to roll
-      // can advance the chapter, but input from the interval cannot build up.
-      if (!(inCityEntry ? cityEntry.canAdvance(direction) : canAdvance(direction, now))) {
-        wheelDistance = 0;
-        return;
-      }
-      if (now - lastWheel > wheelAccumulationGap || direction !== wheelDirection) wheelDistance = 0;
-      lastWheel = now;
-      wheelDirection = direction;
-      // A large reverse wheel event should not count as a whole screen.
-      wheelDistance += direction < 0 ? Math.min(distance, reverseWheelEventLimit) : distance;
-      const threshold = direction < 0 ? reverseWheelThreshold : inCityEntry ? cityWheelThreshold : wheelThreshold;
-      if (wheelDistance < threshold) return;
-      wheelDistance = 0;
-      if (inCityEntry) cityEntry.advance(direction);
-      else advance(direction);
-    }, { passive: false });
-
-    window.addEventListener("touchstart", event => {
-      const finger = event.touches[0];
-      touch = event.touches.length === 1 ? { x: finger.clientX, y: finger.clientY, used: false } : null;
-    }, { passive: true });
-    window.addEventListener("touchmove", event => {
-      if (start === undefined || !touch || event.touches.length !== 1) return;
-      const finger = event.touches[0];
-      const delta = touch.y - finger.clientY;
-      const distance = Math.abs(delta);
-      if (!touch.used && (distance <= Math.abs(finger.clientX - touch.x) || !distance)) return;
-      const direction = Math.sign(delta);
-      const inCityEntry = !isAnchored() && cityEntry.handlesScroll(direction);
-      if (!touch.used && (step === -1 && direction < 0
-          || !isAnchored() && !inCityEntry && !entersFromCities(direction, distance))) return;
-      if (!event.cancelable) return;
-      event.preventDefault();
-      if (touch.used || distance < 48) return;
-      touch.used = true;
-      if (inCityEntry) cityEntry.advance(direction);
-      else advance(direction);
-    }, { passive: false });
-
-    window.addEventListener("keydown", event => {
-      if (start === undefined || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
-      const control = event.target.closest?.("button, a, input, textarea, select, [contenteditable]");
-      if (control && (event.key === " " || !control.matches(".city-axis-city, .color-slot"))) return;
-      const direction = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[event.key]
-        ?? (event.key === " " ? (event.shiftKey ? -1 : 1) : 0);
-      if (!direction) return;
-      const distance = event.key.startsWith("Arrow") ? 40 : window.innerHeight;
+    window.bindSceneGestures((direction, distance, continuingReturn) => {
+      if (start === undefined) return null;
       if (!isAnchored() && cityEntry.handlesScroll(direction)) {
-        event.preventDefault();
-        if (!event.repeat) cityEntry.advance(direction);
-        return;
+        return { ready: cityEntry.canAdvance(direction, continuingReturn), advance: cityEntry.advance, threshold: cityWheelThreshold };
       }
-      if (step === -1 && direction < 0 || !isAnchored() && !entersFromCities(direction, distance)) return;
-      event.preventDefault();
-      if (!event.repeat) advance(direction);
+      if (!isAnchored() && !entersFromCities(direction, distance) || step === -1 && direction < 0) return null;
+      return { ready: canAdvance(direction, continuingReturn), advance, threshold: wheelThreshold };
     });
 
     return {
