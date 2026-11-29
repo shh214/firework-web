@@ -2,9 +2,9 @@
 
 用 HTTP 服务打开 [预览页](index.html)，可在照片色圆、填充范围和纯底图之间切换。
 
-两幕画框比例均为 1486 × 858。色圆沿用波士顿的岸线避让和大小排序，局部两端逐渐疏开，全景填充选定水面。每个色圆对应一张照片，颜色取自原有照片数据。图中标注的是用于色圆排布的区域，逐年精确发射位置以能核实的活动资料为准。
+两幕画框比例均为 1486 × 858。色圆沿用波士顿的岸线避让和大小排序，局部和全景遇到人工截线时，色圆沿截线逐渐疏开。全景保留该城市全部照片对应的色圆。每个色圆对应一张照片，颜色取自原有照片数据。图中标注的是用于色圆排布的区域，逐年精确发射位置以能核实的活动资料为准。
 
-两幕的 SVG 取景框与水域路径见 `regions.js`。路径使用各幕底图的 SVG 坐标。更新水域路径后，在本目录运行 `node build-circles.cjs` 重新生成 `circles.js`。底图使用 EPSG:3857 和 2026 年 11 月 22 日的地图瓦片快照。[OpenFreeMap](https://openfreemap.org/) · [© OpenMapTiles](https://openmaptiles.org/) · [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+两幕的 SVG 取景框与水域路径见 `regions.js`。路径使用各幕底图的 SVG 坐标。`circle-tapers.cjs` 记录人工截线及其向水面内部的密度过渡宽度。更新水域路径或截线后，在本目录运行 `node build-circles.cjs` 重新生成 `circles.js`。底图使用 EPSG:3857 和 2026 年 11 月 22 日的地图瓦片快照。[OpenFreeMap](https://openfreemap.org/) · [© OpenMapTiles](https://openmaptiles.org/) · [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
 
 ## 选址与资料
 

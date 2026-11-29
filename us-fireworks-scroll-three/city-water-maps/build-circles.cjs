@@ -1,6 +1,7 @@
 // Run with Node after updating regions.js. Uses the same packing as the Boston story.
 const fs = require("node:fs");
 const path = require("node:path");
+const circleTapers = require("./circle-tapers.cjs");
 
 global.window = {};
 global.Path2D = class {};
@@ -34,7 +35,31 @@ function pointAxis(points) {
   return point => point.x * dx + point.y * dy;
 }
 
-function layout(scene, sources, local) {
+function smoothDensity(progress) {
+  const t = Math.min(1, Math.max(0, progress));
+  return t * t * (3 - 2 * t);
+}
+
+function densityAtCuts(cuts, startX, startY, scale) {
+  const edges = cuts.flatMap(({ depth, points }) => points.slice(1).map(([endX, endY], index) => {
+    const [x, y] = points[index];
+    const dx = (endX - x) * scale, dy = (endY - y) * scale;
+    return { x: (x - startX) * scale, y: (y - startY) * scale, dx, dy, depth: depth * scale };
+  }));
+  return ({ x, y, r = 0 }) => {
+    let progress = 1;
+    for (const edge of edges) {
+      const dx = x - edge.x, dy = y - edge.y;
+      const projection = (dx * edge.dx + dy * edge.dy) / (edge.dx ** 2 + edge.dy ** 2);
+      const along = Math.min(1, Math.max(0, projection));
+      const distance = Math.hypot(dx - along * edge.dx, dy - along * edge.dy);
+      progress = Math.min(progress, (distance - .45 * r) / edge.depth);
+    }
+    return smoothDensity(progress);
+  };
+}
+
+function layout(scene, sources, local, cuts) {
   const [startX, startY, width] = scene.viewBox;
   const scale = 1486 / width;
   const rings = [...scene.waterPath.matchAll(/M([^Z]+)Z/g)].map(([, coordinates]) => coordinates
@@ -60,13 +85,17 @@ function layout(scene, sources, local) {
     row++;
   }
   const along = pointAxis(candidates);
-  const targets = reachTargets(candidates, sources.length, along);
+  const edgeDensity = cuts && densityAtCuts(cuts, startX, startY, scale);
+  // Allocate every photograph in the overview while leaving fewer positions near cut edges.
+  const packingCandidates = !local && edgeDensity ? candidates.filter(point =>
+    keepByDensity(`${point.x.toFixed(1)},${point.y.toFixed(1)}`, edgeDensity(point) ** 2)) : candidates;
+  const targets = reachTargets(packingCandidates, sources.length, along);
   targets.sort((a, b) => a.reachClearance - b.reachClearance || a.clearance - b.clearance);
   const sumAreas = sources.reduce((sum, source) => sum + Math.PI * source.radius ** 2, 0);
   let radiusScale = Math.sqrt(waterArea * (local ? .55 : .43) / sumAreas);
   let positions;
   for (let attempt = 0; attempt < 5 && !positions; attempt++) {
-    positions = place(sources, targets, candidates, radiusScale, .55);
+    positions = place(sources, targets, packingCandidates, radiusScale, .55);
     radiusScale *= .87;
   }
   if (!positions) throw new Error("The photos could not fit the " + scene.name + " water area.");
@@ -77,8 +106,8 @@ function layout(scene, sources, local) {
   return positions.filter(point => {
     if (!local) return true;
     const distance = Math.min(along(point) - start, end - along(point));
-    const progress = Math.min(1, Math.max(0, distance / taper));
-    return keepByDensity(point.source.id, progress * progress * (3 - 2 * progress));
+    const density = edgeDensity ? edgeDensity(point) : smoothDensity(distance / taper);
+    return keepByDensity(point.source.id, density);
   }).map(({ source, x, y, r }) => [source.id, round(startX + x / scale), round(startY + y / scale), round(r / scale), data.palette[source.family]]);
 }
 
@@ -89,7 +118,8 @@ for (const city of maps) {
     .map(([id, , , , radius, family]) => ({ id, radius, family }))
     .sort((a, b) => a.radius - b.radius);
   if (!sources.length) throw new Error("Missing photos for " + city.city);
-  result[city.slug] = city.scenes.map((scene, index) => layout(scene, sources, index === 0));
+  result[city.slug] = city.scenes.map((scene, index) =>
+    layout(scene, sources, index === 0, circleTapers[city.slug]?.[index === 0 ? "local" : "overview"]));
   console.log(city.city, result[city.slug].map(dots => dots.length).join(" / "));
 }
 const circles = { opacity: data.alpha * .77, cities: result };
