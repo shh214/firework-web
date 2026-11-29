@@ -1,0 +1,120 @@
+// Run with Playwright installed: node tests/city-water-scenes.cjs [city-slug ...]
+const assert = require("node:assert/strict");
+const path = require("node:path");
+const { pathToFileURL } = require("node:url");
+const { chromium } = require("playwright");
+
+global.window = {};
+require("../us-fireworks-scroll-three/circle-layout.js");
+require("../us-fireworks-scroll-three/assets/photo-captions.js");
+require("../us-fireworks-scroll-three/city-water-stories.js");
+require("../us-fireworks-scroll-three/city-water-maps/regions.js");
+
+const source = window.FIREWORK_CIRCLES;
+const enabled = window.FIREWORK_WATER_STORY_CITIES;
+const requested = process.argv.slice(2);
+const cities = window.FIREWORK_CITY_WATER_MAPS.filter(city => enabled.has(city.slug)
+  && (!requested.length || requested.includes(city.slug)));
+assert.equal(cities.length, requested.length || enabled.size, "Each requested city must have an enabled map story");
+
+const anyDots = canvas => canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data
+  .some((value, i) => i % 4 === 3 && value > 48);
+
+async function checkCity(browser, city) {
+  const page = await browser.newPage({ reducedMotion: "reduce", viewport: { width: 1120, height: 760 } });
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  try {
+    const url = pathToFileURL(path.join(__dirname, "../us-fireworks-scroll-three/index.html"));
+    await page.goto(url.href);
+    const button = page.getByRole("button", { name: city.city, exact: true });
+    await button.waitFor({ state: "attached", timeout: 10000 });
+    for (let step = 0; step < 12 && await page.locator("#axis").evaluate(el => el.inert); step++) {
+      await page.keyboard.press("PageDown");
+      await page.waitForTimeout(850);
+    }
+    await button.click({ timeout: 5000 });
+    await page.waitForTimeout(650);
+    await page.keyboard.press("PageDown"); // The selected city's firework.
+    await page.waitForTimeout(650);
+    await page.keyboard.press("PageDown");
+    const years = page.locator(".boston-year-labels");
+    const map = page.locator(".boston-river-map-details");
+    const local = page.locator(".boston-river-map-local img");
+    const overview = page.locator(".boston-river-overview");
+    const dots = page.locator(".boston-river-circles");
+    await page.waitForFunction(() => document.querySelector(".boston-year-labels").style.opacity === "1");
+    const cityIndex = source.cities.findIndex(([name]) => name === city.city);
+    const counts = new Map();
+    for (const [id, index] of source.circles) {
+      const year = window.FIREWORK_PHOTO_CAPTIONS[id]?.[1];
+      if (index === cityIndex && Number.isInteger(year)) counts.set(year, (counts.get(year) ?? 0) + 1);
+    }
+    const start = Math.min(...counts.keys()), end = Math.max(...counts.keys());
+    const labels = await years.locator("li").evaluateAll(items => items.map(item => item.getAttribute("aria-label")));
+    assert.deepEqual(labels, Array.from({ length: end - start + 1 }, (_, i) => {
+      const year = start + i, count = counts.get(year) ?? 0;
+      return year + ", " + count + (count === 1 ? " photograph" : " photographs");
+    }));
+    assert.match(await years.getAttribute("aria-label"), /by capture year$/);
+    await page.keyboard.press("PageDown");
+    await page.waitForTimeout(200);
+    assert.equal(await years.evaluate(el => el.style.opacity), "1", "The year scene must retain its reading time");
+    await page.waitForTimeout(350);
+    await page.keyboard.press("PageDown");
+    await page.waitForFunction(() => document.querySelector(".boston-year-labels").style.opacity === "0");
+    assert.equal(await map.evaluate(el => el.style.opacity), "0");
+    assert.ok(await dots.evaluate(anyDots), "The water layout must appear before its map");
+    await page.waitForTimeout(650);
+    await page.keyboard.press("PageDown");
+    await page.waitForFunction(() => document.querySelector(".boston-river-map-details").style.opacity === "1");
+    const localBox = await map.boundingBox();
+    const localAsset = "city-water-maps/" + (city.scenes[0].basemap ?? city.basemap);
+    assert.equal(await local.getAttribute("src"), localAsset);
+    assert.ok(await local.evaluate(img => img.complete && img.naturalWidth > 0));
+    await page.waitForTimeout(650);
+    await page.keyboard.press("PageDown");
+    await page.waitForFunction(() => document.querySelector(".boston-river-overview").getAttribute("aria-hidden") === "false");
+    assert.deepEqual(await map.boundingBox(), localBox);
+    const overviewAsset = "city-water-maps/" + (city.scenes[1].basemap ?? city.basemap);
+    assert.equal(await overview.getAttribute("src"), overviewAsset);
+    assert.ok(await overview.evaluate(img => img.complete && img.naturalWidth > 0));
+    assert.ok(await dots.evaluate(anyDots));
+
+    // An upward wheel burst crosses the overview, local map, circles, and years in order.
+    const visited = await page.evaluate(async () => {
+      const act = document.getElementById("next-act");
+      const map = document.querySelector(".boston-river-map-details");
+      const yearLabels = document.querySelector(".boston-year-labels");
+      const localImage = document.querySelector(".boston-river-map-local");
+      const seen = new Set();
+      const deadline = performance.now() + 4500;
+      while (!act.hidden && performance.now() < deadline) {
+        if (yearLabels.style.opacity === "1") seen.add("years");
+        else if (map.style.opacity === "0") seen.add("circles");
+        else if (localImage.style.opacity === "1") seen.add("local");
+        window.dispatchEvent(new WheelEvent("wheel", { deltaY: -200, cancelable: true }));
+        await new Promise(resolve => setTimeout(resolve, 65));
+      }
+      if (act.hidden) seen.add("firework");
+      return [...seen];
+    });
+    assert.deepEqual(visited, ["local", "circles", "years", "firework"]);
+    assert.deepEqual(errors, []);
+    console.log(city.city + " passed · " + labels.length + " year labels · years, circles, local map, overview, and return");
+  } finally {
+    await page.close();
+  }
+}
+
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROME_PATH,
+    args: ["--allow-file-access-from-files", "--enable-unsafe-swiftshader"],
+  });
+  try {
+    for (const city of cities) await checkCity(browser, city);
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });

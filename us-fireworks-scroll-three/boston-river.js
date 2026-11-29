@@ -2,73 +2,67 @@
   "use strict";
 
   const mapWidth = 1486;
+  const mapHeight = 858;
+  const sceneDurations = [1100, 1500, 850, 2100];
   const radiusScale = 1.4;
-  const endPadding = 24;
-  const circleGap = .35;
+  const { createArea, reachTargets, place, keepByDensity } = window.FireworkWaterCircles;
   const fallDuration = .82;
+  const localEnds = [
+    { x: 400, y: 550, dx: 1, dy: .31, length: 172 },
+    { x: 1115, y: 121, dx: -.5, dy: 1, length: 171 },
+  ];
   const clamp = value => Math.min(1, Math.max(0, value));
   const mix = (from, to, amount) => from + (to - from) * amount;
   const smooth = value => value * value * (3 - 2 * value);
   const phase = (progress, start, end) => smooth(clamp((progress - start) / (end - start)));
+
+  function showInRiver(id, x, y) {
+    // Measure each end along the local direction of the river.
+    const density = Math.min(...localEnds.map(end => phase((x - end.x) * end.dx + (y - end.y) * end.dy, 0, end.length)));
+    return keepByDensity(id, density);
+  }
+
   const rings = window.BOSTON_WATER;
   const [mainRiver, ...islands] = rings;
+  const overview = window.BOSTON_RIVER_OVERVIEW;
+  const overviewFit = mapWidth / overview.frame.width;
   // Bounds of the two end caps in the main ring's SVG coordinates.
   const eastCapStart = 127;
   const eastCapEnd = 143;
   const westCap = mainRiver.length - 1;
-  const eastBank = Math.max(...mainRiver.map(([x]) => x));
-  const southBank = Math.max(...mainRiver.map(([, y]) => y));
-  const edges = rings.flatMap((ring, ringIndex) => ring.map(([x, y], i) => {
-    const [endX, endY] = ring[(i + 1) % ring.length];
-    const dx = endX - x, dy = endY - y;
-    const endCap = ringIndex === 0 && (i === westCap || (i >= eastCapStart && i < eastCapEnd));
-    return { x, y, dx, dy, lengthSquared: dx * dx + dy * dy, endCap };
-  }));
-
-  function distanceToBank(x, y) {
-    let inside = false;
-    let nearest = Infinity;
-    let nearestCap = Infinity;
-    for (const edge of edges) {
-      const offsetX = x - edge.x, offsetY = y - edge.y;
-      if ((edge.y > y) !== (edge.y + edge.dy > y) && offsetX < edge.dx * offsetY / edge.dy) {
-        inside = !inside;
-      }
-      const along = clamp((offsetX * edge.dx + offsetY * edge.dy) / edge.lengthSquared);
-      const gapX = offsetX - along * edge.dx, gapY = offsetY - along * edge.dy;
-      const squared = gapX * gapX + gapY * gapY;
-      nearest = Math.min(nearest, squared);
-      if (edge.endCap) nearestCap = Math.min(nearestCap, squared);
-    }
-    return inside ? Math.min(Math.sqrt(nearest), Math.sqrt(nearestCap) - endPadding) : -Math.sqrt(nearest);
-  }
-
   const path = points => "M" + points.map(point => point.join(",")).join("L");
   const closedPath = ring => path(ring) + "Z";
-  const water = new Path2D(rings.map(closedPath).join(" "));
+
+  const water = createArea(rings, i => i === westCap || (i >= eastCapStart && i < eastCapEnd), 24);
+  const overviewWater = createArea(overview.rings);
   const shoreline = [
     path(mainRiver.slice(0, eastCapStart + 1)),
     path(mainRiver.slice(eastCapEnd)),
     ...islands.map(closedPath),
   ].join(" ");
 
-  function sampleWater(count) {
+  function sampleWater(count, area, wide) {
+    const { eastBank, northBank, southBank, distanceToBank } = area;
     // Use staggered rows to cover narrow bends as well as the main basin.
     function grid(spacing) {
       const points = [];
       let row = 0;
-      for (let y = 8; y < southBank; y += spacing * Math.sqrt(3) / 2) {
+      for (let y = wide ? northBank : 8; y < southBank; y += spacing * Math.sqrt(3) / 2) {
         let column = 0;
         for (let x = 8 + (row % 2) * spacing / 2; x < eastBank; x += spacing) {
           const phase = row * 2.399 + column++ * 4.147;
           const px = x + Math.sin(phase) * spacing * .24;
           const py = y + Math.cos(phase * 1.17) * spacing * .24;
           const clearance = distanceToBank(px, py);
-          if (clearance >= 4) points.push({ x: px, y: py, clearance });
+          if (clearance >= (wide ? 1 : 4)) points.push({ x: px, y: py, clearance });
         }
         row++;
       }
       return points;
+    }
+    if (wide) {
+      const candidates = grid(3.5);
+      return { targets: reachTargets(candidates, count), candidates };
     }
     let low = 12, high = 24;
     let points = grid(low);
@@ -86,76 +80,125 @@
     return { targets, candidates: grid(6) };
   }
 
-  function layoutRiver(records, palette) {
+  function layoutRiver(records, palette, area = water) {
+    const wide = area === overviewWater;
     const byHorizontalPosition = (a, b) => a.x - b.x || a.y - b.y;
     const sources = records.map(([id, , x, y, radius, family], drawOrder) => (
       { id, x, y, radius, family, drawOrder }
     )).sort(byHorizontalPosition);
-    const { targets, candidates } = sampleWater(sources.length);
-    targets.sort(byHorizontalPosition);
-    const ranked = sources.map((source, i) => ({ source, i })).sort((a, b) => b.source.radius - a.source.radius);
-    const available = candidates.map(target => ({ ...target, neighbors: [] }));
-    const nodes = ranked.map(({ source, i }) => {
-      const r = source.radius * radiusScale;
-      const preferred = targets[i];
-      // Give larger circles suitably wide parts of the river first.
-      let best = -1;
-      let bestScore = Infinity;
-      available.forEach((candidate, index) => {
-        if (candidate.clearance < r + 1) return;
-        if (candidate.neighbors.some(neighbor => neighbor.radius + r + circleGap > neighbor.distance)) return;
-        const score = (candidate.x - preferred.x) ** 2 + (candidate.y - preferred.y) ** 2;
-        if (score < bestScore) {
-          best = index;
-          bestScore = score;
-        }
-      });
-      if (best < 0) throw new Error("No river target can fit a Boston circle.");
-      const [target] = available.splice(best, 1);
-      for (const candidate of available) {
-        const distance = Math.hypot(target.x - candidate.x, target.y - candidate.y);
-        if (distance < 2 * r + circleGap) candidate.neighbors.push({ radius: r, distance });
-      }
-      return {
-        source, r, color: palette[source.family], x: target.x, y: target.y,
-      };
-    });
-    nodes.sort((a, b) => a.y + .16 * a.x - b.y - .16 * b.x);
-    nodes.forEach((node, i) => { node.arrival = mix(fallDuration, 1, i / Math.max(1, nodes.length - 1)); });
+    const { targets, candidates } = sampleWater(sources.length, area, wide);
+    if (wide) {
+      sources.sort((a, b) => a.radius - b.radius);
+      targets.sort((a, b) => a.reachClearance - b.reachClearance || a.clearance - b.clearance);
+    } else {
+      targets.sort(byHorizontalPosition);
+    }
+    const scale = radiusScale * (wide ? overview.nearScale[0] * overviewFit : 1);
+    const nodes = place(sources, targets, candidates, scale, wide ? .45 : 1);
+    if (!nodes) throw new Error("No river target can fit a Boston circle.");
+    for (const node of nodes) {
+      node.color = palette[node.source.family];
+      node.visible = wide || showInRiver(node.source.id, node.x, node.y);
+    }
     return nodes.sort((a, b) => a.source.drawOrder - b.source.drawOrder);
   }
 
-  window.createBostonRiver = (section, records, bostonPhotos, palette, getFireworkDot, opacity, reducedMotion, requestDraw, readingTime) => {
+  const bostonProfile = {
+    localSrc: "assets/boston-charles-river-black-white.svg?v=boston-river-fit",
+    overviewSrc: "assets/boston-overview.svg?v=boston-river-fit",
+    localAlt: "The Charles River between Boston and Cambridge.",
+    overviewAlt: "The Charles River through Cambridge and Boston toward Boston Harbor.",
+    localFrame: [0, 0, mapWidth, mapHeight], overviewFrame: overview.frame,
+    nearOrigin: overview.nearOrigin, nearScale: overview.nearScale,
+    localMask: water.mask, overviewMask: overviewWater.mask,
+    localLayout: layoutRiver,
+    overviewLayout: (records, palette) => layoutRiver(records, palette, overviewWater),
+    shoreline,
+  };
+
+  window.createCityWaterStory = (section, palette, getFireworkDot, opacity, reducedMotion, requestDraw, readingTime) => {
     const viewport = section.querySelector(".boston-river-viewport");
-    const localRecords = records.filter(([id]) => bostonPhotos.has(id));
-    const years = window.createBostonYearLayout(viewport.querySelector(".boston-year-labels"), localRecords, getFireworkDot);
+    const labels = viewport.querySelector(".boston-year-labels");
     const mapFrame = viewport.querySelector(".boston-river-map");
-    const map = mapFrame.querySelector("img");
-    const banks = mapFrame.querySelector(".boston-river-banks");
+    const mapDetails = mapFrame.querySelector(".boston-river-map-details");
+    const credits = viewport.querySelector(".boston-river-map-credits");
+    const mapCamera = mapDetails.querySelector(".boston-river-map-camera");
+    const localMap = mapCamera.querySelector(".boston-river-map-local");
+    const localImage = localMap.querySelector("img");
+    const banks = localMap.querySelector(".boston-river-banks");
+    const overviewMap = mapCamera.querySelector(".boston-river-overview");
     banks.querySelector("path").setAttribute("d", shoreline);
+    banks.querySelectorAll("linearGradient").forEach((gradient, index) => {
+      const { x, y, dx, dy, length } = localEnds[index];
+      const span = length / (dx * dx + dy * dy);
+      gradient.setAttribute("x1", x);
+      gradient.setAttribute("y1", y);
+      gradient.setAttribute("x2", x + dx * span);
+      gradient.setAttribute("y2", y + dy * span);
+    });
     const canvas = viewport.querySelector(".boston-river-circles");
-    const caption = viewport.querySelector(".boston-river-caption");
     const context = canvas.getContext("2d");
     const riverOpacity = opacity * .77;
-    let nodes, view, pointer, hovered;
+    let profile, records, localRecords, years;
+    let nodes, wideLayout, view, pointer, hovered;
+
+    function prepareLocal() {
+      if (nodes) return;
+      nodes = profile.localLayout(localRecords, palette);
+      const ordered = [...nodes].sort((a, b) => a.y + .16 * a.x - b.y - .16 * b.x);
+      ordered.forEach((node, i) => { node.arrival = mix(fallDuration, 1, i / Math.max(1, nodes.length - 1)); });
+    }
+
+    function configureMaps() {
+      const [nearX, nearY] = profile.nearOrigin;
+      const [nearScaleX, nearScaleY] = profile.nearScale;
+      const [left, top, width, height] = profile.localFrame;
+      Object.assign(localImage.style, {
+        left: `${-100 * left / width}%`, top: `${-100 * top / height}%`,
+        width: `${100 * mapWidth / width}%`, height: `${100 * mapHeight / height}%`,
+      });
+      Object.assign(overviewMap.style, {
+        left: `${-100 * nearX / nearScaleX / mapWidth}%`, top: `${-100 * nearY / nearScaleY / mapHeight}%`,
+        width: `${100 / nearScaleX}%`, height: `${100 / nearScaleY}%`,
+      });
+      if (localImage.getAttribute("src") !== profile.localSrc) localImage.src = profile.localSrc;
+      if (overviewMap.getAttribute("src") !== profile.overviewSrc) overviewMap.src = profile.overviewSrc;
+      localImage.alt = profile.localAlt;
+      overviewMap.alt = profile.overviewAlt;
+      banks.style.display = profile.shoreline ? "" : "none";
+      mapFrame.toggleAttribute("data-dim-map", profile === bostonProfile);
+    }
 
     function prepareRiver() {
-      if (!section.hidden) nodes ??= layoutRiver(localRecords, palette);
+      if (section.hidden) return;
+      prepareLocal();
+      if (!wideLayout) {
+        if (window.requestIdleCallback) window.requestIdleCallback(prepareOverview);
+        else setTimeout(prepareOverview, 0);
+      }
+    }
+
+    function prepareOverview() {
+      if (section.hidden || wideLayout) return;
+      const points = profile.overviewLayout(localRecords, palette);
+      wideLayout = { points, byId: new Map(points.map(node => [node.source.id, node])) };
     }
     let position = 0, destination = 0, animation, readyAt = 0;
     let lastPosition, lastWidth, lastHeight, lastRatio, lastReduced, lastAxisHeight;
 
     function ready(direction, continuingReturn) {
       if (direction < 0) return !continuingReturn || !animation;
-      return !animation && performance.now() >= readyAt;
+      const nextMap = destination === 2 ? localImage : destination === 3 ? overviewMap : null;
+      return !animation && performance.now() >= readyAt
+        && (!nextMap || nextMap.complete && nextMap.naturalWidth > 0);
     }
 
     function advance(direction) {
       if (!ready(direction)) return;
-      const next = Math.max(0, Math.min(2, destination + direction));
+      const next = Math.max(0, Math.min(sceneDurations.length, destination + direction));
       if (next === destination) return;
+      animation = { from: position, start: performance.now(), duration: sceneDurations[Math.min(destination, next)] };
       destination = next;
-      animation = { from: position, start: performance.now(), duration: Math.max(position, next) === 2 ? 1500 : 1100 };
       requestDraw();
     }
 
@@ -177,18 +220,25 @@
       context.clearRect(0, 0, width, height);
     }
 
-    function setVisible(visible) {
+    function setVisible(visible, selected) {
       section.hidden = !visible;
       lastPosition = undefined;
       animation = null;
       position = destination = readyAt = 0;
-      if (visible && !nodes) {
-        if (window.requestIdleCallback) window.requestIdleCallback(prepareRiver);
-        else setTimeout(prepareRiver, 0);
-      }
-      if (!visible) {
-        pointer = view = hovered = undefined;
-      }
+      pointer = view = hovered = undefined;
+      if (!visible) return;
+
+      profile = selected.profile ?? bostonProfile;
+      records = selected.records;
+      localRecords = records.filter(([id]) => selected.photos.has(id));
+      nodes = wideLayout = undefined;
+      labels.replaceChildren();
+      labels.hidden = true;
+      labels.setAttribute("aria-label", selected.name + " fireworks photographs by capture year");
+      years = window.createFireworkYearLayout(labels, localRecords, getFireworkDot);
+      configureMaps();
+      if (window.requestIdleCallback) window.requestIdleCallback(prepareRiver);
+      else setTimeout(prepareRiver, 0);
     }
 
     function draw(axisHeight) {
@@ -206,9 +256,9 @@
         } else requestDraw();
       }
       const yearProgress = clamp(position);
-      const progress = clamp(position - 1);
+      const time = clamp(position - 1);
       const split = smooth(yearProgress);
-      const axisOpacity = 1 - .66 * split * (1 - phase(progress, 0, .23));
+      const axisOpacity = (1 - .66 * split) * (1 - phase(time, 0, .3));
       const ratio = Math.min(devicePixelRatio || 1, 2);
       const reduced = reducedMotion.matches;
       if (position === lastPosition && width === lastWidth && height === lastHeight &&
@@ -224,12 +274,27 @@
       lastReduced = reduced;
       lastAxisHeight = axisHeight;
 
-      const time = clamp(progress / .88);
-      map.style.opacity = phase(time, .18, .65) * mix(1, .32, phase(time, .65, 1));
-      banks.style.opacity = phase(time, .42, .90);
-      const captionOpacity = phase(progress, .75, .94);
-      caption.style.opacity = captionOpacity;
-      caption.setAttribute("aria-hidden", String(captionOpacity === 0));
+      const mapOpacity = smooth(clamp(position - 2));
+      mapDetails.style.opacity = mapOpacity;
+      mapDetails.setAttribute("aria-hidden", String(mapOpacity === 0));
+      credits.hidden = mapOpacity === 0;
+      credits.style.opacity = mapOpacity;
+      const overviewProgress = clamp(position - 3);
+      const zoom = phase(overviewProgress, 0, .55);
+      const spread = phase(overviewProgress, .55, 1);
+      const [nearX, nearY] = profile.nearOrigin;
+      const [nearScaleX, nearScaleY] = profile.nearScale;
+      const fit = mapWidth / profile.overviewFrame.width;
+      const camera = {
+        x: (nearX - profile.overviewFrame.x) * fit * zoom,
+        y: (nearY - profile.overviewFrame.y) * fit * zoom,
+        sx: mix(1, nearScaleX * fit, zoom), sy: mix(1, nearScaleY * fit, zoom),
+      };
+      mapCamera.style.transform = `translate(${100 * camera.x / mapWidth}%, ${100 * camera.y / mapHeight}%) scale(${camera.sx}, ${camera.sy})`;
+      const localOpacity = 1 - phase(zoom, .02, .58);
+      localMap.style.opacity = localOpacity;
+      localMap.setAttribute("aria-hidden", String(localOpacity === 0));
+      overviewMap.setAttribute("aria-hidden", String(localOpacity !== 0));
 
       years.showLabels(phase(yearProgress, .23, 1) * (1 - phase(time, .02, .30)));
       if (position <= 1) {
@@ -238,13 +303,14 @@
         return axisOpacity;
       }
 
-      nodes ??= layoutRiver(localRecords, palette);
+      prepareLocal();
       const mapBounds = mapFrame.getBoundingClientRect();
       const viewportBounds = viewport.getBoundingClientRect();
       const mapX = mapBounds.left - viewportBounds.left;
       const mapY = mapBounds.top - viewportBounds.top;
       const scale = mapBounds.width / mapWidth;
-      view = { width, height, mapX, mapY, scale, time, reduced };
+      if (spread > 0) prepareOverview();
+      view = { width, height, mapX, mapY, scale, time, reduced, zoom, spread, camera };
       updateHover();
       renderCircles();
       return axisOpacity;
@@ -271,18 +337,18 @@
       const { width, height, mapX, mapY, scale, time, reduced } = view;
       const dissolve = reduced ? phase(time, .15, .85) : 1;
       clearCanvas(width, height);
+      if (view.zoom > 0) {
+        renderOverview();
+        return;
+      }
       context.save();
       context.translate(mapX, mapY);
       context.scale(scale, scale);
-      context.clip(water, "evenodd");
+      if (profile.localMask) context.clip(profile.localMask, "evenodd");
       for (const node of nodes) {
+        if (!node.visible) continue;
         if (reduced ? dissolve === 0 : time < node.arrival) continue;
-        paint(node.color, node.x, node.y, node.r, node === hovered ? 1 : riverOpacity * dissolve);
-        if (node === hovered) {
-          context.lineWidth = 1.25 / scale;
-          context.strokeStyle = "#fff";
-          context.stroke();
-        }
+        paintRiverDot(node, node.x, node.y, node.r, riverOpacity * dissolve, scale);
       }
       context.restore();
 
@@ -290,6 +356,10 @@
         if (reduced ? dissolve === 1 : time >= node.arrival) continue;
         const id = node.source.id;
         const yearPosition = years.position(id);
+        if (!node.visible) {
+          if (yearPosition) paint(node.color, ...yearPosition, opacity * (1 - phase(time, 0, .45)));
+          continue;
+        }
         const [sourceX, sourceY, sourceRadius] = yearPosition ?? getFireworkDot(id);
         const travel = reduced ? 0 : phase(time, node.arrival - fallDuration, node.arrival);
         // A photo without a known year appears only once it starts moving into the river.
@@ -302,6 +372,45 @@
       }
     }
 
+    function paintRiverDot(node, x, y, radius, alpha, scale) {
+      paint(node.color, x, y, radius, node === hovered ? 1 : alpha);
+      if (node === hovered) {
+        context.lineWidth = 1.25 / scale;
+        context.strokeStyle = "#fff";
+        context.stroke();
+      }
+    }
+
+    function renderOverview() {
+      const { mapX, mapY, scale, camera, spread } = view;
+      context.save();
+      context.translate(mapX, mapY);
+      context.scale(scale, scale);
+      context.beginPath();
+      context.rect(0, 0, mapWidth, mapHeight);
+      context.clip();
+      if (spread === 0) {
+        context.translate(camera.x, camera.y);
+        context.scale(camera.sx, camera.sy);
+        if (profile.localMask) context.clip(profile.localMask, "evenodd");
+        for (const node of nodes) {
+          if (node.visible) paint(node.color, node.x, node.y, node.r, riverOpacity);
+        }
+      } else if (spread === 1) {
+        if (profile.overviewMask) context.clip(profile.overviewMask, "evenodd");
+        for (const node of wideLayout.points) paintRiverDot(node, node.x, node.y, node.r, riverOpacity, scale);
+      } else {
+        for (const node of nodes) {
+          const target = wideLayout.byId.get(node.source.id);
+          const x = mix(camera.x + node.x * camera.sx, target.x, spread);
+          const y = mix(camera.y + node.y * camera.sy, target.y, spread);
+          const radius = mix(node.r * camera.sx, target.r, spread);
+          paint(node.color, x, y, radius, node.visible ? riverOpacity : riverOpacity * spread);
+        }
+      }
+      context.restore();
+    }
+
     function updateHover() {
       let node;
       if (pointer && view) {
@@ -310,8 +419,12 @@
         const y = pointer.y - bounds.top;
         const mapX = (x - view.mapX) / view.scale;
         const mapY = (y - view.mapY) / view.scale;
-        node = nodes.findLast(node => (view.reduced ? view.time >= .85 : node.arrival <= view.time) &&
-          (node.x - mapX) ** 2 + (node.y - mapY) ** 2 <= node.r ** 2);
+        const containsPointer = node => (node.x - mapX) ** 2 + (node.y - mapY) ** 2 <= node.r ** 2;
+        if (view.spread === 1) {
+          node = wideLayout.points.findLast(containsPointer);
+        } else if (view.zoom === 0) {
+          node = nodes.findLast(node => node.visible && (view.reduced ? view.time >= .85 : node.arrival <= view.time) && containsPointer(node));
+        }
       }
       if (hovered === node) return false;
       hovered = node;

@@ -212,10 +212,10 @@
   font-size: clamp(1.5rem, 4vw, 2.5rem);
   font-weight: 400;
 }
-#next-act[data-city="Boston"]:not([hidden]) {
+#next-act[data-water-scene]:not([hidden]) {
   display: block;
 }
-#next-act[data-city="Boston"] #next-act-title {
+#next-act[data-water-scene] #next-act-title {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -256,20 +256,41 @@
   position: relative;
   width: min(78vw, 1260px, 148vh);
   width: min(78vw, 1260px, 148dvh);
+  overflow: hidden;
+}
+.boston-river-map-details {
+  position: relative;
+  opacity: 0;
+  pointer-events: none;
 }
 .boston-river-map img {
   display: block;
   width: 100%;
   height: auto;
-  opacity: 0;
+}
+.boston-river-map[data-dim-map] img {
+  filter: brightness(.32);
+}
+.boston-river-map-camera {
+  position: relative;
+  transform-origin: top left;
+}
+.boston-river-map-local {
+  position: relative;
+  aspect-ratio: 1486 / 858;
+  overflow: hidden;
+}
+.boston-river-map-local img {
+  position: absolute;
+}
+.boston-river-overview {
+  position: absolute;
 }
 .boston-river-banks {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  opacity: 0;
-  pointer-events: none;
 }
 .boston-river-banks path {
   fill: none;
@@ -285,25 +306,15 @@
   height: 100%;
   pointer-events: none;
 }
-.boston-river-caption {
+.boston-river-map-credits {
   position: absolute;
-  inset: auto auto clamp(1.5rem, 5dvh, 3.5rem) clamp(1.25rem, 6vw, 6rem);
-  max-width: min(24rem, calc(100% - 2.5rem));
-  opacity: 0;
-  pointer-events: none;
+  inset: auto .75rem .65rem;
+  color: #a6a6a6;
+  font-size: .6875rem;
+  text-align: center;
 }
-.boston-river-caption h3 {
-  margin: 0 0 .4rem;
-  color: #f7f7f5;
-  font-size: clamp(1.35rem, 2.4vw, 2.25rem);
-  font-weight: 500;
-  letter-spacing: -.03em;
-}
-.boston-river-caption p {
-  margin: 0;
-  color: #b0b0aa;
-  font-size: .875rem;
-  line-height: 1.45;
+.boston-river-map-credits a {
+  color: inherit;
 }
 @media (max-width: 650px) {
   .boston-river-map { width: min(94vw, 148dvh); }

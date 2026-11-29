@@ -5471,8 +5471,4 @@
 <path d="M1467.89,762.03 1496.69,713.68"/>
 </g>
 </g>
-<g id="data-credit">
-<rect x="1169" y="838" width="317" height="20" fill="#000"/>
-<text x="1477" y="850" fill="#fff" font-family="Arial, sans-serif" font-size="10" text-anchor="end">OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors</text>
-</g>
 </svg>

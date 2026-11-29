@@ -3,7 +3,7 @@
 
   const goldenAngle = Math.PI * (3 - Math.sqrt(5));
 
-  window.createBostonYearLayout = (labels, records, getFireworkDot) => {
+  window.createFireworkYearLayout = (labels, records, getFireworkDot) => {
     const byYear = new Map();
     for (const [id] of records) {
       const year = window.FIREWORK_PHOTO_CAPTIONS?.[id]?.[1];
