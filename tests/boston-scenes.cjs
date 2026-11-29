@@ -78,7 +78,7 @@ const { chromium } = require("playwright");
     assert.equal(await map.evaluate(el => el.style.opacity), "0");
     assert.equal(await map.getAttribute("aria-hidden"), "true");
     assert.equal(await credits.isVisible(), false);
-    assert.equal(await page.locator("#axis").evaluate(el => el.style.opacity), "0");
+    assert.deepEqual(await page.locator("#axis").evaluate(el => [el.style.opacity, el.inert]), ["1", false]);
     const mapBounds = await map.boundingBox();
     assert.ok(Math.abs(mapBounds.width - page.viewportSize().width * .78) < 1);
     assert.ok(Math.abs(mapBounds.height - mapBounds.width * 858 / 1486) < 1);

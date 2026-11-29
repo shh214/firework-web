@@ -242,10 +242,10 @@
     }
 
     function draw(axisHeight) {
-      if (section.hidden) return 1;
+      if (section.hidden) return;
       const height = viewport.clientHeight;
       const width = viewport.clientWidth;
-      if (!height || !width) return 1;
+      if (!height || !width) return;
       if (animation) {
         const now = performance.now();
         const t = reducedMotion.matches ? 1 : clamp((now - animation.start) / animation.duration);
@@ -258,11 +258,10 @@
       const yearProgress = clamp(position);
       const time = clamp(position - 1);
       const split = smooth(yearProgress);
-      const axisOpacity = (1 - .66 * split) * (1 - phase(time, 0, .3));
       const ratio = Math.min(devicePixelRatio || 1, 2);
       const reduced = reducedMotion.matches;
       if (position === lastPosition && width === lastWidth && height === lastHeight &&
-          ratio === lastRatio && reduced === lastReduced && axisHeight === lastAxisHeight) return axisOpacity;
+          ratio === lastRatio && reduced === lastReduced && axisHeight === lastAxisHeight) return;
       if (width !== lastWidth || height !== lastHeight || ratio !== lastRatio) resizeCanvas(width, height, ratio);
       if (width !== lastWidth || height !== lastHeight || axisHeight !== lastAxisHeight) {
         years.resize(width, height, axisHeight);
@@ -300,7 +299,7 @@
       if (position <= 1) {
         view = hovered = undefined;
         renderYears(width, height, split, reduced);
-        return axisOpacity;
+        return;
       }
 
       prepareLocal();
@@ -313,7 +312,6 @@
       view = { width, height, mapX, mapY, scale, time, reduced, zoom, spread, camera };
       updateHover();
       renderCircles();
-      return axisOpacity;
     }
 
     function renderYears(width, height, split, reduced) {

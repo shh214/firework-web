@@ -21,22 +21,35 @@ const anyDots = canvas => canvas.getContext("2d").getImageData(0, 0, canvas.widt
   .some((value, i) => i % 4 === 3 && value > 48);
 
 async function checkCity(browser, city) {
-  const page = await browser.newPage({ reducedMotion: "reduce", viewport: { width: 1120, height: 760 } });
+  const viewport = city.slug === "seattle" ? { width: 390, height: 844 } : { width: 1120, height: 760 };
+  const page = await browser.newPage({ reducedMotion: "reduce", viewport });
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   try {
     const url = pathToFileURL(path.join(__dirname, "../us-fireworks-scroll-three/index.html"));
     await page.goto(url.href);
-    const button = page.getByRole("button", { name: city.city, exact: true });
+    const axis = page.locator("#axis");
+    const button = axis.getByRole("button", { name: city.city, exact: true });
+    const boston = axis.getByRole("button", { name: "Boston", exact: true });
     await button.waitFor({ state: "attached", timeout: 10000 });
-    for (let step = 0; step < 12 && await page.locator("#axis").evaluate(el => el.inert); step++) {
+    const cityNames = await axis.locator("button").allTextContents();
+    async function checkAxis(scene) {
+      const [opacity, inert, top] = await axis.evaluate(el => [getComputedStyle(el).opacity, el.inert, el.getBoundingClientRect().top]);
+      assert.deepEqual([opacity, inert, top], ["1", false, 0], `The city axis should stay visible at the top during ${scene}`);
+      assert.deepEqual(await axis.getByRole("button").allTextContents(), cityNames);
+      assert.equal(await button.getAttribute("aria-current"), "true");
+      await boston.click({ trial: true, timeout: 3000 });
+    }
+    for (let step = 0; step < 12 && await axis.evaluate(el => el.inert); step++) {
       await page.keyboard.press("PageDown");
       await page.waitForTimeout(850);
     }
     await button.click({ timeout: 5000 });
     await page.waitForTimeout(650);
+    await checkAxis("the selected color columns");
     await page.keyboard.press("PageDown"); // The selected city's firework.
     await page.waitForTimeout(650);
+    await checkAxis("the city firework");
     await page.keyboard.press("PageDown");
     const years = page.locator(".boston-year-labels");
     const map = page.locator(".boston-river-map-details");
@@ -44,6 +57,7 @@ async function checkCity(browser, city) {
     const overview = page.locator(".boston-river-overview");
     const dots = page.locator(".boston-river-circles");
     await page.waitForFunction(() => document.querySelector(".boston-year-labels").style.opacity === "1");
+    await checkAxis("the years");
     const cityIndex = source.cities.findIndex(([name]) => name === city.city);
     const counts = new Map();
     for (const [id, index] of source.circles) {
@@ -65,6 +79,7 @@ async function checkCity(browser, city) {
     await page.waitForFunction(() => document.querySelector(".boston-year-labels").style.opacity === "0");
     assert.equal(await map.evaluate(el => el.style.opacity), "0");
     assert.ok(await dots.evaluate(anyDots), "The water layout must appear before its map");
+    await checkAxis("the circles alone");
     await page.waitForTimeout(650);
     await page.keyboard.press("PageDown");
     await page.waitForFunction(() => document.querySelector(".boston-river-map-details").style.opacity === "1");
@@ -72,6 +87,7 @@ async function checkCity(browser, city) {
     const localAsset = "city-water-maps/" + (city.scenes[0].basemap ?? city.basemap);
     assert.equal(await local.getAttribute("src"), localAsset);
     assert.ok(await local.evaluate(img => img.complete && img.naturalWidth > 0));
+    await checkAxis("the local map");
     await page.waitForTimeout(650);
     await page.keyboard.press("PageDown");
     await page.waitForFunction(() => document.querySelector(".boston-river-overview").getAttribute("aria-hidden") === "false");
@@ -80,6 +96,7 @@ async function checkCity(browser, city) {
     assert.equal(await overview.getAttribute("src"), overviewAsset);
     assert.ok(await overview.evaluate(img => img.complete && img.naturalWidth > 0));
     assert.ok(await dots.evaluate(anyDots));
+    await checkAxis("the overview map");
 
     // An upward wheel burst crosses the overview, local map, circles, and years in order.
     const visited = await page.evaluate(async () => {
@@ -100,6 +117,29 @@ async function checkCity(browser, city) {
       return [...seen];
     });
     assert.deepEqual(visited, ["local", "circles", "years", "firework"]);
+
+    // Together the eight cities exercise real city changes from each water-story scene.
+    const sceneIndex = window.FIREWORK_CITY_WATER_MAPS.indexOf(city) % 4;
+    for (let step = 0; step <= sceneIndex; step++) {
+      await page.waitForTimeout(650);
+      await page.keyboard.press("PageDown");
+    }
+    await page.waitForFunction(sceneIndex => {
+      if (document.getElementById("next-act").hidden) return false;
+      const mapShown = document.querySelector(".boston-river-map-details").style.opacity === "1";
+      const yearsShown = document.querySelector(".boston-year-labels").style.opacity === "1";
+      const overviewShown = document.querySelector(".boston-river-overview").getAttribute("aria-hidden") === "false";
+      return yearsShown === (sceneIndex === 0) && mapShown === (sceneIndex >= 2) && overviewShown === (sceneIndex === 3);
+    }, sceneIndex, { timeout: 3000 });
+    if (cityIndex % 2 === 0) {
+      await boston.focus();
+      await page.keyboard.press("Enter");
+    } else {
+      await boston.click();
+    }
+    await page.locator("#next-act").waitFor({ state: "hidden" });
+    assert.equal(await boston.getAttribute("aria-current"), "true");
+    assert.equal(await button.getAttribute("aria-current"), null);
     assert.deepEqual(errors, []);
     console.log(city.city + " passed · " + labels.length + " year labels · years, circles, local map, overview, and return");
   } finally {

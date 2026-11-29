@@ -174,7 +174,13 @@
   transform: rotate(70deg);
   transform-origin: left top;
 }
-.city-axis-city:focus-visible { outline: none; }
+@media (hover: hover) {
+  #axis:not([inert]) .city-axis-city:hover { color: #f7f7f5; }
+}
+.city-axis-city:focus-visible {
+  outline: none;
+  color: #f7f7f5;
+}
 .city-axis-city:focus-visible span {
   outline: 1px solid #858580;
   outline-offset: 3px;

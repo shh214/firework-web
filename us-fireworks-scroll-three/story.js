@@ -493,7 +493,7 @@
     function draw() {
       requested = false;
       const nextTop = nextAct.hidden ? Infinity : nextAct.getBoundingClientRect().top;
-      const waterAxisOpacity = waterStory.draw(axisHeight);
+      waterStory.draw(axisHeight);
       if (cityStep === "later" && selectedHasWaterStory() && waterStory.atStart) {
         moveBetweenActs(false);
         return;
@@ -507,8 +507,8 @@
       const namesOpacity = (1 - explorer.progress) * smooth((t - .79) / .20) * matrixOpacity;
       names.style.opacity = String(namesOpacity);
       names.setAttribute("aria-hidden", String(namesOpacity === 0));
-      axis.style.opacity = String(reveal * waterAxisOpacity);
-      axis.inert = !colorExplanation.scroll.atCities || cityArrival < 1 || waterAxisOpacity === 0;
+      axis.style.opacity = String(reveal);
+      axis.inert = !colorExplanation.scroll.atCities || cityArrival < 1;
       entries.hidden = selectedCity >= 0 || axis.inert;
       if (nextTop <= 0) return;
       canvas.classList.toggle("rotatable", colorExplanation.atSphere);
