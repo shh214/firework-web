@@ -20,6 +20,39 @@ assert.equal(cities.length, requested.length || enabled.size, "Each requested ci
 const anyDots = canvas => canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data
   .some((value, i) => i % 4 === 3 && value > 48);
 
+async function checkDirectReflow(page, dots) {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const { firstPositions, lowestAlpha, waterAlpha } = await dots.evaluate(async canvas => {
+    const context = canvas.getContext("2d");
+    const { arc, clearRect } = context;
+    const firstPositions = new Set();
+    let first = true, lowestAlpha = 1;
+    context.clearRect = function (...args) {
+      first = true;
+      return clearRect.apply(this, args);
+    };
+    context.arc = function (x, y, radius, ...args) {
+      if (radius > 0) {
+        lowestAlpha = Math.min(lowestAlpha, this.globalAlpha);
+        if (first) firstPositions.add(`${x.toFixed(1)},${y.toFixed(1)}`);
+        first = false;
+      }
+      return arc.call(this, x, y, radius, ...args);
+    };
+    try {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "PageDown", cancelable: true }));
+      await new Promise(resolve => setTimeout(resolve, 1750));
+      return { firstPositions: firstPositions.size, lowestAlpha, waterAlpha: window.FIREWORK_CITY_WATER_CIRCLES.opacity };
+    } finally {
+      delete context.arc;
+      delete context.clearRect;
+    }
+  });
+  assert.ok(firstPositions > 4, "Color circles should move across multiple frames");
+  assert.ok(lowestAlpha >= waterAlpha - .01, "Color circles should move without fading away");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+}
+
 async function checkCity(browser, city) {
   const viewport = city.slug === "seattle" ? { width: 390, height: 844 } : { width: 1120, height: 760 };
   const page = await browser.newPage({ reducedMotion: "reduce", viewport });
@@ -74,8 +107,9 @@ async function checkCity(browser, city) {
     await page.keyboard.press("PageDown");
     await page.waitForTimeout(200);
     assert.equal(await years.evaluate(el => el.style.opacity), "1", "The year scene must retain its reading time");
-    await page.waitForTimeout(350);
-    await page.keyboard.press("PageDown");
+    await page.waitForTimeout(380);
+    if (city.slug === "new-york-city") await checkDirectReflow(page, dots);
+    else await page.keyboard.press("PageDown");
     await page.waitForFunction(() => document.querySelector(".boston-year-labels").style.opacity === "0");
     assert.equal(await map.evaluate(el => el.style.opacity), "0");
     assert.ok(await dots.evaluate(anyDots), "The water layout must appear before its map");
@@ -95,6 +129,21 @@ async function checkCity(browser, city) {
     const overviewAsset = "city-water-maps/" + (city.scenes[1].basemap ?? city.basemap);
     assert.equal(await overview.getAttribute("src"), overviewAsset);
     assert.ok(await overview.evaluate(img => img.complete && img.naturalWidth > 0));
+    if (city.slug === "new-york-city") {
+      assert.match(await local.getAttribute("alt"), /Hudson River/);
+      assert.match(await overview.getAttribute("alt"), /Hudson River/);
+      const localCirclesUseOverviewRiver = await page.evaluate(() => {
+        const ny = window.FIREWORK_CITY_WATER_MAPS.find(city => city.slug === "new-york-city");
+        const profile = window.createCityWaterProfile(ny);
+        const localPoints = profile.localLayout().filter(point => point.visible);
+        const context = document.createElement("canvas").getContext("2d");
+        const [originX, originY] = profile.nearOrigin;
+        const [scaleX, scaleY] = profile.nearScale;
+        return localPoints.every(({ x, y }) =>
+          context.isPointInPath(profile.overviewMask, originX + x * scaleX, originY + y * scaleY, "evenodd"));
+      });
+      assert.ok(localCirclesUseOverviewRiver, "The close-up circles must sit on the same Hudson River as the overview");
+    }
     assert.ok(await dots.evaluate(anyDots));
     await checkAxis("the overview map");
 

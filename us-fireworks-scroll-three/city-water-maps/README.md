@@ -26,11 +26,11 @@
 
 地图横向范围约为局部 1 km、全景 3.23 km。 [NPS 2024 年独立日活动公告](https://www.nps.gov/nama/learn/news/foju24.htm) · [NPS 2021 年官方照片与说明](https://www.nps.gov/media/photo/view.htm?id=5BB4171E-9923-4AFE-81F4-5702B8F57D3E) · [NPS 国家广场规划中的倒影池尺寸](https://planning.nps.gov/showFile.cfm?projectID=26512&sfid=73190)
 
-### 纽约 · Midtown East River · Hudson River
+### 纽约 · Hudson River
 
-局部保留东 34 街与 Hunters Point South 之间的中城东河。全景沿哈德逊河从曼哈顿南端的 Battery 向北延伸到上西区，标出画框内两岸之间的主河道。
+局部取曼哈顿西岸中城对出的哈德逊河，以 2024 年烟花活动所在河段为构图参考。全景从同一河段拉远，展示曼哈顿南端至上西区一带的哈德逊河主河道。
 
-地图横向范围约为局部 2.9 km、全景 20 km。 [NYC CECM 2023 年 Macy’s 烟花公告](https://www.nyc.gov/site/cecm/support/community-engagement-47th-fourth-of-july-macys-fireworks.page) · [NYPD 2022 年东河烟花公告](https://www.nyc.gov/site/nypd/news/tr0022/fourth-july-traffic-advisory-street-closures) · [NYC Ferry 东河航线及两岸码头位置](https://www.ferry.nyc/routes-and-schedules/east-river/) · [纽约州环境保护局哈德逊河里程图](https://extapps.dec.ny.gov/docs/remediation_hudson_pdf/hrmilesmap.pdf)
+地图横向范围约为局部 2.9 km、全景 20 km。 [纽约市政府 2024 年哈德逊河烟花公告](https://www.nyc.gov/mayors-office/news/2024/06/mayor-adams-10-000-free-tickets-general-public-macy-s-4th-july-fireworks) · [纽约州环境保护局哈德逊河里程图](https://extapps.dec.ny.gov/docs/remediation_hudson_pdf/hrmilesmap.pdf)
 
 ### 圣路易斯 · Mississippi River at Gateway Arch
 

@@ -298,7 +298,7 @@
       years.showLabels(phase(yearProgress, .23, 1) * (1 - phase(time, .02, .30)));
       if (position <= 1) {
         view = hovered = undefined;
-        renderYears(width, height, split, reduced);
+        renderYears(width, height, split);
         return;
       }
 
@@ -309,31 +309,28 @@
       const mapY = mapBounds.top - viewportBounds.top;
       const scale = mapBounds.width / mapWidth;
       if (spread > 0) prepareOverview();
-      view = { width, height, mapX, mapY, scale, time, reduced, zoom, spread, camera };
+      view = { width, height, mapX, mapY, scale, time, zoom, spread, camera };
       updateHover();
       renderCircles();
     }
 
-    function renderYears(width, height, split, reduced) {
+    function renderYears(width, height, split) {
       clearCanvas(width, height);
       for (const [id, , , , , family] of records) {
         const color = palette[family];
         const target = years.position(id);
-        if (!target || reduced) {
-          if (split < 1) paint(color, ...getFireworkDot(id), opacity * (1 - split));
-          if (target && split > 0) paint(color, ...target, opacity * split);
-        } else if (split === 1) {
-          paint(color, ...target, opacity);
+        if (split === 1) {
+          if (target) paint(color, ...target, opacity);
         } else {
           const [x, y, radius] = getFireworkDot(id);
-          paint(color, mix(x, target[0], split), mix(y, target[1], split), mix(radius, target[2], split), opacity);
+          const [targetX, targetY, targetRadius] = target ?? [x, y, 0];
+          paint(color, mix(x, targetX, split), mix(y, targetY, split), mix(radius, targetRadius, split), opacity);
         }
       }
     }
 
     function renderCircles() {
-      const { width, height, mapX, mapY, scale, time, reduced } = view;
-      const dissolve = reduced ? phase(time, .15, .85) : 1;
+      const { width, height, mapX, mapY, scale, time } = view;
       clearCanvas(width, height);
       if (view.zoom > 0) {
         renderOverview();
@@ -344,29 +341,21 @@
       context.scale(scale, scale);
       if (profile.localMask) context.clip(profile.localMask, "evenodd");
       for (const node of nodes) {
-        if (!node.visible) continue;
-        if (reduced ? dissolve === 0 : time < node.arrival) continue;
-        paintRiverDot(node, node.x, node.y, node.r, riverOpacity * dissolve, scale);
+        if (node.visible && time >= node.arrival) paintRiverDot(node, node.x, node.y, node.r, riverOpacity, scale);
       }
       context.restore();
 
       for (const node of nodes) {
-        if (reduced ? dissolve === 1 : time >= node.arrival) continue;
-        const id = node.source.id;
-        const yearPosition = years.position(id);
-        if (!node.visible) {
-          if (yearPosition) paint(node.color, ...yearPosition, opacity * (1 - phase(time, 0, .45)));
-          continue;
-        }
-        const [sourceX, sourceY, sourceRadius] = yearPosition ?? getFireworkDot(id);
-        const travel = reduced ? 0 : phase(time, node.arrival - fallDuration, node.arrival);
-        // A photo without a known year appears only once it starts moving into the river.
-        const sourceOpacity = yearPosition ? opacity : opacity * travel;
-        const x = mix(sourceX, mapX + node.x * scale, travel);
-        const y = mix(sourceY, mapY + node.y * scale, travel);
-        const radius = mix(sourceRadius, node.r * scale, travel);
-        paint(node.color, x, y, radius,
-          reduced ? sourceOpacity * (1 - dissolve) : mix(sourceOpacity, riverOpacity, travel));
+        if (time >= node.arrival) continue;
+        const targetX = mapX + node.x * scale;
+        const targetY = mapY + node.y * scale;
+        const [sourceX, sourceY, sourceRadius] = years.position(node.source.id) ?? [targetX, targetY, 0];
+        const travel = phase(time, node.arrival - fallDuration, node.arrival);
+        const x = mix(sourceX, targetX, travel);
+        const y = mix(sourceY, targetY, travel);
+        // Circles trimmed by the local taper shrink during travel and expand in the overview.
+        const radius = mix(sourceRadius, node.visible ? node.r * scale : 0, travel);
+        if (radius > 0) paint(node.color, x, y, radius, mix(opacity, riverOpacity, travel));
       }
     }
 
@@ -402,8 +391,8 @@
           const target = wideLayout.byId.get(node.source.id);
           const x = mix(camera.x + node.x * camera.sx, target.x, spread);
           const y = mix(camera.y + node.y * camera.sy, target.y, spread);
-          const radius = mix(node.r * camera.sx, target.r, spread);
-          paint(node.color, x, y, radius, node.visible ? riverOpacity : riverOpacity * spread);
+          const radius = mix(node.visible ? node.r * camera.sx : 0, target.r, spread);
+          paint(node.color, x, y, radius, riverOpacity);
         }
       }
       context.restore();
@@ -421,7 +410,7 @@
         if (view.spread === 1) {
           node = wideLayout.points.findLast(containsPointer);
         } else if (view.zoom === 0) {
-          node = nodes.findLast(node => node.visible && (view.reduced ? view.time >= .85 : node.arrival <= view.time) && containsPointer(node));
+          node = nodes.findLast(node => node.visible && node.arrival <= view.time && containsPointer(node));
         }
       }
       if (hovered === node) return false;
