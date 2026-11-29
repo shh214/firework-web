@@ -5,11 +5,11 @@
   const radiusScale = 1.4;
   const endPadding = 24;
   const circleGap = .35;
-  const fallDuration = .23;
-  const dimOpacity = .22;
+  const fallDuration = .82;
   const clamp = value => Math.min(1, Math.max(0, value));
   const mix = (from, to, amount) => from + (to - from) * amount;
   const smooth = value => value * value * (3 - 2 * value);
+  const phase = (progress, start, end) => smooth(clamp((progress - start) / (end - start)));
   const rings = window.BOSTON_WATER;
   const [mainRiver, ...islands] = rings;
   // Bounds of the two end caps in the main ring's SVG coordinates.
@@ -88,8 +88,9 @@
 
   function layoutRiver(records, palette) {
     const byHorizontalPosition = (a, b) => a.x - b.x || a.y - b.y;
-    const sources = records.map(([, , x, y, radius, family]) => ({ x, y, radius, family }))
-      .sort(byHorizontalPosition);
+    const sources = records.map(([id, , x, y, radius, family], drawOrder) => (
+      { id, x, y, radius, family, drawOrder }
+    )).sort(byHorizontalPosition);
     const { targets, candidates } = sampleWater(sources.length);
     targets.sort(byHorizontalPosition);
     const ranked = sources.map((source, i) => ({ source, i })).sort((a, b) => b.source.radius - a.source.radius);
@@ -120,101 +121,163 @@
       };
     });
     nodes.sort((a, b) => a.y + .16 * a.x - b.y - .16 * b.x);
-    nodes.forEach((node, i) => { node.arrival = mix(fallDuration, .97, i / nodes.length); });
-    return nodes;
+    nodes.forEach((node, i) => { node.arrival = mix(fallDuration, 1, i / Math.max(1, nodes.length - 1)); });
+    return nodes.sort((a, b) => a.source.drawOrder - b.source.drawOrder);
   }
 
-  window.createBostonRiver = (section, records, palette, sourceViewport) => {
+  window.createBostonRiver = (section, records, bostonPhotos, palette, getFireworkDot, opacity, reducedMotion, requestDraw, readingTime) => {
     const viewport = section.querySelector(".boston-river-viewport");
+    const localRecords = records.filter(([id]) => bostonPhotos.has(id));
+    const years = window.createBostonYearLayout(viewport.querySelector(".boston-year-labels"), localRecords, getFireworkDot);
     const mapFrame = viewport.querySelector(".boston-river-map");
     const map = mapFrame.querySelector("img");
     const banks = mapFrame.querySelector(".boston-river-banks");
     banks.querySelector("path").setAttribute("d", shoreline);
     const canvas = viewport.querySelector(".boston-river-circles");
+    const caption = viewport.querySelector(".boston-river-caption");
     const context = canvas.getContext("2d");
-    const playhead = { flight: 0 };
-    const timeline = gsap.timeline({ paused: true })
-      .addLabel("revealMap", .035)
-      .to(map, { opacity: 1, ease: "sine.inOut", duration: .195 }, "revealMap")
-      .addLabel("highlightBanks", .34)
-      .to(map, { opacity: .22, ease: "sine.inOut", duration: .20 }, "highlightBanks")
-      .to(banks, { opacity: 1, ease: "sine.inOut", duration: .14 }, "highlightBanks")
-      .addLabel("fall", .55)
-      .to(playhead, { flight: 1, ease: "none", duration: .45 }, "fall");
+    const riverOpacity = opacity * .77;
     let nodes, view, pointer, hovered;
-    let lastTime, lastWidth, lastHeight, lastRatio;
+
+    function prepareRiver() {
+      if (!section.hidden) nodes ??= layoutRiver(localRecords, palette);
+    }
+    let position = 0, destination = 0, animation, readyAt = 0;
+    let lastPosition, lastWidth, lastHeight, lastRatio, lastReduced, lastAxisHeight;
+
+    function ready(direction, continuingReturn) {
+      if (direction < 0) return !continuingReturn || !animation;
+      return !animation && performance.now() >= readyAt;
+    }
+
+    function advance(direction) {
+      if (!ready(direction)) return;
+      const next = Math.max(0, Math.min(2, destination + direction));
+      if (next === destination) return;
+      destination = next;
+      animation = { from: position, start: performance.now(), duration: Math.max(position, next) === 2 ? 1500 : 1100 };
+      requestDraw();
+    }
 
     function resizeCanvas(width, height, ratio) {
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
     }
 
-    function paint(node, x, y, opacity) {
-      context.globalAlpha = opacity;
-      context.fillStyle = node.color;
+    function paint(color, x, y, radius, alpha) {
+      context.globalAlpha = alpha;
+      context.fillStyle = color;
       context.beginPath();
-      context.arc(x, y, node.r, 0, 2 * Math.PI);
+      context.arc(x, y, radius, 0, 2 * Math.PI);
       context.fill();
+    }
+
+    function clearCanvas(width, height) {
+      context.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+      context.clearRect(0, 0, width, height);
     }
 
     function setVisible(visible) {
       section.hidden = !visible;
-      lastTime = undefined;
+      lastPosition = undefined;
+      animation = null;
+      position = destination = readyAt = 0;
+      if (visible && !nodes) {
+        if (window.requestIdleCallback) window.requestIdleCallback(prepareRiver);
+        else setTimeout(prepareRiver, 0);
+      }
       if (!visible) {
         pointer = view = hovered = undefined;
       }
     }
 
-    function draw(top) {
-      if (section.hidden) return;
+    function draw(axisHeight) {
+      if (section.hidden) return 1;
       const height = viewport.clientHeight;
       const width = viewport.clientWidth;
-      if (!height || !width) return;
-      const scrollRange = section.offsetHeight - height;
-      const progress = clamp(-top / Math.max(1, scrollRange));
+      if (!height || !width) return 1;
+      if (animation) {
+        const now = performance.now();
+        const t = reducedMotion.matches ? 1 : clamp((now - animation.start) / animation.duration);
+        position = mix(animation.from, destination, t);
+        if (t === 1) {
+          animation = null;
+          readyAt = now + readingTime;
+        } else requestDraw();
+      }
+      const yearProgress = clamp(position);
+      const progress = clamp(position - 1);
+      const split = smooth(yearProgress);
+      const axisOpacity = 1 - .66 * split * (1 - phase(progress, 0, .23));
       const ratio = Math.min(devicePixelRatio || 1, 2);
-      if (progress === lastTime && width === lastWidth && height === lastHeight && ratio === lastRatio) return;
+      const reduced = reducedMotion.matches;
+      if (position === lastPosition && width === lastWidth && height === lastHeight &&
+          ratio === lastRatio && reduced === lastReduced && axisHeight === lastAxisHeight) return axisOpacity;
       if (width !== lastWidth || height !== lastHeight || ratio !== lastRatio) resizeCanvas(width, height, ratio);
-      lastTime = progress;
+      if (width !== lastWidth || height !== lastHeight || axisHeight !== lastAxisHeight) {
+        years.resize(width, height, axisHeight);
+      }
+      lastPosition = position;
       lastWidth = width;
       lastHeight = height;
       lastRatio = ratio;
+      lastReduced = reduced;
+      lastAxisHeight = axisHeight;
 
-      timeline.progress(progress);
-      if (playhead.flight === 0) {
+      const time = clamp(progress / .88);
+      map.style.opacity = phase(time, .18, .65) * mix(1, .32, phase(time, .65, 1));
+      banks.style.opacity = phase(time, .42, .90);
+      const captionOpacity = phase(progress, .75, .94);
+      caption.style.opacity = captionOpacity;
+      caption.setAttribute("aria-hidden", String(captionOpacity === 0));
+
+      years.showLabels(phase(yearProgress, .23, 1) * (1 - phase(time, .02, .30)));
+      if (position <= 1) {
         view = hovered = undefined;
-        context.setTransform(ratio, 0, 0, ratio, 0, 0);
-        context.clearRect(0, 0, width, height);
-        return;
+        renderYears(width, height, split, reduced);
+        return axisOpacity;
       }
-      nodes ??= layoutRiver(records, palette);
 
+      nodes ??= layoutRiver(localRecords, palette);
       const mapBounds = mapFrame.getBoundingClientRect();
       const viewportBounds = viewport.getBoundingClientRect();
       const mapX = mapBounds.left - viewportBounds.left;
       const mapY = mapBounds.top - viewportBounds.top;
       const scale = mapBounds.width / mapWidth;
-      const originalScale = Math.min(width / sourceViewport[0], height / sourceViewport[1]);
-      const originalLeft = (width - sourceViewport[0] * originalScale) / 2;
-      const originalTop = (height - sourceViewport[1] * originalScale) / 2;
-      const time = playhead.flight;
-      view = { width, height, ratio, mapX, mapY, scale, originalScale, originalLeft, originalTop, time };
+      view = { width, height, mapX, mapY, scale, time, reduced };
       updateHover();
       renderCircles();
+      return axisOpacity;
+    }
+
+    function renderYears(width, height, split, reduced) {
+      clearCanvas(width, height);
+      for (const [id, , , , , family] of records) {
+        const color = palette[family];
+        const target = years.position(id);
+        if (!target || reduced) {
+          if (split < 1) paint(color, ...getFireworkDot(id), opacity * (1 - split));
+          if (target && split > 0) paint(color, ...target, opacity * split);
+        } else if (split === 1) {
+          paint(color, ...target, opacity);
+        } else {
+          const [x, y, radius] = getFireworkDot(id);
+          paint(color, mix(x, target[0], split), mix(y, target[1], split), mix(radius, target[2], split), opacity);
+        }
+      }
     }
 
     function renderCircles() {
-      const { width, height, ratio, mapX, mapY, scale, originalScale, originalLeft, originalTop, time } = view;
-      context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      context.clearRect(0, 0, width, height);
+      const { width, height, mapX, mapY, scale, time, reduced } = view;
+      const dissolve = reduced ? phase(time, .15, .85) : 1;
+      clearCanvas(width, height);
+      context.save();
       context.translate(mapX, mapY);
       context.scale(scale, scale);
-      context.save();
       context.clip(water, "evenodd");
-      let landed = 0;
-      while (landed < nodes.length && nodes[landed].arrival <= time) {
-        const node = nodes[landed++];
-        paint(node, node.x, node.y, node === hovered ? 1 : dimOpacity);
+      for (const node of nodes) {
+        if (reduced ? dissolve === 0 : time < node.arrival) continue;
+        paint(node.color, node.x, node.y, node.r, node === hovered ? 1 : riverOpacity * dissolve);
         if (node === hovered) {
           context.lineWidth = 1.25 / scale;
           context.strokeStyle = "#fff";
@@ -223,16 +286,19 @@
       }
       context.restore();
 
-      for (let i = landed; i < nodes.length; i++) {
-        const node = nodes[i];
-        const travel = 1 - (node.arrival - time) / fallDuration;
-        if (travel <= 0) break;
-        const sourceX = (originalLeft + node.source.x * originalScale - mapX) / scale;
-        // The old field has moved one viewport up when the river is pinned.
-        const sourceY = (originalTop + node.source.y * originalScale - height - mapY) / scale;
-        const x = mix(sourceX, node.x, smooth(travel));
-        const y = mix(sourceY, node.y, travel ** 1.25);
-        paint(node, x, y, dimOpacity * clamp(travel * 5));
+      for (const node of nodes) {
+        if (reduced ? dissolve === 1 : time >= node.arrival) continue;
+        const id = node.source.id;
+        const yearPosition = years.position(id);
+        const [sourceX, sourceY, sourceRadius] = yearPosition ?? getFireworkDot(id);
+        const travel = reduced ? 0 : phase(time, node.arrival - fallDuration, node.arrival);
+        // A photo without a known year appears only once it starts moving into the river.
+        const sourceOpacity = yearPosition ? opacity : opacity * travel;
+        const x = mix(sourceX, mapX + node.x * scale, travel);
+        const y = mix(sourceY, mapY + node.y * scale, travel);
+        const radius = mix(sourceRadius, node.r * scale, travel);
+        paint(node.color, x, y, radius,
+          reduced ? sourceOpacity * (1 - dissolve) : mix(sourceOpacity, riverOpacity, travel));
       }
     }
 
@@ -244,7 +310,7 @@
         const y = pointer.y - bounds.top;
         const mapX = (x - view.mapX) / view.scale;
         const mapY = (y - view.mapY) / view.scale;
-        node = nodes.findLast(node => node.arrival <= view.time &&
+        node = nodes.findLast(node => (view.reduced ? view.time >= .85 : node.arrival <= view.time) &&
           (node.x - mapX) ** 2 + (node.y - mapY) ** 2 <= node.r ** 2);
       }
       if (hovered === node) return false;
@@ -264,6 +330,6 @@
     viewport.addEventListener("pointerleave", leaveRiver);
     viewport.addEventListener("pointercancel", leaveRiver);
 
-    return { draw, setVisible };
+    return { draw, setVisible, advance, ready, get atStart() { return destination === 0 && !animation; } };
   };
 })();
