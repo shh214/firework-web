@@ -92,6 +92,22 @@
     const remainingCircles = circleOrder.filter(index => !explanationIndices.has(index));
     const waterProfiles = new Map(window.FIREWORK_CITY_WATER_MAPS
       .filter(city => window.FIREWORK_WATER_STORY_CITIES.has(city.slug)).map(city => [city.city, city]));
+    const waterCities = new Map();
+    function getWaterCity(index) {
+      if (!waterCities.has(index)) {
+        const [name] = bubbles.cities[index];
+        // Year counts and water layouts use the photos originally taken in this city.
+        const originalCity = originalCircles.cities.findIndex(([city]) => city === name);
+        const photos = new Set(originalCircles.circles.filter(([, city]) => city === originalCity).map(([id]) => id));
+        const records = bubbles.circles.filter(([, city]) => city === index);
+        const map = waterProfiles.get(name);
+        waterCities.set(index, {
+          name, records, localRecords: records.filter(([id]) => photos.has(id)),
+          profile: map && window.createCityWaterProfile(map),
+        });
+      }
+      return waterCities.get(index);
+    }
     const waterStory = window.createCityWaterStory(
       document.getElementById("boston-river"),
       bubbles.palette,
@@ -103,6 +119,7 @@
       reducedMotion,
       requestDraw,
       readingTime,
+      { names: bubbles.cities.map(([name]) => name), getCity: getWaterCity, selectCity: index => selectCity(index, true) },
     );
     const fireworkPhoto = window.createCityPhotoPreview(stage, "city-firework-photo");
     const fireworkHighlight = stage.querySelector(".city-firework-highlight");
@@ -161,8 +178,9 @@
         x(bubbles.cities[selectedCity][1]), width, height, axisHeight);
     }
 
-    function selectCity(index) {
-      if (axis.inert || index === selectedCity && cityStep !== "clearing") return;
+    function selectCity(index, fromFinale = false) {
+      if (fromFinale ? cityStep !== "later" || !waterStory.atFinale
+        : axis.inert || index === selectedCity && cityStep !== "clearing") return;
       const switching = selectedCity >= 0 && !reducedMotion.matches;
       const returning = !nextAct.hidden;
       if (selectedCity < 0) cityOffset = window.scrollY - cityStart;
@@ -183,7 +201,7 @@
       cityReadyAt = Infinity;
       fitFirework();
       showAxisSelection();
-      if (!axis.contains(document.activeElement)) axis.focus({ preventScroll: true });
+      if (!fromFinale && !axis.contains(document.activeElement)) axis.focus({ preventScroll: true });
       if (switching) {
         cityMotion.focus = 1;
         gsap.to(cityMotion, { blend: 1, duration: returning ? .90 : .52, ease: "sine.inOut", onUpdate: requestDraw });
@@ -191,7 +209,13 @@
         const duration = reducedMotion.matches ? 0 : .34;
         gsap.to(cityMotion, { focus: 1, duration, ease: "power1.out", onUpdate: requestDraw });
       }
-      if (returning) scrollBetweenScenes(cityScrollTop, hideNextAct);
+      if (returning) scrollBetweenScenes(cityScrollTop, () => {
+        hideNextAct();
+        if (fromFinale) {
+          axis.inert = false;
+          axis.focus({ preventScroll: true });
+        }
+      });
       requestDraw();
     }
 
@@ -230,16 +254,7 @@
       nextActTitle.textContent = "Act IV · " + name;
       const hasWater = selectedHasWaterStory();
       nextAct.toggleAttribute("data-water-scene", hasWater);
-      if (hasWater) {
-        // The year counts and water layouts use the photos originally taken in this city.
-        const originalCity = originalCircles.cities.findIndex(([city]) => city === name);
-        const photos = new Set(originalCircles.circles.filter(([, city]) => city === originalCity).map(([id]) => id));
-        const map = waterProfiles.get(name);
-        waterStory.setVisible(true, {
-          name, photos, records: bubbles.circles.filter(([, city]) => city === selectedCity),
-          profile: map && window.createCityWaterProfile(map),
-        });
-      }
+      if (hasWater) waterStory.setVisible(true, getWaterCity(selectedCity));
     }
 
     function hideNextAct() {
@@ -544,8 +559,9 @@
       const namesOpacity = (1 - explorer.progress) * smooth((t - .79) / .20) * matrixOpacity;
       names.style.opacity = String(namesOpacity);
       names.setAttribute("aria-hidden", String(namesOpacity === 0));
-      axis.style.opacity = String(reveal);
-      axis.inert = !colorExplanation.scroll.atCities || cityArrival < 1;
+      const finaleProgress = waterStory.finaleProgress;
+      axis.style.opacity = String(reveal * (1 - finaleProgress));
+      axis.inert = finaleProgress > 0 || !colorExplanation.scroll.atCities || cityArrival < 1;
       entries.hidden = selectedCity >= 0 || axis.inert;
       if (nextTop <= 0) {
         updateFireworkPhoto();
