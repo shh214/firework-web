@@ -90,14 +90,10 @@
     const explanationIndices = new Set(colorExplanation.slots.map(({ index }) => index));
     const explanationOrder = circleOrder.filter(index => explanationIndices.has(index));
     const remainingCircles = circleOrder.filter(index => !explanationIndices.has(index));
-    // The timeline and river use the photos originally taken in Boston.
-    const bostonCity = bubbles.cities.findIndex(([name]) => name === "Boston");
-    const originalBoston = originalCircles.cities.findIndex(([name]) => name === "Boston");
-    const bostonPhotos = new Set(originalCircles.circles.filter(([, city]) => city === originalBoston).map(([id]) => id));
-    const bostonRiver = window.createBostonRiver(
+    const waterProfiles = new Map(window.FIREWORK_CITY_WATER_MAPS
+      .filter(city => window.FIREWORK_WATER_STORY_CITIES.has(city.slug)).map(city => [city.city, city]));
+    const waterStory = window.createCityWaterStory(
       document.getElementById("boston-river"),
-      bubbles.circles.filter(([, city]) => city === bostonCity),
-      bostonPhotos,
       bubbles.palette,
       id => {
         const index = photoIndex.get(id);
@@ -108,9 +104,16 @@
       requestDraw,
       readingTime,
     );
+    const fireworkPhoto = window.createCityPhotoPreview(stage, "city-firework-photo");
+    const fireworkHighlight = stage.querySelector(".city-firework-highlight");
+    let fireworkPointer;
     const cityMotion = { focus: 0, firework: 0, blend: 1 };
     const outgoingCityFrame = new Float32Array(frame.length);
     let selectedCity = -1, cityStep = "columns";
+    const selectedHasWaterStory = () => {
+      const name = bubbles.cities[selectedCity]?.[0];
+      return name === "Boston" || waterProfiles.has(name);
+    };
     let cityStart, cityOffset, axisHeight;
     let outgoingWidth, outgoingHeight;
     let pageTween, cityReadyAt = Infinity;
@@ -225,22 +228,33 @@
       const name = bubbles.cities[selectedCity][0];
       nextAct.dataset.city = name;
       nextActTitle.textContent = "Act IV · " + name;
-      bostonRiver.setVisible(name === "Boston");
+      const hasWater = selectedHasWaterStory();
+      nextAct.toggleAttribute("data-water-scene", hasWater);
+      if (hasWater) {
+        // The year counts and water layouts use the photos originally taken in this city.
+        const originalCity = originalCircles.cities.findIndex(([city]) => city === name);
+        const photos = new Set(originalCircles.circles.filter(([, city]) => city === originalCity).map(([id]) => id));
+        const map = waterProfiles.get(name);
+        waterStory.setVisible(true, {
+          name, photos, records: bubbles.circles.filter(([, city]) => city === selectedCity),
+          profile: map && window.createCityWaterProfile(map),
+        });
+      }
     }
 
     function hideNextAct() {
       nextAct.hidden = true;
-      bostonRiver.setVisible(false);
+      waterStory.setVisible(false);
     }
 
     function moveBetweenActs(enter) {
-      const continuous = selectedCity === bostonCity;
+      const continuous = selectedHasWaterStory();
       cityReadyAt = Infinity;
       if (enter) {
         cityStep = "later";
         showNextActCity();
         nextAct.hidden = false;
-        if (continuous) bostonRiver.advance(1);
+        if (continuous) waterStory.advance(1);
       }
       scrollBetweenScenes(enter ? () => nextAct.offsetTop : cityScrollTop, () => {
         if (enter) {
@@ -275,14 +289,14 @@
 
     function handlesCityScroll(direction) {
       if (selectedCity < 0) return false;
-      return !!pageTween || selectedCity === bostonCity || cityStep !== "later"
+      return !!pageTween || selectedHasWaterStory() || cityStep !== "later"
         || (direction < 0 ? window.scrollY <= nextAct.offsetTop + 1 : !canAdvanceCity(1));
     }
 
     function canAdvanceCity(direction, continuingReturn) {
       const sceneReady = direction < 0 ? !continuingReturn || cityReadyAt !== Infinity
         : performance.now() >= cityReadyAt;
-      return !(selectedCity === bostonCity && cityStep === "later" && !bostonRiver.ready(direction, continuingReturn))
+      return !(selectedHasWaterStory() && cityStep === "later" && !waterStory.ready(direction, continuingReturn))
         && !pageTween && cityMotion.blend === 1 && cityStep !== "clearing"
         && sceneReady;
     }
@@ -290,7 +304,7 @@
     function advanceCity(direction) {
       if (!canAdvanceCity(direction)) return;
       if (cityStep === "later") {
-        if (selectedCity === bostonCity && (direction > 0 || !bostonRiver.atStart)) bostonRiver.advance(direction);
+        if (selectedHasWaterStory() && (direction > 0 || !waterStory.atStart)) waterStory.advance(direction);
         else if (direction < 0) moveBetweenActs(false);
       } else if (cityStep === "columns") {
         if (direction > 0) playFirework(true);
@@ -308,7 +322,7 @@
       if (Math.abs(delta) > 1 && (cityStep !== "later" || delta < 0 || !canAdvanceCity(1))) {
         // Also handle native scroll that arrives without a cancelable gesture.
         scrollPage(top);
-        if (cityStep !== "later" || selectedCity !== bostonCity) advanceCity(Math.sign(delta));
+        if (cityStep !== "later" || !selectedHasWaterStory()) advanceCity(Math.sign(delta));
       }
       return true;
     }
@@ -479,11 +493,45 @@
       }
     }
 
+    function updateFireworkPhoto() {
+      const settled = cityStep === "firework" && cityMotion.firework === 1 && cityMotion.blend === 1 && nextAct.hidden;
+      const index = settled && fireworkPointer && circlesByCity[selectedCity]?.findLast(i => {
+        const k = i * 6;
+        return Math.hypot(frame[k] - fireworkPointer.x, frame[k + 1] - fireworkPointer.y) <= frame[k + 2] / 2;
+      });
+      if (typeof index !== "number") {
+        fireworkHighlight.hidden = true;
+        fireworkPhoto.hide();
+        return;
+      }
+      const k = index * 6;
+      const x = frame[k], y = frame[k + 1], diameter = frame[k + 2];
+      Object.assign(fireworkHighlight.style, {
+        left: x + "px", top: y + "px", width: diameter + "px", height: diameter + "px",
+        backgroundColor: circles[index].color,
+      });
+      fireworkHighlight.hidden = false;
+      fireworkPhoto.show(cloud.photos[index].id, x, y, diameter / 2, axisHeight);
+    }
+
+    stage.addEventListener("pointermove", event => {
+      if (event.pointerType === "touch") return;
+      const bounds = stage.getBoundingClientRect();
+      fireworkPointer = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
+      updateFireworkPhoto();
+    });
+    function leaveFirework() {
+      fireworkPointer = undefined;
+      updateFireworkPhoto();
+    }
+    stage.addEventListener("pointerleave", leaveFirework);
+    stage.addEventListener("pointercancel", leaveFirework);
+
     function draw() {
       requested = false;
       const nextTop = nextAct.hidden ? Infinity : nextAct.getBoundingClientRect().top;
-      const bostonAxisOpacity = bostonRiver.draw(axisHeight);
-      if (cityStep === "later" && selectedCity === bostonCity && bostonRiver.atStart) {
+      waterStory.draw(axisHeight);
+      if (cityStep === "later" && selectedHasWaterStory() && waterStory.atStart) {
         moveBetweenActs(false);
         return;
       }
@@ -496,10 +544,13 @@
       const namesOpacity = (1 - explorer.progress) * smooth((t - .79) / .20) * matrixOpacity;
       names.style.opacity = String(namesOpacity);
       names.setAttribute("aria-hidden", String(namesOpacity === 0));
-      axis.style.opacity = String(reveal * bostonAxisOpacity);
+      axis.style.opacity = String(reveal);
       axis.inert = !colorExplanation.scroll.atCities || cityArrival < 1;
       entries.hidden = selectedCity >= 0 || axis.inert;
-      if (nextTop <= 0) return;
+      if (nextTop <= 0) {
+        updateFireworkPhoto();
+        return;
+      }
       canvas.classList.toggle("rotatable", colorExplanation.atSphere);
       if (explorer.active) {
         explorer.draw(frame, order, renderer);
@@ -540,6 +591,7 @@
         }
         renderer.draw(frame, order);
       }
+      updateFireworkPhoto();
     }
     function requestDraw() {
       if (!requested) {

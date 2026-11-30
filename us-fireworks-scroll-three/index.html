@@ -11,29 +11,43 @@
   <script defer src="../us-fireworks-cloud/cloud-data.js"></script>
   <script defer src="../us-fireworks-sphere/sphere-data.js"></script>
   <script defer src="../us-fireworks-sphere/layout.js"></script>
-  <link rel="stylesheet" href="style.css?v=gesture-scenes">
+  <link rel="stylesheet" href="style.css?v=city-photo-hover">
   <script defer src="circle-layout.js"></script>
   <script defer src="../us-fireworks-scroll/matrix-layout.js"></script>
   <script defer src="../us-fireworks-scroll/vendor/gsap.min.js"></script>
   <script defer src="assets/boston-water.js"></script>
+  <script defer src="assets/boston-overview-water.js?v=boston-river-fit"></script>
   <script defer src="renderer.js?v=color-explanation"></script>
   <script defer src="city-layout.js?v=city-firework-bloom"></script>
   <script defer src="scene-gestures.js?v=continuous-return"></script>
   <script defer src="color-explanation.js?v=continuous-return"></script>
   <script defer src="assets/photo-captions.js"></script>
-  <script defer src="boston-years.js?v=boston-year-overview"></script>
-  <script defer src="boston-river.js?v=continuous-return"></script>
+  <script defer src="boston-years.js?v=city-water-stories"></script>
+  <script defer src="water-circles.js"></script>
+  <script defer src="city-water-maps/regions.js?v=hudson-river"></script>
+  <script defer src="city-water-maps/circles.js?v=water-edge-density"></script>
+  <script defer src="city-water-stories.js"></script>
+  <script defer src="city-water-profiles.js"></script>
+  <script defer src="city-photo-preview.js"></script>
+  <script defer src="boston-river.js?v=city-photo-hover"></script>
   <script defer src="photo-explorer.js"></script>
-  <script defer src="story.js?v=continuous-return"></script>
+  <script defer src="story.js?v=city-photo-hover"></script>
 </head>
 <body>
+  <template id="city-photo-preview">
+    <figure class="city-photo-preview" hidden>
+      <img alt="" decoding="async">
+      <figcaption></figcaption>
+    </figure>
+  </template>
   <main>
     <nav id="axis" aria-label="Cities" tabindex="-1" inert>
       <svg class="city-axis-ticks" aria-hidden="true"></svg>
     </nav>
     <div id="story-track">
       <div id="scene">
-        <canvas id="cloud" tabindex="0" class="rotatable" role="img" aria-label="A globe of Fourth of July fireworks photographs. Drag to rotate. Scroll down to explore the city groups, seven fireworks colors, and city color bands. Select a city, then scroll down to see its firework. In Boston, keep scrolling to explore photographs by year. Scroll up to go back."></canvas>
+        <canvas id="cloud" tabindex="0" class="rotatable" role="img" aria-label="A globe of Fourth of July fireworks photographs. Drag to rotate. Scroll down to explore the city groups, seven fireworks colors, and city color bands. Select a city, then scroll down to see its firework. In cities with map stories, keep scrolling to explore photographs by year and on the water. Scroll up to go back."></canvas>
+        <span class="city-firework-highlight" aria-hidden="true" hidden></span>
         <aside id="photo-list" aria-label="Browse original fireworks photographs" hidden></aside>
         <div id="photo-field" hidden></div>
         <svg id="cities" role="group" aria-label="Cities in the photo grid" aria-hidden="true"></svg>
@@ -57,17 +71,41 @@
       <div id="boston-river" hidden>
         <div class="boston-river-viewport">
           <div class="boston-river-map">
-            <img src="assets/boston-charles-river-black-white.svg" width="1486" height="858" decoding="async" alt="The Charles River between Boston and Cambridge.">
-            <svg class="boston-river-banks" viewBox="0 0 1486 858" aria-hidden="true">
-              <path></path>
-            </svg>
+            <div class="boston-river-map-details" aria-hidden="true">
+              <div class="boston-river-map-camera">
+                <img class="boston-river-overview" src="assets/boston-overview.svg?v=boston-river-fit" width="1486" height="858" decoding="async" aria-hidden="true" alt="The Charles River through Cambridge and Boston toward Boston Harbor.">
+                <div class="boston-river-map-local">
+                  <img src="assets/boston-charles-river-black-white.svg?v=boston-river-fit" width="1486" height="858" decoding="async" alt="The Charles River between Boston and Cambridge.">
+                  <svg class="boston-river-banks" viewBox="0 0 1486 858" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="boston-bank-west" gradientUnits="userSpaceOnUse">
+                        <stop offset="0" stop-color="white" stop-opacity="0"/>
+                        <stop offset="1" stop-color="white"/>
+                      </linearGradient>
+                      <linearGradient id="boston-bank-north" gradientUnits="userSpaceOnUse">
+                        <stop offset="0" stop-color="white" stop-opacity="0"/>
+                        <stop offset="1" stop-color="white"/>
+                      </linearGradient>
+                      <mask id="boston-banks-west-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1486" height="858">
+                        <rect width="1486" height="858" fill="url(#boston-bank-west)"/>
+                      </mask>
+                      <mask id="boston-banks-north-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1486" height="858">
+                        <rect width="1486" height="858" fill="url(#boston-bank-north)"/>
+                      </mask>
+                    </defs>
+                    <g mask="url(#boston-banks-west-mask)"><path mask="url(#boston-banks-north-mask)"></path></g>
+                  </svg>
+                </div>
+              </div>
+            </div>
           </div>
           <canvas class="boston-river-circles" aria-hidden="true"></canvas>
           <ol class="boston-year-labels" role="list" aria-label="Boston fireworks photographs by capture year" hidden></ol>
-          <div class="boston-river-caption" aria-hidden="true">
-            <h3>Charles River</h3>
-            <p>Each dot shows the dominant color of one Boston fireworks photograph.</p>
-          </div>
+          <small class="boston-river-map-credits" hidden>
+            <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> ·
+            <a href="https://openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> ·
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+          </small>
         </div>
       </div>
     </section>
