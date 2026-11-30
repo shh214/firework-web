@@ -260,14 +260,16 @@
 }
 .boston-river-map {
   position: relative;
-  width: min(78vw, 1260px, 148vh);
-  width: min(78vw, 1260px, 148dvh);
+  width: calc(min(78vw, 1260px, 148vh) * .9);
+  width: calc(min(78vw, 1260px, 148dvh) * .9);
   overflow: hidden;
 }
 .boston-river-map-details {
   position: relative;
   opacity: 0;
   pointer-events: none;
+  /* Trim water-outline strokes along the outer frame of the map assets. */
+  clip-path: inset(1px);
 }
 .boston-river-map img {
   display: block;
@@ -312,6 +314,43 @@
   height: 100%;
   pointer-events: none;
 }
+.city-firework-highlight {
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  border: 1.25px solid #fff;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+.city-photo-preview {
+  --photo-width: clamp(7rem, 15vw, 12rem);
+  position: absolute;
+  z-index: 2;
+  top: var(--photo-y);
+  left: clamp(calc(var(--photo-width) / 2 + 8px), var(--photo-x), calc(100% - var(--photo-width) / 2 - 8px));
+  width: var(--photo-width);
+  margin: 0;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  color: #f7f7f5;
+  text-align: center;
+  font: .75rem/1.375 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.city-photo-preview img {
+  display: block;
+  max-width: 100%;
+  max-height: min(8rem, var(--photo-height));
+  margin-inline: auto;
+  background: #000;
+}
+.city-photo-preview figcaption {
+  width: max-content;
+  margin: 4px auto 0;
+  padding: 1px 5px;
+  background: rgb(0 0 0 / 85%);
+}
 .boston-river-map-credits {
   position: absolute;
   inset: auto .75rem .65rem;
@@ -323,7 +362,7 @@
   color: inherit;
 }
 @media (max-width: 650px) {
-  .boston-river-map { width: min(94vw, 148dvh); }
+  .boston-river-map { width: calc(min(94vw, 148dvh) * .9); }
 }
 
 #photo-list {

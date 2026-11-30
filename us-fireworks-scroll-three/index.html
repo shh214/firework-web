@@ -11,7 +11,7 @@
   <script defer src="../us-fireworks-cloud/cloud-data.js"></script>
   <script defer src="../us-fireworks-sphere/sphere-data.js"></script>
   <script defer src="../us-fireworks-sphere/layout.js"></script>
-  <link rel="stylesheet" href="style.css?v=persistent-city-axis">
+  <link rel="stylesheet" href="style.css?v=city-photo-hover">
   <script defer src="circle-layout.js"></script>
   <script defer src="../us-fireworks-scroll/matrix-layout.js"></script>
   <script defer src="../us-fireworks-scroll/vendor/gsap.min.js"></script>
@@ -28,11 +28,18 @@
   <script defer src="city-water-maps/circles.js?v=water-edge-density"></script>
   <script defer src="city-water-stories.js"></script>
   <script defer src="city-water-profiles.js"></script>
-  <script defer src="boston-river.js?v=direct-water-reflow"></script>
+  <script defer src="city-photo-preview.js"></script>
+  <script defer src="boston-river.js?v=city-photo-hover"></script>
   <script defer src="photo-explorer.js"></script>
-  <script defer src="story.js?v=persistent-city-axis"></script>
+  <script defer src="story.js?v=city-photo-hover"></script>
 </head>
 <body>
+  <template id="city-photo-preview">
+    <figure class="city-photo-preview" hidden>
+      <img alt="" decoding="async">
+      <figcaption></figcaption>
+    </figure>
+  </template>
   <main>
     <nav id="axis" aria-label="Cities" tabindex="-1" inert>
       <svg class="city-axis-ticks" aria-hidden="true"></svg>
@@ -40,6 +47,7 @@
     <div id="story-track">
       <div id="scene">
         <canvas id="cloud" tabindex="0" class="rotatable" role="img" aria-label="A globe of Fourth of July fireworks photographs. Drag to rotate. Scroll down to explore the city groups, seven fireworks colors, and city color bands. Select a city, then scroll down to see its firework. In cities with map stories, keep scrolling to explore photographs by year and on the water. Scroll up to go back."></canvas>
+        <span class="city-firework-highlight" aria-hidden="true" hidden></span>
         <aside id="photo-list" aria-label="Browse original fireworks photographs" hidden></aside>
         <div id="photo-field" hidden></div>
         <svg id="cities" role="group" aria-label="Cities in the photo grid" aria-hidden="true"></svg>

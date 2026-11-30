@@ -20,6 +20,88 @@ assert.equal(cities.length, requested.length || enabled.size, "Each requested ci
 const anyDots = canvas => canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data
   .some((value, i) => i % 4 === 3 && value > 48);
 
+function checkMapFrame(box, { width, height }) {
+  const originalWidth = width <= 650 ? Math.min(width * .94, height * 1.48)
+    : Math.min(width * .78, 1260, height * 1.48);
+  assert.ok(Math.abs(box.width - originalWidth * .9) < 1, "The map should use 90% of its former width");
+  assert.ok(Math.abs(box.height - box.width * 858 / 1486) < 1);
+  assert.ok(Math.abs(box.x + box.width / 2 - width / 2) < 1, "The map should be horizontally centered");
+  assert.ok(Math.abs(box.y + box.height / 2 - height / 2) < 1, "The map should be vertically centered");
+}
+
+async function pointOnCircle(page, slug, overview) {
+  return page.evaluate(({ slug, overview }) => {
+    const city = window.FIREWORK_CITY_WATER_MAPS.find(city => city.slug === slug);
+    const profile = window.createCityWaterProfile(city);
+    const frame = document.querySelector(".boston-river-map").getBoundingClientRect();
+    const scale = frame.width / 1486;
+    const layout = overview ? profile.overviewLayout() : profile.localLayout();
+    const visible = layout.filter(dot => dot.visible);
+    // Prefer a reliably hittable dot high in the frame to exercise the card's upper bound.
+    const dot = visible.filter(dot => dot.r * scale >= 2).sort((a, b) => a.y - b.y)[0]
+      ?? visible.sort((a, b) => b.r - a.r)[0];
+    const { id } = dot.source;
+    return {
+      id, x: frame.left + dot.x * scale, y: frame.top + dot.y * scale,
+      year: window.FIREWORK_PHOTO_CAPTIONS[id]?.[1],
+    };
+  }, { slug, overview });
+}
+
+async function checkHoverPhoto(page, target, selector = ".boston-river-photo") {
+  const card = page.locator(selector);
+  await page.mouse.move(target.x, target.y);
+  await card.waitFor({ state: "visible", timeout: 3000 });
+  const sourcePath = `assets/original-photos/${target.id}.jpg`;
+  await page.waitForFunction(({ selector, sourcePath }) => {
+    const img = document.querySelector(selector + " img");
+    return img.src.endsWith(sourcePath) && img.complete && img.naturalWidth > 0;
+  }, { selector, sourcePath }, { timeout: 3000 });
+  assert.equal(await card.locator("figcaption").textContent(), Number.isInteger(target.year) ? String(target.year) : "Year unknown");
+  assert.equal(await card.evaluate(el => getComputedStyle(el).pointerEvents), "none");
+  assert.ok(await card.locator("img").evaluate(el => {
+    const style = getComputedStyle(el);
+    const borders = [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth];
+    return style.boxShadow === "none" && borders.every(width => width === "0px");
+  }), "The original photo should have no visible frame");
+  const { x, y, width, height } = await card.boundingBox();
+  assert.ok(y >= -1 && y + height <= target.y + 1, "The photo should fit above its circle");
+  assert.ok(x >= -1 && x + width <= page.viewportSize().width + 1, "The photo should fit inside the viewport");
+  await page.mouse.move(0, page.viewportSize().height - 1);
+  await card.waitFor({ state: "hidden", timeout: 3000 });
+}
+
+async function captureEarlyLayouts(page) {
+  await page.evaluate(() => {
+    const buildFirework = window.layoutCityFirework;
+    const buildYears = window.createFireworkYearLayout;
+    window.layoutCityFirework = (indices, frame, positions, ...args) => {
+      buildFirework(indices, frame, positions, ...args);
+      window.testFireworkDots = () => indices.map(i => [
+        window.FIREWORK_CLOUD.photos[i].id, positions[i * 2], positions[i * 2 + 1], frame[i * 6 + 2] / 2,
+      ]);
+    };
+    window.createFireworkYearLayout = (labels, records, getFireworkDot) => {
+      const years = buildYears(labels, records, getFireworkDot);
+      window.testYearDots = () => records.flatMap(([id]) => {
+        const point = years.position(id);
+        return point ? [[id, ...point]] : [];
+      });
+      return years;
+    };
+  });
+}
+
+async function pointInEarlyLayout(page, layout) {
+  return page.evaluate(layout => {
+    const dots = layout === "firework" ? window.testFireworkDots() : window.testYearDots();
+    const point = dots.findLast(([, x, y, r], index) => r >= 2 && y > 60 && dots.slice(index + 1)
+      .every(([, nextX, nextY, nextR]) => Math.hypot(x - nextX, y - nextY) > nextR + 1));
+    const [id, x, y] = point;
+    return { id, x, y, year: window.FIREWORK_PHOTO_CAPTIONS[id]?.[1] };
+  }, layout);
+}
+
 async function checkDirectReflow(page, dots) {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const { firstPositions, lowestAlpha, waterAlpha } = await dots.evaluate(async canvas => {
@@ -77,12 +159,15 @@ async function checkCity(browser, city) {
       await page.keyboard.press("PageDown");
       await page.waitForTimeout(850);
     }
+    const testEarlyScenes = city.slug === "new-york-city";
+    if (testEarlyScenes) await captureEarlyLayouts(page);
     await button.click({ timeout: 5000 });
     await page.waitForTimeout(650);
     await checkAxis("the selected color columns");
     await page.keyboard.press("PageDown"); // The selected city's firework.
     await page.waitForTimeout(650);
     await checkAxis("the city firework");
+    if (testEarlyScenes) await checkHoverPhoto(page, await pointInEarlyLayout(page, "firework"), ".city-firework-photo");
     await page.keyboard.press("PageDown");
     const years = page.locator(".boston-year-labels");
     const map = page.locator(".boston-river-map-details");
@@ -108,20 +193,25 @@ async function checkCity(browser, city) {
     await page.waitForTimeout(200);
     assert.equal(await years.evaluate(el => el.style.opacity), "1", "The year scene must retain its reading time");
     await page.waitForTimeout(380);
-    if (city.slug === "new-york-city") await checkDirectReflow(page, dots);
-    else await page.keyboard.press("PageDown");
+    if (testEarlyScenes) {
+      await checkHoverPhoto(page, await pointInEarlyLayout(page, "years"));
+      await checkDirectReflow(page, dots);
+    } else await page.keyboard.press("PageDown");
     await page.waitForFunction(() => document.querySelector(".boston-year-labels").style.opacity === "0");
     assert.equal(await map.evaluate(el => el.style.opacity), "0");
     assert.ok(await dots.evaluate(anyDots), "The water layout must appear before its map");
     await checkAxis("the circles alone");
+    if (testEarlyScenes) await checkHoverPhoto(page, await pointOnCircle(page, city.slug, false));
     await page.waitForTimeout(650);
     await page.keyboard.press("PageDown");
     await page.waitForFunction(() => document.querySelector(".boston-river-map-details").style.opacity === "1");
     const localBox = await map.boundingBox();
+    checkMapFrame(localBox, viewport);
     const localAsset = "city-water-maps/" + (city.scenes[0].basemap ?? city.basemap);
     assert.equal(await local.getAttribute("src"), localAsset);
     assert.ok(await local.evaluate(img => img.complete && img.naturalWidth > 0));
     await checkAxis("the local map");
+    await checkHoverPhoto(page, await pointOnCircle(page, city.slug, false));
     await page.waitForTimeout(650);
     await page.keyboard.press("PageDown");
     await page.waitForFunction(() => document.querySelector(".boston-river-overview").getAttribute("aria-hidden") === "false");
@@ -146,6 +236,13 @@ async function checkCity(browser, city) {
     }
     assert.ok(await dots.evaluate(anyDots));
     await checkAxis("the overview map");
+    await checkHoverPhoto(page, await pointOnCircle(page, city.slug, true));
+    if (city.slug === "seattle") {
+      const landscape = { width: 900, height: 450 };
+      await page.setViewportSize(landscape);
+      checkMapFrame(await map.boundingBox(), landscape);
+      await page.setViewportSize(viewport);
+    }
 
     // An upward wheel burst crosses the overview, local map, circles, and years in order.
     const visited = await page.evaluate(async () => {

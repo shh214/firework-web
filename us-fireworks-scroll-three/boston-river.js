@@ -137,10 +137,11 @@
       gradient.setAttribute("y2", y + dy * span);
     });
     const canvas = viewport.querySelector(".boston-river-circles");
+    const photo = window.createCityPhotoPreview(viewport, "boston-river-photo");
     const context = canvas.getContext("2d");
     const riverOpacity = opacity * .77;
     let profile, records, localRecords, years;
-    let nodes, wideLayout, view, pointer, hovered;
+    let nodes, wideLayout, view, pointer, hoveredId;
 
     function prepareLocal() {
       if (nodes) return;
@@ -225,7 +226,8 @@
       lastPosition = undefined;
       animation = null;
       position = destination = readyAt = 0;
-      pointer = view = hovered = undefined;
+      pointer = view = hoveredId = undefined;
+      photo.hide();
       if (!visible) return;
 
       profile = selected.profile ?? bostonProfile;
@@ -297,7 +299,8 @@
 
       years.showLabels(phase(yearProgress, .23, 1) * (1 - phase(time, .02, .30)));
       if (position <= 1) {
-        view = hovered = undefined;
+        view = { width, height, axisHeight, split };
+        updateHover();
         renderYears(width, height, split);
         return;
       }
@@ -309,7 +312,7 @@
       const mapY = mapBounds.top - viewportBounds.top;
       const scale = mapBounds.width / mapWidth;
       if (spread > 0) prepareOverview();
-      view = { width, height, mapX, mapY, scale, time, zoom, spread, camera };
+      view = { width, height, axisHeight, mapX, mapY, scale, time, zoom, spread, camera };
       updateHover();
       renderCircles();
     }
@@ -320,7 +323,7 @@
         const color = palette[family];
         const target = years.position(id);
         if (split === 1) {
-          if (target) paint(color, ...target, opacity);
+          if (target) paintDot(id, color, ...target, opacity, 1);
         } else {
           const [x, y, radius] = getFireworkDot(id);
           const [targetX, targetY, targetRadius] = target ?? [x, y, 0];
@@ -341,7 +344,7 @@
       context.scale(scale, scale);
       if (profile.localMask) context.clip(profile.localMask, "evenodd");
       for (const node of nodes) {
-        if (node.visible && time >= node.arrival) paintRiverDot(node, node.x, node.y, node.r, riverOpacity, scale);
+        if (node.visible && time >= node.arrival) paintDot(node.source.id, node.color, node.x, node.y, node.r, riverOpacity, scale);
       }
       context.restore();
 
@@ -359,9 +362,10 @@
       }
     }
 
-    function paintRiverDot(node, x, y, radius, alpha, scale) {
-      paint(node.color, x, y, radius, node === hovered ? 1 : alpha);
-      if (node === hovered) {
+    function paintDot(id, color, x, y, radius, alpha, scale) {
+      const highlighted = id === hoveredId;
+      paint(color, x, y, radius, highlighted ? 1 : alpha);
+      if (highlighted) {
         context.lineWidth = 1.25 / scale;
         context.strokeStyle = "#fff";
         context.stroke();
@@ -385,7 +389,7 @@
         }
       } else if (spread === 1) {
         if (profile.overviewMask) context.clip(profile.overviewMask, "evenodd");
-        for (const node of wideLayout.points) paintRiverDot(node, node.x, node.y, node.r, riverOpacity, scale);
+        for (const node of wideLayout.points) paintDot(node.source.id, node.color, node.x, node.y, node.r, riverOpacity, scale);
       } else {
         for (const node of nodes) {
           const target = wideLayout.byId.get(node.source.id);
@@ -398,34 +402,49 @@
       context.restore();
     }
 
-    function updateHover() {
-      let node;
-      if (pointer && view) {
-        const bounds = viewport.getBoundingClientRect();
-        const x = pointer.x - bounds.left;
-        const y = pointer.y - bounds.top;
-        const mapX = (x - view.mapX) / view.scale;
-        const mapY = (y - view.mapY) / view.scale;
-        const containsPointer = node => (node.x - mapX) ** 2 + (node.y - mapY) ** 2 <= node.r ** 2;
-        if (view.spread === 1) {
-          node = wideLayout.points.findLast(containsPointer);
-        } else if (view.zoom === 0) {
-          node = nodes.findLast(node => node.visible && node.arrival <= view.time && containsPointer(node));
-        }
+    function dotUnderPointer() {
+      if (!pointer || !view) return;
+      const bounds = viewport.getBoundingClientRect();
+      const x = pointer.x - bounds.left, y = pointer.y - bounds.top;
+      if (position === 1) {
+        const record = records.findLast(([id]) => {
+          const target = years.position(id);
+          return target && Math.hypot(target[0] - x, target[1] - y) <= target[2];
+        });
+        if (record) return [record[0], ...years.position(record[0])];
+      } else if (position > 1) {
+        const { mapX, mapY, scale, spread, zoom, time } = view;
+        const contains = node => Math.hypot(mapX + node.x * scale - x, mapY + node.y * scale - y) <= node.r * scale;
+        const node = spread === 1 ? wideLayout.points.findLast(contains)
+          : zoom === 0 ? nodes.findLast(dot => dot.visible && dot.arrival <= time && contains(dot)) : undefined;
+        if (node) return [node.source.id, mapX + node.x * scale, mapY + node.y * scale, node.r * scale];
       }
-      if (hovered === node) return false;
-      hovered = node;
+    }
+
+    function updateHover() {
+      const hit = dotUnderPointer();
+      if (hit && !animation) photo.show(...hit, view.axisHeight);
+      else photo.hide();
+      const id = hit?.[0];
+      if (hoveredId === id) return false;
+      hoveredId = id;
       return true;
+    }
+
+    function redrawHover() {
+      if (!updateHover()) return;
+      if (position <= 1) renderYears(view.width, view.height, view.split);
+      else renderCircles();
     }
 
     viewport.addEventListener("pointermove", event => {
       if (event.pointerType === "touch") return;
       pointer = { x: event.clientX, y: event.clientY };
-      if (updateHover()) renderCircles();
+      redrawHover();
     });
     function leaveRiver() {
       pointer = undefined;
-      if (updateHover()) renderCircles();
+      redrawHover();
     }
     viewport.addEventListener("pointerleave", leaveRiver);
     viewport.addEventListener("pointercancel", leaveRiver);

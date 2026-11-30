@@ -104,6 +104,9 @@
       requestDraw,
       readingTime,
     );
+    const fireworkPhoto = window.createCityPhotoPreview(stage, "city-firework-photo");
+    const fireworkHighlight = stage.querySelector(".city-firework-highlight");
+    let fireworkPointer;
     const cityMotion = { focus: 0, firework: 0, blend: 1 };
     const outgoingCityFrame = new Float32Array(frame.length);
     let selectedCity = -1, cityStep = "columns";
@@ -490,6 +493,40 @@
       }
     }
 
+    function updateFireworkPhoto() {
+      const settled = cityStep === "firework" && cityMotion.firework === 1 && cityMotion.blend === 1 && nextAct.hidden;
+      const index = settled && fireworkPointer && circlesByCity[selectedCity]?.findLast(i => {
+        const k = i * 6;
+        return Math.hypot(frame[k] - fireworkPointer.x, frame[k + 1] - fireworkPointer.y) <= frame[k + 2] / 2;
+      });
+      if (typeof index !== "number") {
+        fireworkHighlight.hidden = true;
+        fireworkPhoto.hide();
+        return;
+      }
+      const k = index * 6;
+      const x = frame[k], y = frame[k + 1], diameter = frame[k + 2];
+      Object.assign(fireworkHighlight.style, {
+        left: x + "px", top: y + "px", width: diameter + "px", height: diameter + "px",
+        backgroundColor: circles[index].color,
+      });
+      fireworkHighlight.hidden = false;
+      fireworkPhoto.show(cloud.photos[index].id, x, y, diameter / 2, axisHeight);
+    }
+
+    stage.addEventListener("pointermove", event => {
+      if (event.pointerType === "touch") return;
+      const bounds = stage.getBoundingClientRect();
+      fireworkPointer = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
+      updateFireworkPhoto();
+    });
+    function leaveFirework() {
+      fireworkPointer = undefined;
+      updateFireworkPhoto();
+    }
+    stage.addEventListener("pointerleave", leaveFirework);
+    stage.addEventListener("pointercancel", leaveFirework);
+
     function draw() {
       requested = false;
       const nextTop = nextAct.hidden ? Infinity : nextAct.getBoundingClientRect().top;
@@ -510,7 +547,10 @@
       axis.style.opacity = String(reveal);
       axis.inert = !colorExplanation.scroll.atCities || cityArrival < 1;
       entries.hidden = selectedCity >= 0 || axis.inert;
-      if (nextTop <= 0) return;
+      if (nextTop <= 0) {
+        updateFireworkPhoto();
+        return;
+      }
       canvas.classList.toggle("rotatable", colorExplanation.atSphere);
       if (explorer.active) {
         explorer.draw(frame, order, renderer);
@@ -551,6 +591,7 @@
         }
         renderer.draw(frame, order);
       }
+      updateFireworkPhoto();
     }
     function requestDraw() {
       if (!requested) {
