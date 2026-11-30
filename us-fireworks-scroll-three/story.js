@@ -78,8 +78,10 @@
     const yearAxis = document.getElementById("main-story-year-axis");
     const yearLayout = window.createMainStoryYearLayout(yearAxis, circles, circlesByCity, cloud.photos,
       window.FIREWORK_PHOTO_CAPTIONS);
-    const mainStoryLayouts = yearLayout ? [yearLayout] : [];
-    let openYears = yearLayout && new URLSearchParams(window.location.search).get("scene") === "years";
+    const yearStep = Number(Boolean(yearLayout));
+    const finaleStep = yearStep + 1;
+    const entry = new URLSearchParams(window.location.search).get("scene");
+    let entryStep = entry === "finale" ? finaleStep : entry === "years" ? yearStep : 0;
     const axis = document.getElementById("axis");
     const axisTicks = axis.querySelector(".city-axis-ticks");
     const entries = document.getElementById("city-entries");
@@ -99,6 +101,23 @@
     const remainingCircles = circleOrder.filter(index => !explanationIndices.has(index));
     const waterProfiles = new Map(window.FIREWORK_CITY_WATER_MAPS
       .filter(city => window.FIREWORK_WATER_STORY_CITIES.has(city.slug)).map(city => [city.city, city]));
+    const waterCities = new Map();
+    function getWaterCity(index) {
+      if (!waterCities.has(index)) {
+        const [name] = bubbles.cities[index];
+        // Year counts and water layouts use the photos originally taken in this city.
+        const originalCity = originalCircles.cities.findIndex(([city]) => city === name);
+        const photos = new Set(originalCircles.circles.filter(([, city]) => city === originalCity).map(([id]) => id));
+        const records = bubbles.circles.filter(([, city]) => city === index);
+        const map = waterProfiles.get(name);
+        waterCities.set(index, {
+          name, records, localRecords: records.filter(([id]) => photos.has(id)),
+          profile: map && window.createCityWaterProfile(map),
+        });
+      }
+      return waterCities.get(index);
+    }
+    const cityNames = bubbles.cities.map(([name]) => name);
     const waterStory = window.createCityWaterStory(
       document.getElementById("boston-river"),
       bubbles.palette,
@@ -110,7 +129,14 @@
       reducedMotion,
       requestDraw,
       readingTime,
+      { names: cityNames, getCity: getWaterCity, selectCity: index => selectCity(index, "water-finale") },
     );
+    const mainFinaleElement = document.getElementById("main-story-finale");
+    const mainFinaleCredits = document.getElementById("main-story-finale-credits");
+    const mainFinale = window.createCityFinale(mainFinaleElement, cityNames,
+      index => selectCity(index, "main-finale"), waterStory.mapWidth, waterStory.mapHeight, requestDraw);
+    let mainFinaleLayouts, mainFinalePointer, finaleFocusCity = -1;
+    const mainFinaleProgress = () => clamp01(mainStoryMotion.position - yearStep);
     const fireworkPhoto = window.createCityPhotoPreview(stage, "city-firework-photo");
     const fireworkHighlight = stage.querySelector(".city-firework-highlight");
     let fireworkPointer;
@@ -168,8 +194,12 @@
         x(bubbles.cities[selectedCity][1]), width, height, axisHeight);
     }
 
-    function selectCity(index) {
-      if (axis.inert || index === selectedCity && cityStep !== "clearing") return;
+    function selectCity(index, origin = "axis") {
+      const fromMainFinale = origin === "main-finale";
+      const fromWaterFinale = origin === "water-finale";
+      if (fromMainFinale && (selectedCity >= 0 || mainStoryMotion.position !== finaleStep)) return;
+      if (fromWaterFinale && (cityStep !== "later" || !waterStory.atFinale)) return;
+      if (origin === "axis" && (axis.inert || index === selectedCity && cityStep !== "clearing")) return;
       const switching = selectedCity >= 0 && !reducedMotion.matches;
       const returning = !nextAct.hidden;
       if (selectedCity < 0) cityOffset = window.scrollY - cityStart;
@@ -190,15 +220,29 @@
       cityReadyAt = Infinity;
       fitFirework();
       showAxisSelection();
-      if (!axis.contains(document.activeElement)) axis.focus({ preventScroll: true });
+      if (origin === "axis" && !axis.contains(document.activeElement)) axis.focus({ preventScroll: true });
       if (switching) {
         cityMotion.focus = 1;
         gsap.to(cityMotion, { blend: 1, duration: returning ? .90 : .52, ease: "sine.inOut", onUpdate: requestDraw });
       } else if (cityMotion.focus < 1) {
         const duration = reducedMotion.matches ? 0 : .34;
-        gsap.to(cityMotion, { focus: 1, duration, ease: "power1.out", onUpdate: requestDraw });
+        gsap.to(cityMotion, {
+          focus: 1, duration, ease: "power1.out", onUpdate: requestDraw,
+          onComplete() {
+            if (fromMainFinale) {
+              axis.inert = false;
+              axis.focus({ preventScroll: true });
+            }
+          },
+        });
       }
-      if (returning) scrollBetweenScenes(cityScrollTop, hideNextAct);
+      if (returning) scrollBetweenScenes(cityScrollTop, () => {
+        hideNextAct();
+        if (fromWaterFinale) {
+          axis.inert = false;
+          axis.focus({ preventScroll: true });
+        }
+      });
       requestDraw();
     }
 
@@ -222,7 +266,8 @@
         onComplete() {
           const button = axisButtons[selectedCity];
           entries.hidden = false;
-          if (document.activeElement === axis) button.focus({ preventScroll: true });
+          if (mainStoryMotion.position === finaleStep && document.activeElement === axis) finaleFocusCity = selectedCity;
+          else if (document.activeElement === axis) button.focus({ preventScroll: true });
           selectedCity = -1;
           cityStep = "columns";
           showAxisSelection();
@@ -237,16 +282,7 @@
       nextActTitle.textContent = "Act IV · " + name;
       const hasWater = selectedHasWaterStory();
       nextAct.toggleAttribute("data-water-scene", hasWater);
-      if (hasWater) {
-        // The year counts and water layouts use the photos originally taken in this city.
-        const originalCity = originalCircles.cities.findIndex(([city]) => city === name);
-        const photos = new Set(originalCircles.circles.filter(([, city]) => city === originalCity).map(([id]) => id));
-        const map = waterProfiles.get(name);
-        waterStory.setVisible(true, {
-          name, photos, records: bubbles.circles.filter(([, city]) => city === selectedCity),
-          profile: map && window.createCityWaterProfile(map),
-        });
-      }
+      if (hasWater) waterStory.setVisible(true, getWaterCity(selectedCity));
     }
 
     function hideNextAct() {
@@ -296,7 +332,7 @@
 
     function handlesCityScroll(direction) {
       if (selectedCity < 0) {
-        return mainStoryFrames.length > 0 && (direction > 0 || mainStoryStep > 0 || mainStoryMotion.position > 0);
+        return direction > 0 || mainStoryStep > 0 || mainStoryMotion.position > 0;
       }
       return !!pageTween || selectedHasWaterStory() || cityStep !== "later"
         || (direction < 0 ? window.scrollY <= nextAct.offsetTop + 1 : !canAdvanceCity(1));
@@ -305,7 +341,7 @@
     function canAdvanceCity(direction, continuingReturn) {
       if (selectedCity < 0) {
         const next = mainStoryStep + direction;
-        return mainStoryMotion.position === mainStoryStep && next >= 0 && next <= mainStoryFrames.length
+        return mainStoryMotion.position === mainStoryStep && next >= 0 && next <= finaleStep
           && (direction < 0 || performance.now() >= mainStoryReadyAt);
       }
       const sceneReady = direction < 0 ? !continuingReturn || cityReadyAt !== Infinity
@@ -318,11 +354,16 @@
     function advanceCity(direction) {
       if (!canAdvanceCity(direction)) return;
       if (selectedCity < 0) {
+        const previous = mainStoryStep;
         mainStoryStep += direction;
+        if (mainStoryStep === finaleStep) prepareMainFinale();
+        else if (previous === finaleStep && mainFinaleElement.contains(document.activeElement)) {
+          canvas.focus({ preventScroll: true });
+        }
         mainStoryReadyAt = Infinity;
         gsap.to(mainStoryMotion, {
           position: mainStoryStep,
-          duration: reducedMotion.matches ? 0 : .75,
+          duration: reducedMotion.matches ? 0 : Math.max(previous, mainStoryStep) === finaleStep ? 1.1 : .75,
           ease: "sine.inOut",
           onUpdate: requestDraw,
         });
@@ -341,7 +382,6 @@
 
     function syncCityScroll() {
       if (selectedCity < 0) {
-        if (!mainStoryFrames.length) return false;
         const top = cityStart + 1;
         const delta = window.scrollY - top;
         if (delta < 0 && !handlesCityScroll(-1)) return false;
@@ -420,16 +460,45 @@
         }
         axisElement("line", {class:"axis-tick", x1:x, x2:x, y1:y, y2:y+tickLength, "stroke-width":strokeWidth});
       });
-      mainStoryFrames = mainStoryLayouts.map(layout => {
+      mainStoryFrames = [];
+      if (yearLayout) {
         const positions = new Float32Array(count * 2);
         for (const index of circleOrder) {
           positions[index * 2] = endFrame[index * 6];
           positions[index * 2 + 1] = endFrame[index * 6 + 1];
         }
-        layout(positions, { width, height, axisHeight, field, axisMetrics });
-        return positions;
-      });
+        yearLayout(positions, { width, height, axisHeight, field, axisMetrics });
+        const years = endFrame.slice();
+        for (const index of circleOrder) {
+          years[index * 6] = positions[index * 2];
+          years[index * 6 + 1] = positions[index * 2 + 1];
+        }
+        mainStoryFrames[yearStep - 1] = years;
+      }
       if (selectedCity >= 0) fitFirework();
+    }
+
+    function prepareMainFinale() {
+      mainFinaleLayouts ??= cityNames.map((_, index) => waterStory.overviewFor(index));
+      mainFinale.setMaps(index => mainFinaleLayouts[index].profile);
+    }
+
+    function fitMainFinale() {
+      const finale = endFrame.slice();
+      const frames = mainFinale.frames();
+      for (const index of circleOrder) {
+        const { city } = circles[index];
+        const point = mainFinaleLayouts[city].byId.get(cloud.photos[index].id);
+        const { x, y, scale } = frames[city];
+        const k = index * 6;
+        const withinMap = point && point.x >= 0 && point.x <= waterStory.mapWidth
+          && point.y >= 0 && point.y <= waterStory.mapHeight;
+        finale[k] = x + (withinMap ? point.x : waterStory.mapWidth / 2) * scale;
+        finale[k + 1] = y + (withinMap ? point.y : waterStory.mapHeight / 2) * scale;
+        finale[k + 2] = finale[k + 3] = withinMap ? 2 * point.r * scale : 0;
+        finale[k + 5] = withinMap ? .45 : 0;
+      }
+      mainStoryFrames[finaleStep - 1] = finale;
     }
     const meter = document.createElement("canvas").getContext("2d");
     const orientation = [1,0,0, 0,1,0, 0,0,1];
@@ -525,14 +594,22 @@
       if (position === 0 || weight === 0) return;
       const lower = Math.floor(position);
       const progress = position - lower;
-      const from = mainStoryFrames[lower - 1];
-      const to = mainStoryFrames[lower];
+      const from = mainStoryFrames[lower - 1] ?? endFrame;
+      const to = mainStoryFrames[lower] ?? from;
       for (const index of circleOrder) {
-        const k = index * 6, xy = index * 2;
-        const x = from ? from[xy] : endFrame[k];
-        const y = from ? from[xy + 1] : endFrame[k + 1];
-        frame[k] += ((progress ? x + (to[xy] - x) * progress : x) - frame[k]) * weight;
-        frame[k + 1] += ((progress ? y + (to[xy + 1] - y) * progress : y) - frame[k + 1]) * weight;
+        const k = index * 6;
+        for (let i = k; i < k + 6; i++) {
+          const value = from[i] + (to[i] - from[i]) * progress;
+          frame[i] += (value - frame[i]) * weight;
+        }
+      }
+      if (mainFinale.highlighted >= 0) {
+        const ending = mainStoryFrames[finaleStep - 1];
+        const lift = mainFinaleProgress() * weight * (.55 / .45);
+        for (const index of circlesByCity[mainFinale.highlighted]) {
+          const alpha = index * 6 + 5;
+          frame[alpha] += ending[alpha] * lift;
+        }
       }
     }
 
@@ -541,7 +618,7 @@
       composeMainStoryFrame(1 - focus);
       const backgroundOpacity = Math.max(0, 1 - .85 * focus - .15 * firework);
       for (const index of circleOrder) {
-        if (circles[index].city !== selectedCity) frame[index * 6 + 5] = backgroundOpacity;
+        if (circles[index].city !== selectedCity) frame[index * 6 + 5] *= backgroundOpacity;
       }
       for (const index of circlesByCity[selectedCity]) {
         const k = index * 6;
@@ -585,10 +662,14 @@
       if (event.pointerType === "touch") return;
       const bounds = stage.getBoundingClientRect();
       fireworkPointer = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
+      mainFinalePointer = { x: event.clientX, y: event.clientY };
+      if (mainFinale.setPointer(mainFinalePointer)) requestDraw();
       updateFireworkPhoto();
     });
     function leaveFirework() {
       fireworkPointer = undefined;
+      mainFinalePointer = undefined;
+      if (mainFinale.setPointer(undefined)) requestDraw();
       updateFireworkPhoto();
     }
     stage.addEventListener("pointerleave", leaveFirework);
@@ -604,11 +685,9 @@
       }
       startCityReadingWhenShown();
       const { matrixTravel: t, matrixOpacity, pointOpacity, cityArrival } = colorExplanation.readFrame();
-      if (mainStoryFrames.length) {
-        if (!colorExplanation.scroll.atCities) mainStoryReadyAt = Infinity;
-        else if (selectedCity < 0 && cityArrival === 1 && mainStoryMotion.position === mainStoryStep
-            && mainStoryReadyAt === Infinity) mainStoryReadyAt = performance.now() + readingTime;
-      }
+      if (!colorExplanation.scroll.atCities) mainStoryReadyAt = Infinity;
+      else if (selectedCity < 0 && cityArrival === 1 && mainStoryMotion.position === mainStoryStep
+          && mainStoryReadyAt === Infinity) mainStoryReadyAt = performance.now() + readingTime;
       const placement = clamp01(cityArrival / cityPlacementEnd);
       const reveal = smooth((cityArrival - cityPlacementEnd) / (1 - cityPlacementEnd));
       explorer.setLayout(colorExplanation.atSphere ? source : colorExplanation.atMatrix ? target : null,
@@ -616,10 +695,20 @@
       const namesOpacity = (1 - explorer.progress) * smooth((t - .79) / .20) * matrixOpacity;
       names.style.opacity = String(namesOpacity);
       names.setAttribute("aria-hidden", String(namesOpacity === 0));
-      axis.style.opacity = String(reveal);
-      axis.inert = !colorExplanation.scroll.atCities || cityArrival < 1;
+      const mainFinaleVisibility = mainFinaleProgress() * (1 - cityMotion.focus);
+      const finaleInteractive = mainStoryStep === finaleStep && mainFinaleVisibility === 1 && selectedCity < 0;
+      mainFinale.show(mainFinaleVisibility, finaleInteractive, mainFinalePointer);
+      if (mainFinaleVisibility > 0 && !mainStoryFrames[finaleStep - 1]) fitMainFinale();
+      if (finaleInteractive && finaleFocusCity >= 0) {
+        mainFinale.focusCity(finaleFocusCity);
+        finaleFocusCity = -1;
+      }
+      mainFinaleCredits.hidden = mainFinale.highlighted < 0;
+      const finaleProgress = Math.max(waterStory.finaleProgress, mainFinaleVisibility);
+      axis.style.opacity = String(reveal * (1 - finaleProgress));
+      axis.inert = finaleProgress > 0 || !colorExplanation.scroll.atCities || cityArrival < 1;
       entries.hidden = selectedCity >= 0 || axis.inert;
-      const yearOpacity = reveal * clamp01(1 - Math.abs(mainStoryMotion.position - 1)) * (1 - cityMotion.focus);
+      const yearOpacity = yearStep * reveal * clamp01(1 - Math.abs(mainStoryMotion.position - yearStep)) * (1 - cityMotion.focus);
       yearAxis.style.opacity = String(yearOpacity);
       yearAxis.setAttribute("aria-hidden", String(yearOpacity < 1));
       if (nextTop <= 0) {
@@ -685,9 +774,10 @@
       fitCircles();
       colorExplanation.resize(width, height);
       cityStart = matrixLength + colorRunway.offsetHeight;
-      if (openYears) {
-        openYears = false;
-        mainStoryStep = mainStoryMotion.position = 1;
+      if (entryStep) {
+        if (entryStep === finaleStep) prepareMainFinale();
+        mainStoryStep = mainStoryMotion.position = entryStep;
+        entryStep = 0;
         scrollPage(cityStart + 1);
       }
       if (selectedCity >= 0 && !pageTween) {

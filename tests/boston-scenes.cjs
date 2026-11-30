@@ -70,6 +70,75 @@ async function hoverBostonPhoto(page, dots) {
   assert.equal(details.caption, Number.isInteger(details.year) ? String(details.year) : "Year unknown");
 }
 
+async function checkCityFinale(page) {
+  const finale = page.locator("#city-water-finale");
+  const axis = page.locator("#axis");
+  const wheel = delta => page.evaluate(deltaY => {
+    window.dispatchEvent(new WheelEvent("wheel", { deltaY, cancelable: true }));
+  }, delta);
+  await page.waitForTimeout(550);
+  await wheel(180);
+  await finale.waitFor({ state: "visible" });
+  await page.waitForFunction(() => !document.getElementById("city-water-finale").inert);
+  assert.deepEqual(await axis.evaluate(el => [el.style.opacity, el.inert]), ["0", true]);
+  const buttons = finale.getByRole("button");
+  assert.equal(await buttons.count(), 9);
+  const bostonBox = await finale.getByRole("button", { name: "Boston", exact: true }).boundingBox();
+  const { width, height } = page.viewportSize();
+  assert.ok(Math.abs((bostonBox.x + bostonBox.width / 2) / width - .5) < .1);
+  assert.ok(Math.abs((bostonBox.y + bostonBox.height / 2) / height - .5) < .1);
+  assert.equal(await finale.locator("[data-highlighted]").count(), 0);
+  const mapSources = await page.evaluate(() => Object.fromEntries([
+    ["Boston", "assets/boston-overview.svg?v=boston-river-fit"],
+    ...window.FIREWORK_CITY_WATER_MAPS.map(city => [
+      city.city, "city-water-maps/" + (city.scenes[1].basemap ?? city.basemap),
+    ]),
+  ]));
+  for (const [name, src] of Object.entries(mapSources)) {
+    const button = finale.getByRole("button", { name, exact: true });
+    await button.hover();
+    assert.equal(await button.locator(".city-finale-name").evaluate(el => getComputedStyle(el).opacity), "1");
+    assert.equal(await button.getAttribute("data-highlighted"), "");
+    assert.equal(await button.locator(".city-finale-map img").getAttribute("src"), src);
+    await page.waitForFunction(src => {
+      const image = document.querySelector("#city-water-finale [data-highlighted] .city-finale-map img");
+      return image?.getAttribute("src") === src && image.complete && image.naturalWidth > 0;
+    }, src);
+  }
+  await page.mouse.move(0, 0);
+  assert.equal(await finale.locator("[data-highlighted]").count(), 0);
+  await page.evaluate(() => {
+    for (const deltaY of [-80, -80, -80, -80, -80, -39]) {
+      window.dispatchEvent(new WheelEvent("wheel", { deltaY, cancelable: true }));
+    }
+    if (document.getElementById("city-water-finale").inert) throw new Error("439 pixels should keep the finale open");
+    window.dispatchEvent(new WheelEvent("wheel", { deltaY: -1, cancelable: true }));
+  });
+  await finale.waitFor({ state: "hidden" });
+  assert.deepEqual(await axis.evaluate(el => [el.style.opacity, el.inert]), ["1", false]);
+  assert.equal(await page.locator(".boston-river-overview").getAttribute("aria-hidden"), "false");
+}
+
+async function checkMainFinale(page, url) {
+  const entry = new URL(url);
+  entry.searchParams.set("scene", "years");
+  await page.goto(entry.href);
+  const years = page.locator("#main-story-year-axis");
+  const finale = page.locator("#main-story-finale");
+  const yearAxisShown = () => document.getElementById("main-story-year-axis").getAttribute("aria-hidden") === "false";
+  await page.waitForFunction(yearAxisShown);
+  assert.deepEqual(await years.locator("text").allTextContents(), ["2026", "2004"]);
+  await page.waitForTimeout(550);
+  await page.keyboard.press("PageDown");
+  await page.waitForFunction(() => !document.getElementById("main-story-finale").inert);
+  assert.equal(await finale.getByRole("button").count(), 9);
+  assert.equal(await page.locator("#next-act").isVisible(), false);
+  assert.equal(await years.getAttribute("aria-hidden"), "true");
+  await page.keyboard.press("PageUp");
+  await page.waitForFunction(yearAxisShown);
+  assert.equal(await finale.isVisible(), false);
+}
+
 (async () => {
   const browser = await chromium.launch({
     executablePath: process.env.CHROME_PATH,
@@ -93,7 +162,7 @@ async function hoverBostonPhoto(page, dots) {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     const years = page.locator(".boston-year-labels");
     const map = page.locator(".boston-river-map-details");
-    const credits = page.locator(".boston-river-map-credits");
+    const credits = page.locator("#boston-river .boston-river-map-credits");
     const dots = page.locator(".boston-river-circles");
     await page.mouse.move(0, 0);
     // Keep scrolling from the city firework through the years and into the river.
@@ -250,6 +319,7 @@ async function hoverBostonPhoto(page, dots) {
     assert.ok(reachCoverage.every(count => count > 10), "The dots should reach the narrow western stretches and the harbor end");
     await hoverBostonPhoto(page, dots);
     await page.mouse.move(0, 0);
+    await checkCityFinale(page);
     await page.evaluate(returnOnce);
     await page.waitForFunction(transform => document.querySelector(".boston-river-map-camera").style.transform === transform,
       localTransform);
@@ -273,7 +343,8 @@ async function hoverBostonPhoto(page, dots) {
     });
     assert.notEqual(sawYearsOnReturn, null, "Continuous upward scrolling should reach the city firework");
     assert.equal(sawYearsOnReturn, true, "The years should fully display during the return");
-    console.log("Boston reading time, map reveal, river overview, and continuous return passed");
+    await checkMainFinale(page, url);
+    console.log("Boston scenes, continuous return, and both routes to the nine-city finale passed");
   } finally {
     await browser.close();
   }

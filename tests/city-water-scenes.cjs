@@ -286,6 +286,36 @@ async function checkCity(browser, city) {
     await page.locator("#next-act").waitFor({ state: "hidden" });
     assert.equal(await boston.getAttribute("aria-current"), "true");
     assert.equal(await button.getAttribute("aria-current"), null);
+    if (city.slug === "seattle") {
+      const finale = page.locator("#city-water-finale");
+      const seattle = finale.getByRole("button", { name: "Seattle", exact: true });
+      async function openFinale() {
+        for (let step = 0; step < 6; step++) {
+          await page.waitForTimeout(600);
+          await page.keyboard.press("PageDown");
+        }
+        await seattle.waitFor({ state: "visible" });
+      }
+      await openFinale();
+      // Keyboard focus previews a city and selecting it restarts at its color columns.
+      await seattle.focus();
+      assert.equal(await seattle.getAttribute("data-highlighted"), "");
+      await page.keyboard.press("Enter");
+      await page.locator("#next-act").waitFor({ state: "hidden" });
+      assert.equal(await button.getAttribute("aria-current"), "true");
+      await openFinale();
+      // The current city is also a valid selection.
+      await seattle.click();
+      await page.locator("#next-act").waitFor({ state: "hidden" });
+      assert.equal(await button.getAttribute("aria-current"), "true");
+      await page.waitForTimeout(600);
+      await page.keyboard.press("PageDown");
+      await page.waitForTimeout(600);
+      assert.equal(await page.locator("#next-act").isVisible(), false,
+        "The first downward step after selecting a city should show its firework");
+      await page.keyboard.press("PageDown");
+      await years.waitFor({ state: "visible" });
+    }
     assert.deepEqual(errors, []);
     console.log(city.city + " passed · " + labels.length + " year labels · years, circles, local map, overview, and return");
   } finally {

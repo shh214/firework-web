@@ -3,7 +3,9 @@
 
   const mapWidth = 1486;
   const mapHeight = 858;
-  const sceneDurations = [1100, 1500, 850, 2100];
+  const sceneDurations = [1100, 1500, 850, 2100, 1100];
+  const overviewScene = 4;
+  const finaleScene = sceneDurations.length;
   const radiusScale = 1.4;
   const { createArea, reachTargets, place, keepByDensity } = window.FireworkWaterCircles;
   const fallDuration = .82;
@@ -116,7 +118,8 @@
     shoreline,
   };
 
-  window.createCityWaterStory = (section, palette, getFireworkDot, opacity, reducedMotion, requestDraw, readingTime) => {
+  window.createCityWaterStory = (section, palette, getFireworkDot, opacity, reducedMotion, requestDraw, readingTime,
+    { names, getCity, selectCity }) => {
     const viewport = section.querySelector(".boston-river-viewport");
     const labels = viewport.querySelector(".boston-year-labels");
     const mapFrame = viewport.querySelector(".boston-river-map");
@@ -140,8 +143,24 @@
     const photo = window.createCityPhotoPreview(viewport, "boston-river-photo");
     const context = canvas.getContext("2d");
     const riverOpacity = opacity * .77;
-    let profile, records, localRecords, years;
+    let city, profile, records, localRecords, years;
     let nodes, wideLayout, view, pointer, hoveredId;
+    let finaleLayouts;
+    const overviewLayouts = new Map();
+    const profileFor = city => city.profile ?? bostonProfile;
+    const finale = window.createCityFinale(viewport.querySelector(".city-finale"),
+      names, selectCity, mapWidth, mapHeight, redrawFinale);
+
+    function overviewLayoutFor(city) {
+      if (!overviewLayouts.has(city.name)) {
+        const { overviewLayout, overviewMask } = profileFor(city);
+        const points = overviewLayout(city.localRecords, palette);
+        overviewLayouts.set(city.name, {
+          points, mask: overviewMask, byId: new Map(points.map(node => [node.source.id, node])),
+        });
+      }
+      return overviewLayouts.get(city.name);
+    }
 
     function prepareLocal() {
       if (nodes) return;
@@ -181,14 +200,15 @@
 
     function prepareOverview() {
       if (section.hidden || wideLayout) return;
-      const points = profile.overviewLayout(localRecords, palette);
-      wideLayout = { points, byId: new Map(points.map(node => [node.source.id, node])) };
+      wideLayout = overviewLayoutFor(city);
     }
     let position = 0, destination = 0, animation, readyAt = 0;
     let lastPosition, lastWidth, lastHeight, lastRatio, lastReduced, lastAxisHeight;
 
+    const getFinaleProgress = () => smooth(clamp(position - overviewScene));
     function ready(direction, continuingReturn) {
       if (direction < 0) return !continuingReturn || !animation;
+      if (destination === finaleScene) return false;
       const nextMap = destination === 2 ? localImage : destination === 3 ? overviewMap : null;
       return !animation && performance.now() >= readyAt
         && (!nextMap || nextMap.complete && nextMap.naturalWidth > 0);
@@ -198,6 +218,9 @@
       if (!ready(direction)) return;
       const next = Math.max(0, Math.min(sceneDurations.length, destination + direction));
       if (next === destination) return;
+      if (next === finaleScene) {
+        finaleLayouts ??= names.map((_, index) => overviewLayoutFor(getCity(index)));
+      }
       animation = { from: position, start: performance.now(), duration: sceneDurations[Math.min(destination, next)] };
       destination = next;
       requestDraw();
@@ -228,11 +251,12 @@
       position = destination = readyAt = 0;
       pointer = view = hoveredId = undefined;
       photo.hide();
+      finale.show(0, false);
       if (!visible) return;
 
-      profile = selected.profile ?? bostonProfile;
-      records = selected.records;
-      localRecords = records.filter(([id]) => selected.photos.has(id));
+      city = selected;
+      profile = profileFor(city);
+      ({ records, localRecords } = city);
       nodes = wideLayout = undefined;
       labels.replaceChildren();
       labels.hidden = true;
@@ -275,11 +299,13 @@
       lastReduced = reduced;
       lastAxisHeight = axisHeight;
 
-      const mapOpacity = smooth(clamp(position - 2));
+      const finaleProgress = getFinaleProgress();
+      if (position === overviewScene) finale.setMaps(index => profileFor(getCity(index)));
+      finale.show(finaleProgress, destination === finaleScene && !animation, pointer);
+      const mapOpacity = smooth(clamp(position - 2)) * (1 - finaleProgress);
       mapDetails.style.opacity = mapOpacity;
       mapDetails.setAttribute("aria-hidden", String(mapOpacity === 0));
-      credits.hidden = mapOpacity === 0;
-      credits.style.opacity = mapOpacity;
+      updateCredits(mapOpacity);
       const overviewProgress = clamp(position - 3);
       const zoom = phase(overviewProgress, 0, .55);
       const spread = phase(overviewProgress, .55, 1);
@@ -312,7 +338,8 @@
       const mapY = mapBounds.top - viewportBounds.top;
       const scale = mapBounds.width / mapWidth;
       if (spread > 0) prepareOverview();
-      view = { width, height, axisHeight, mapX, mapY, scale, time, zoom, spread, camera };
+      view = { width, height, axisHeight, mapX, mapY, scale, time, zoom, spread, camera, finaleProgress,
+        finaleFrames: finaleProgress > 0 ? finale.frames() : null };
       updateHover();
       renderCircles();
     }
@@ -335,6 +362,10 @@
     function renderCircles() {
       const { width, height, mapX, mapY, scale, time } = view;
       clearCanvas(width, height);
+      if (view.finaleProgress > 0) {
+        renderFinale();
+        return;
+      }
       if (view.zoom > 0) {
         renderOverview();
         return;
@@ -402,8 +433,49 @@
       context.restore();
     }
 
+    function renderFinale() {
+      const { finaleProgress: travel, finaleFrames, mapX, mapY, scale } = view;
+      const current = names.indexOf(city.name);
+      const dimmed = opacity * .45;
+
+      function drawCity(index, frame, alpha) {
+        const { points, mask } = finaleLayouts[index];
+        context.save();
+        context.translate(frame.x, frame.y);
+        context.scale(frame.scale, frame.scale);
+        context.beginPath();
+        context.rect(0, 0, mapWidth, mapHeight);
+        context.clip();
+        if (mask) context.clip(mask, "evenodd");
+        for (const node of points) paint(node.color, node.x, node.y, node.r, alpha);
+        context.restore();
+      }
+
+      finaleFrames.forEach((frame, index) => {
+        if (index !== current) drawCity(index, frame, index === finale.highlighted ? opacity : dimmed * travel);
+      });
+      const target = finaleFrames[current];
+      drawCity(current, {
+        x: mix(mapX, target.x, travel),
+        y: mix(mapY, target.y, travel),
+        scale: mix(scale, target.scale, travel),
+      }, current === finale.highlighted ? opacity : mix(riverOpacity, dimmed, travel));
+    }
+
+    function updateCredits(mapOpacity) {
+      const creditOpacity = finale.highlighted >= 0 ? 1 : mapOpacity;
+      credits.hidden = creditOpacity === 0;
+      credits.style.opacity = creditOpacity;
+    }
+
+    function redrawFinale() {
+      if (!view?.finaleProgress) return;
+      updateCredits(1 - view.finaleProgress);
+      renderCircles();
+    }
+
     function dotUnderPointer() {
-      if (!pointer || !view) return;
+      if (!pointer || !view || position > overviewScene) return;
       const bounds = viewport.getBoundingClientRect();
       const x = pointer.x - bounds.left, y = pointer.y - bounds.top;
       if (position === 1) {
@@ -432,6 +504,10 @@
     }
 
     function redrawHover() {
+      if (position > overviewScene) {
+        if (finale.setPointer(pointer)) redrawFinale();
+        return;
+      }
       if (!updateHover()) return;
       if (position <= 1) renderYears(view.width, view.height, view.split);
       else renderCircles();
@@ -449,6 +525,16 @@
     viewport.addEventListener("pointerleave", leaveRiver);
     viewport.addEventListener("pointercancel", leaveRiver);
 
-    return { draw, setVisible, advance, ready, get atStart() { return destination === 0 && !animation; } };
+    return {
+      draw, setVisible, advance, ready,
+      mapWidth, mapHeight,
+      overviewFor(index) {
+        const city = getCity(index);
+        return { profile: profileFor(city), ...overviewLayoutFor(city) };
+      },
+      get atStart() { return destination === 0 && !animation; },
+      get atFinale() { return destination === finaleScene && !animation; },
+      get finaleProgress() { return getFinaleProgress(); },
+    };
   };
 })();
