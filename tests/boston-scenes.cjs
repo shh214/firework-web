@@ -134,6 +134,15 @@ async function checkMainFinale(page, url) {
   assert.equal(await finale.getByRole("button").count(), 9);
   assert.equal(await page.locator("#next-act").isVisible(), false);
   assert.equal(await years.getAttribute("aria-hidden"), "true");
+  await finale.getByRole("button", { name: "Boston", exact: true }).click();
+  await finale.waitFor({ state: "hidden" });
+  await page.waitForTimeout(550);
+  await page.keyboard.press("PageDown");
+  await page.waitForFunction(() => document.querySelector(".boston-year-labels").style.opacity === "1");
+  await page.keyboard.press("PageUp");
+  await page.locator("#next-act").waitFor({ state: "hidden" });
+  await page.keyboard.press("PageUp");
+  await page.waitForFunction(() => !document.getElementById("main-story-finale").inert);
   await page.keyboard.press("PageUp");
   await page.waitForFunction(yearAxisShown);
   assert.equal(await finale.isVisible(), false);
@@ -157,8 +166,6 @@ async function checkMainFinale(page, url) {
     }
     await boston.click({ timeout: 5000 });
     await page.waitForTimeout(650);
-    await page.keyboard.press("PageDown");
-    await page.waitForTimeout(700);
     await page.emulateMedia({ reducedMotion: "no-preference" });
     const years = page.locator(".boston-year-labels");
     const map = page.locator(".boston-river-map-details");

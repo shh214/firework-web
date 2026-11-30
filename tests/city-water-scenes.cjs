@@ -163,9 +163,6 @@ async function checkCity(browser, city) {
     if (testEarlyScenes) await captureEarlyLayouts(page);
     await button.click({ timeout: 5000 });
     await page.waitForTimeout(650);
-    await checkAxis("the selected color columns");
-    await page.keyboard.press("PageDown"); // The selected city's firework.
-    await page.waitForTimeout(650);
     await checkAxis("the city firework");
     if (testEarlyScenes) await checkHoverPhoto(page, await pointInEarlyLayout(page, "firework"), ".city-firework-photo");
     await page.keyboard.press("PageDown");
@@ -290,14 +287,14 @@ async function checkCity(browser, city) {
       const finale = page.locator("#city-water-finale");
       const seattle = finale.getByRole("button", { name: "Seattle", exact: true });
       async function openFinale() {
-        for (let step = 0; step < 6; step++) {
+        for (let step = 0; step < 5; step++) {
           await page.waitForTimeout(600);
           await page.keyboard.press("PageDown");
         }
         await seattle.waitFor({ state: "visible" });
       }
       await openFinale();
-      // Keyboard focus previews a city and selecting it restarts at its color columns.
+      // Keyboard focus previews a city and selecting it opens its firework.
       await seattle.focus();
       assert.equal(await seattle.getAttribute("data-highlighted"), "");
       await page.keyboard.press("Enter");
@@ -309,10 +306,6 @@ async function checkCity(browser, city) {
       await page.locator("#next-act").waitFor({ state: "hidden" });
       assert.equal(await button.getAttribute("aria-current"), "true");
       await page.waitForTimeout(600);
-      await page.keyboard.press("PageDown");
-      await page.waitForTimeout(600);
-      assert.equal(await page.locator("#next-act").isVisible(), false,
-        "The first downward step after selecting a city should show its firework");
       await page.keyboard.press("PageDown");
       await years.waitFor({ state: "visible" });
     }
