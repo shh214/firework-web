@@ -70,9 +70,16 @@
       return node;
     });
     const endFrame = new Float32Array(count * 6);
+    const mainStoryMotion = { position: 0 };
+    let mainStoryFrames = [], mainStoryStep = 0, mainStoryReadyAt = Infinity;
     const fireworkPositions = new Float32Array(count * 2);
     const circlesByCity = bubbles.cities.map(() => []);
     for (const index of circleOrder) circlesByCity[circles[index].city].push(index);
+    const yearAxis = document.getElementById("main-story-year-axis");
+    const yearLayout = window.createMainStoryYearLayout(yearAxis, circles, circlesByCity, cloud.photos,
+      window.FIREWORK_PHOTO_CAPTIONS);
+    const mainStoryLayouts = yearLayout ? [yearLayout] : [];
+    let openYears = yearLayout && new URLSearchParams(window.location.search).get("scene") === "years";
     const axis = document.getElementById("axis");
     const axisTicks = axis.querySelector(".city-axis-ticks");
     const entries = document.getElementById("city-entries");
@@ -288,12 +295,19 @@
     }
 
     function handlesCityScroll(direction) {
-      if (selectedCity < 0) return false;
+      if (selectedCity < 0) {
+        return mainStoryFrames.length > 0 && (direction > 0 || mainStoryStep > 0 || mainStoryMotion.position > 0);
+      }
       return !!pageTween || selectedHasWaterStory() || cityStep !== "later"
         || (direction < 0 ? window.scrollY <= nextAct.offsetTop + 1 : !canAdvanceCity(1));
     }
 
     function canAdvanceCity(direction, continuingReturn) {
+      if (selectedCity < 0) {
+        const next = mainStoryStep + direction;
+        return mainStoryMotion.position === mainStoryStep && next >= 0 && next <= mainStoryFrames.length
+          && (direction < 0 || performance.now() >= mainStoryReadyAt);
+      }
       const sceneReady = direction < 0 ? !continuingReturn || cityReadyAt !== Infinity
         : performance.now() >= cityReadyAt;
       return !(selectedHasWaterStory() && cityStep === "later" && !waterStory.ready(direction, continuingReturn))
@@ -303,6 +317,18 @@
 
     function advanceCity(direction) {
       if (!canAdvanceCity(direction)) return;
+      if (selectedCity < 0) {
+        mainStoryStep += direction;
+        mainStoryReadyAt = Infinity;
+        gsap.to(mainStoryMotion, {
+          position: mainStoryStep,
+          duration: reducedMotion.matches ? 0 : .75,
+          ease: "sine.inOut",
+          onUpdate: requestDraw,
+        });
+        requestDraw();
+        return;
+      }
       if (cityStep === "later") {
         if (selectedHasWaterStory() && (direction > 0 || !waterStory.atStart)) waterStory.advance(direction);
         else if (direction < 0) moveBetweenActs(false);
@@ -314,7 +340,17 @@
     }
 
     function syncCityScroll() {
-      if (selectedCity < 0) return false;
+      if (selectedCity < 0) {
+        if (!mainStoryFrames.length) return false;
+        const top = cityStart + 1;
+        const delta = window.scrollY - top;
+        if (delta < 0 && !handlesCityScroll(-1)) return false;
+        if (Math.abs(delta) > 1) {
+          scrollPage(top);
+          advanceCity(Math.sign(delta));
+        }
+        return true;
+      }
       requestDraw();
       if (pageTween) return true;
       const top = cityStep === "later" ? nextAct.offsetTop : cityScrollTop();
@@ -337,12 +373,14 @@
 
     function projectCircleField(viewWidth, viewHeight) {
       const margin = viewWidth * sideMarginRatio;
-      const columnWidth = (viewWidth - 2 * margin) / bubbles.cities.length;
+      // Give the right-axis labels room on narrow screens and keep the city columns fixed across scenes.
+      const right = viewWidth - (yearLayout ? Math.max(margin, Math.min(54, viewWidth * .20)) : margin);
+      const columnWidth = (right - margin) / bubbles.cities.length;
       const horizontalScale = columnWidth / anchorStep;
       const scale = Math.min(horizontalScale, viewHeight / bubbles.viewport[1]);
       const top = (viewHeight - bubbles.viewport[1] * scale) / 2;
       return {
-        margin, columnWidth, scale,
+        margin, right, columnWidth, scale,
         x: anchor => margin + (anchor - fieldStart) * horizontalScale,
         y: anchor => top + anchor * scale,
       };
@@ -350,11 +388,11 @@
 
     function fitCircles() {
       const field = projectCircleField(width, height);
-      const { margin, columnWidth, scale } = field;
+      const { margin, right, columnWidth, scale } = field;
       circles.forEach(({x, y, radius}, i) => {
         const k = i * 6;
         const r = radius * scale;
-        endFrame[k] = Math.max(margin + r, Math.min(width - margin - r, field.x(x)));
+        endFrame[k] = Math.max(margin + r, Math.min(right - r, field.x(x)));
         endFrame[k+1] = field.y(y);
         endFrame[k+2] = endFrame[k+3] = 2 * r;
         endFrame[k+5] = 1;
@@ -362,23 +400,34 @@
       axisTicks.replaceChildren();
       const ticks = bubbles.cities.map(([, x]) => field.x(x));
       const y = bubbles.axisY * scale;
-      const labelY = y + 13 * scale;
-      const fontSize = Math.max(10, 15.7 * scale);
+      const axisMetrics = { fontSize: Math.max(10, 15.7 * scale), labelOffset: 13 * scale,
+        tickLength: 7 * scale, strokeWidth: Math.max(.6, .75 * scale) };
+      const { fontSize, labelOffset, tickLength, strokeWidth } = axisMetrics;
+      const labelY = y + labelOffset;
       const small = columnWidth < 80;
       axisHeight = Math.ceil(labelY + (small ? 86 : fontSize + 12));
       axis.style.height = axisHeight + "px";
       axis.style.fontSize = fontSize + "px";
       axis.style.setProperty("--city-axis-top", y + "px");
-      axis.style.setProperty("--city-axis-label-offset", (labelY - y) + "px");
+      axis.style.setProperty("--city-axis-label-offset", labelOffset + "px");
       axis.toggleAttribute("data-narrow", small);
       stage.style.setProperty("--city-axis-top", y + "px");
-      axisElement("line", {x1:ticks[0], x2:ticks.at(-1), y1:y, y2:y, stroke:"#858580", "stroke-width":Math.max(.6,.75*scale)});
+      axisElement("line", {class:"axis-domain", x1:ticks[0], x2:ticks.at(-1), y1:y, y2:y, "stroke-width":strokeWidth});
       ticks.forEach((x, i) => {
         for (const control of [axisButtons[i], cityColumns[i]]) {
           control.style.left = (margin + i * columnWidth) + "px";
           control.style.width = columnWidth + "px";
         }
-        axisElement("line", {x1:x, x2:x, y1:y, y2:y+7*scale, stroke:"#a6a59f", "stroke-width":Math.max(.6,.75*scale)});
+        axisElement("line", {class:"axis-tick", x1:x, x2:x, y1:y, y2:y+tickLength, "stroke-width":strokeWidth});
+      });
+      mainStoryFrames = mainStoryLayouts.map(layout => {
+        const positions = new Float32Array(count * 2);
+        for (const index of circleOrder) {
+          positions[index * 2] = endFrame[index * 6];
+          positions[index * 2 + 1] = endFrame[index * 6 + 1];
+        }
+        layout(positions, { width, height, axisHeight, field, axisMetrics });
+        return positions;
       });
       if (selectedCity >= 0) fitFirework();
     }
@@ -448,7 +497,8 @@
 
     function drawColorCircles(placement, reveal, pointOpacity) {
       if (reveal === 1 && pointOpacity === 1) {
-        renderer.draw(endFrame, circleOrder, 1);
+        composeMainStoryFrame();
+        renderer.draw(frame, circleOrder, 1);
         return;
       }
       frame.set(endFrame);
@@ -469,9 +519,26 @@
       renderer.draw(frame, reveal === 0 ? explanationOrder : circleOrder, 1);
     }
 
+    function composeMainStoryFrame(weight = 1) {
+      frame.set(endFrame);
+      const position = mainStoryMotion.position;
+      if (position === 0 || weight === 0) return;
+      const lower = Math.floor(position);
+      const progress = position - lower;
+      const from = mainStoryFrames[lower - 1];
+      const to = mainStoryFrames[lower];
+      for (const index of circleOrder) {
+        const k = index * 6, xy = index * 2;
+        const x = from ? from[xy] : endFrame[k];
+        const y = from ? from[xy + 1] : endFrame[k + 1];
+        frame[k] += ((progress ? x + (to[xy] - x) * progress : x) - frame[k]) * weight;
+        frame[k + 1] += ((progress ? y + (to[xy + 1] - y) * progress : y) - frame[k + 1]) * weight;
+      }
+    }
+
     function composeCityFrame() {
       const { focus, firework, blend } = cityMotion;
-      frame.set(endFrame);
+      composeMainStoryFrame(1 - focus);
       const backgroundOpacity = Math.max(0, 1 - .85 * focus - .15 * firework);
       for (const index of circleOrder) {
         if (circles[index].city !== selectedCity) frame[index * 6 + 5] = backgroundOpacity;
@@ -537,6 +604,11 @@
       }
       startCityReadingWhenShown();
       const { matrixTravel: t, matrixOpacity, pointOpacity, cityArrival } = colorExplanation.readFrame();
+      if (mainStoryFrames.length) {
+        if (!colorExplanation.scroll.atCities) mainStoryReadyAt = Infinity;
+        else if (selectedCity < 0 && cityArrival === 1 && mainStoryMotion.position === mainStoryStep
+            && mainStoryReadyAt === Infinity) mainStoryReadyAt = performance.now() + readingTime;
+      }
       const placement = clamp01(cityArrival / cityPlacementEnd);
       const reveal = smooth((cityArrival - cityPlacementEnd) / (1 - cityPlacementEnd));
       explorer.setLayout(colorExplanation.atSphere ? source : colorExplanation.atMatrix ? target : null,
@@ -547,6 +619,9 @@
       axis.style.opacity = String(reveal);
       axis.inert = !colorExplanation.scroll.atCities || cityArrival < 1;
       entries.hidden = selectedCity >= 0 || axis.inert;
+      const yearOpacity = reveal * clamp01(1 - Math.abs(mainStoryMotion.position - 1)) * (1 - cityMotion.focus);
+      yearAxis.style.opacity = String(yearOpacity);
+      yearAxis.setAttribute("aria-hidden", String(yearOpacity < 1));
       if (nextTop <= 0) {
         updateFireworkPhoto();
         return;
@@ -610,6 +685,11 @@
       fitCircles();
       colorExplanation.resize(width, height);
       cityStart = matrixLength + colorRunway.offsetHeight;
+      if (openYears) {
+        openYears = false;
+        mainStoryStep = mainStoryMotion.position = 1;
+        scrollPage(cityStart + 1);
+      }
       if (selectedCity >= 0 && !pageTween) {
         if (cityStep !== "later") scrollPage(cityScrollTop());
         else if (window.scrollY < nextAct.offsetTop) scrollPage(nextAct.offsetTop);

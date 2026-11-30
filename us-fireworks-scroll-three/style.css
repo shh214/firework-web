@@ -120,6 +120,12 @@
     transition-delay: 120ms;
   }
 }
+.chart-axis {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color: #dededa;
+}
+.chart-axis .axis-domain { stroke: #858580; }
+.chart-axis .axis-tick { stroke: #a6a59f; }
 #axis {
   position: fixed;
   inset: 0 0 auto;
@@ -128,8 +134,16 @@
   outline: none;
   opacity: 0;
   z-index: 3;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  color: #dededa;
+}
+#main-story-year-axis {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  opacity: 0;
+  fill: currentColor;
+  pointer-events: none;
 }
 #axis[data-selected] {
   background: linear-gradient(#000 55%, transparent);

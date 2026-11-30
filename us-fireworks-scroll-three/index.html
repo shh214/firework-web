@@ -11,7 +11,7 @@
   <script defer src="../us-fireworks-cloud/cloud-data.js"></script>
   <script defer src="../us-fireworks-sphere/sphere-data.js"></script>
   <script defer src="../us-fireworks-sphere/layout.js"></script>
-  <link rel="stylesheet" href="style.css?v=city-photo-hover">
+  <link rel="stylesheet" href="style.css?v=main-story-years">
   <script defer src="circle-layout.js"></script>
   <script defer src="../us-fireworks-scroll/matrix-layout.js"></script>
   <script defer src="../us-fireworks-scroll/vendor/gsap.min.js"></script>
@@ -22,6 +22,7 @@
   <script defer src="scene-gestures.js?v=continuous-return"></script>
   <script defer src="color-explanation.js?v=continuous-return"></script>
   <script defer src="assets/photo-captions.js"></script>
+  <script defer src="main-story-years.js?v=year-endpoints"></script>
   <script defer src="boston-years.js?v=city-water-stories"></script>
   <script defer src="water-circles.js"></script>
   <script defer src="city-water-maps/regions.js?v=hudson-river"></script>
@@ -31,7 +32,7 @@
   <script defer src="city-photo-preview.js"></script>
   <script defer src="boston-river.js?v=city-photo-hover"></script>
   <script defer src="photo-explorer.js"></script>
-  <script defer src="story.js?v=city-photo-hover"></script>
+  <script defer src="story.js?v=main-story-years-entry"></script>
 </head>
 <body>
   <template id="city-photo-preview">
@@ -41,12 +42,13 @@
     </figure>
   </template>
   <main>
-    <nav id="axis" aria-label="Cities" tabindex="-1" inert>
+    <nav id="axis" class="chart-axis" aria-label="Cities" tabindex="-1" inert>
       <svg class="city-axis-ticks" aria-hidden="true"></svg>
     </nav>
     <div id="story-track">
       <div id="scene">
-        <canvas id="cloud" tabindex="0" class="rotatable" role="img" aria-label="A globe of Fourth of July fireworks photographs. Drag to rotate. Scroll down to explore the city groups, seven fireworks colors, and city color bands. Select a city, then scroll down to see its firework. In cities with map stories, keep scrolling to explore photographs by year and on the water. Scroll up to go back."></canvas>
+        <canvas id="cloud" tabindex="0" class="rotatable" role="img" aria-label="A globe of Fourth of July fireworks photographs. Drag to rotate. Scroll down to explore the city groups, seven fireworks colors, city color bands, and fireworks by city and capture year. Select a city, then scroll down to see its firework. In cities with map stories, keep scrolling to explore photographs by year and on the water. Scroll up to go back."></canvas>
+        <svg id="main-story-year-axis" class="chart-axis" role="img" aria-hidden="true"></svg>
         <span class="city-firework-highlight" aria-hidden="true" hidden></span>
         <aside id="photo-list" aria-label="Browse original fireworks photographs" hidden></aside>
         <div id="photo-field" hidden></div>
