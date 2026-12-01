@@ -54,6 +54,7 @@
     });
     if (circleOrder.length !== circles.length) throw new Error("Incomplete circle layout");
     const renderer = window.createFireworkRenderer(canvas, atlas, cloud, circles, bubbles.alpha);
+    const openingBurst = window.createOpeningBurst(document.getElementById("burst-trails"), circles);
     const count = cloud.photos.length;
     const source = new Float32Array(count * 6), target = new Float32Array(count * 6);
     const frame = new Float32Array(count * 6);
@@ -551,7 +552,7 @@
         return;
       }
       startCityReadingWhenShown();
-      const { matrixTravel: t, matrixOpacity, pointOpacity, cityArrival } = colorExplanation.readFrame();
+      const { opening, matrixTravel: t, matrixOpacity, pointOpacity, cityArrival } = colorExplanation.readFrame();
       const placement = clamp01(cityArrival / cityPlacementEnd);
       const reveal = smooth((cityArrival - cityPlacementEnd) / (1 - cityPlacementEnd));
       explorer.setLayout(colorExplanation.atSphere ? source : colorExplanation.atMatrix ? target : null,
@@ -568,7 +569,11 @@
         return;
       }
       canvas.classList.toggle("rotatable", colorExplanation.atSphere);
-      if (explorer.active) {
+      openingBurst.setVisible(opening < 1);
+      if (opening < 1) {
+        openingBurst.draw(opening, source, frame, width, height, reducedMotion.matches);
+        renderer.draw(frame, opening === 0 ? [] : order);
+      } else if (explorer.active) {
         explorer.draw(frame, order, renderer);
       } else if (selectedCity >= 0) {
         composeCityFrame();
@@ -622,6 +627,7 @@
       railWidth = explorer.resize(width, height);
       const matrixLength = matrixRunway.offsetHeight;
       renderer.resize(width, height, Math.min(devicePixelRatio || 1, 2));
+      openingBurst.resize(width, height, Math.min(devicePixelRatio || 1, 2));
       fitMatrix();
       fitCircles();
       colorExplanation.resize(width, height);
@@ -647,7 +653,7 @@
       projectSphere();
       requestDraw();
     }
-    const atSphere = () => !explorer.active && colorExplanation.atSphere && window.scrollY <= 0;
+    const atSphere = () => !explorer.active && colorExplanation.atSphere;
     let drag = null;
     canvas.addEventListener("pointerdown", e => {
       if (!atSphere() || !e.isPrimary || e.button !== 0) return;
