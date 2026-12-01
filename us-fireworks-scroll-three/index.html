@@ -11,7 +11,7 @@
   <script defer src="../us-fireworks-cloud/cloud-data.js"></script>
   <script defer src="../us-fireworks-sphere/sphere-data.js"></script>
   <script defer src="../us-fireworks-sphere/layout.js"></script>
-  <link rel="stylesheet" href="style.css?v=shared-finale">
+  <link rel="stylesheet" href="style.css?v=city-color-rows">
   <script defer src="circle-layout.js"></script>
   <script defer src="../us-fireworks-scroll/matrix-layout.js"></script>
   <script defer src="../us-fireworks-scroll/vendor/gsap.min.js"></script>
@@ -22,7 +22,9 @@
   <script defer src="scene-gestures.js?v=city-finale"></script>
   <script defer src="color-explanation.js?v=continuous-return"></script>
   <script defer src="assets/photo-captions.js"></script>
+  <script defer src="assets/photo-color-pixels.js"></script>
   <script defer src="main-story-years.js?v=year-endpoints"></script>
+  <script defer src="main-story-colors.js?v=color-composition"></script>
   <script defer src="boston-years.js?v=city-water-stories"></script>
   <script defer src="water-circles.js"></script>
   <script defer src="city-water-maps/regions.js?v=hudson-river"></script>
@@ -31,9 +33,9 @@
   <script defer src="city-water-profiles.js"></script>
   <script defer src="city-photo-preview.js"></script>
   <script defer src="city-finale.js?v=shared-finale"></script>
-  <script defer src="boston-river.js?v=shared-finale"></script>
+  <script defer src="boston-river.js?v=city-year-reentry"></script>
   <script defer src="photo-explorer.js"></script>
-  <script defer src="story.js?v=direct-city-firework"></script>
+  <script defer src="story.js?v=color-composition"></script>
 </head>
 <body>
   <template id="city-photo-preview">
@@ -48,8 +50,9 @@
     </nav>
     <div id="story-track">
       <div id="scene">
-        <canvas id="cloud" tabindex="0" class="rotatable" role="img" aria-label="A globe of Fourth of July fireworks photographs. Drag to rotate. Scroll down through city groups, fireworks colors, and capture years to compare the nine cities. Select a city to see its firework, then scroll down to explore its water maps. Scroll up to go back."></canvas>
-        <svg id="main-story-year-axis" class="chart-axis" role="img" aria-hidden="true"></svg>
+        <canvas id="cloud" tabindex="0" class="rotatable" role="img" aria-label="A globe of Fourth of July fireworks photographs. Drag to rotate. Scroll down to compare nine cities by capture year, firework color, and location. Select a city to see its firework, then scroll down to explore its water maps. Scroll up to go back."></canvas>
+        <svg id="main-story-year-axis" class="chart-axis chart-axis-vertical" role="img" aria-hidden="true"></svg>
+        <svg id="main-story-color-axis" class="chart-axis chart-axis-vertical" role="img" aria-hidden="true"></svg>
         <section id="main-story-finale" class="city-finale" aria-label="Compare fireworks across nine cities" hidden inert></section>
         <small id="main-story-finale-credits" class="boston-river-map-credits" hidden>
           <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> ·

@@ -135,7 +135,7 @@
   opacity: 0;
   z-index: 3;
 }
-#main-story-year-axis {
+.chart-axis-vertical {
   position: absolute;
   inset: 0;
   width: 100%;

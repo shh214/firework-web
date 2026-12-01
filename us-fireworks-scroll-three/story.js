@@ -49,7 +49,7 @@
           matrix.labels[matrix.groups[i]].text !== bubbles.cities[city][0]) {
         throw new Error("Circle and matrix records disagree for photo " + id);
       }
-      circles[i] = { city, x, y, radius, family, color: bubbles.palette[family] };
+      circles[i] = { id, city, x, y, radius, family, color: bubbles.palette[family] };
       return i;
     });
     if (circleOrder.length !== circles.length) throw new Error("Incomplete circle layout");
@@ -78,10 +78,15 @@
     const yearAxis = document.getElementById("main-story-year-axis");
     const yearLayout = window.createMainStoryYearLayout(yearAxis, circles, circlesByCity, cloud.photos,
       window.FIREWORK_PHOTO_CAPTIONS);
+    const colorAxis = document.getElementById("main-story-color-axis");
+    const colorLayout = window.createMainStoryColorLayout(colorAxis, circles, circlesByCity,
+      window.FIREWORK_PHOTO_COLOR_PIXELS);
     const yearStep = Number(Boolean(yearLayout));
-    const finaleStep = yearStep + 1;
+    const colorStep = yearStep + 1;
+    const finaleStep = colorStep + 1;
+    const verticalAxes = yearLayout ? [[yearAxis, yearStep], [colorAxis, colorStep]] : [[colorAxis, colorStep]];
     const entry = new URLSearchParams(window.location.search).get("scene");
-    let entryStep = entry === "finale" ? finaleStep : entry === "years" ? yearStep : 0;
+    let entryStep = entry === "finale" ? finaleStep : entry === "colors" ? colorStep : entry === "years" ? yearStep : 0;
     const axis = document.getElementById("axis");
     const axisTicks = axis.querySelector(".city-axis-ticks");
     const entries = document.getElementById("city-entries");
@@ -136,7 +141,7 @@
     const mainFinale = window.createCityFinale(mainFinaleElement, cityNames,
       index => selectCity(index, "main-finale"), waterStory.mapWidth, waterStory.mapHeight, requestDraw);
     let mainFinaleLayouts, mainFinalePointer, finaleFocusCity = -1;
-    const mainFinaleProgress = () => clamp01(mainStoryMotion.position - yearStep);
+    const mainFinaleProgress = () => clamp01(mainStoryMotion.position - colorStep);
     const fireworkPhoto = window.createCityPhotoPreview(stage, "city-firework-photo");
     const fireworkHighlight = stage.querySelector(".city-firework-highlight");
     let fireworkPointer;
@@ -397,10 +402,18 @@
       }
     }
 
+    function circleAxisMetrics(scale) {
+      return { fontSize: Math.max(10, 15.7 * scale), labelOffset: 13 * scale,
+        tickLength: 7 * scale, strokeWidth: Math.max(.6, .75 * scale) };
+    }
+
     function projectCircleField(viewWidth, viewHeight) {
       const margin = viewWidth * sideMarginRatio;
-      // Give the right-axis labels room on narrow screens and keep the city columns fixed across scenes.
-      const right = viewWidth - (yearLayout ? Math.max(margin, Math.min(54, viewWidth * .20)) : margin);
+      const maxScale = Math.min((viewWidth - 2 * margin) / (bubbles.cities.length * anchorStep),
+        viewHeight / bubbles.viewport[1]);
+      // Use the same city columns in each scene, with room for the widest color label.
+      const gutter = colorLayout.axisGutter(meter, circleAxisMetrics(maxScale));
+      const right = viewWidth - Math.max(margin, Math.min(gutter, viewWidth * .45));
       const columnWidth = (right - margin) / bubbles.cities.length;
       const horizontalScale = columnWidth / anchorStep;
       const scale = Math.min(horizontalScale, viewHeight / bubbles.viewport[1]);
@@ -426,8 +439,7 @@
       axisTicks.replaceChildren();
       const ticks = bubbles.cities.map(([, x]) => field.x(x));
       const y = bubbles.axisY * scale;
-      const axisMetrics = { fontSize: Math.max(10, 15.7 * scale), labelOffset: 13 * scale,
-        tickLength: 7 * scale, strokeWidth: Math.max(.6, .75 * scale) };
+      const axisMetrics = circleAxisMetrics(scale);
       const { fontSize, labelOffset, tickLength, strokeWidth } = axisMetrics;
       const labelY = y + labelOffset;
       const small = columnWidth < 80;
@@ -461,6 +473,9 @@
         }
         mainStoryFrames[yearStep - 1] = years;
       }
+      const colors = endFrame.slice();
+      colorLayout.fit(colors, { height, axisHeight, field, axisMetrics });
+      mainStoryFrames[colorStep - 1] = colors;
       if (selectedCity >= 0) fitFirework();
     }
 
@@ -699,9 +714,11 @@
       axis.style.opacity = String(reveal * (1 - finaleProgress));
       axis.inert = finaleProgress > 0 || !colorExplanation.scroll.atCities || cityArrival < 1;
       entries.hidden = selectedCity >= 0 || axis.inert;
-      const yearOpacity = yearStep * reveal * clamp01(1 - Math.abs(mainStoryMotion.position - yearStep)) * (1 - cityMotion.bloom);
-      yearAxis.style.opacity = String(yearOpacity);
-      yearAxis.setAttribute("aria-hidden", String(yearOpacity < 1));
+      for (const [axis, step] of verticalAxes) {
+        const opacity = reveal * clamp01(1 - 2 * Math.abs(mainStoryMotion.position - step)) * (1 - cityMotion.bloom);
+        axis.style.opacity = String(opacity);
+        axis.setAttribute("aria-hidden", String(opacity < 1));
+      }
       if (nextTop <= 0) {
         updateFireworkPhoto();
         return;

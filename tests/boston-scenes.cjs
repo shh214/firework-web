@@ -124,28 +124,62 @@ async function checkMainFinale(page, url) {
   entry.searchParams.set("scene", "years");
   await page.goto(entry.href);
   const years = page.locator("#main-story-year-axis");
+  const colors = page.locator("#main-story-color-axis");
+  const cities = page.locator(".city-axis-city");
   const finale = page.locator("#main-story-finale");
+  const nextAct = page.locator("#next-act");
   const yearAxisShown = () => document.getElementById("main-story-year-axis").getAttribute("aria-hidden") === "false";
+  const colorAxisShown = () => document.getElementById("main-story-color-axis").getAttribute("aria-hidden") === "false";
+  async function checkCityYears(city, waitBeforeScroll = 550) {
+    await page.waitForTimeout(waitBeforeScroll);
+    await page.keyboard.press("PageDown");
+    await nextAct.waitFor({ state: "visible" });
+    await page.waitForFunction(() => document.querySelector(".boston-year-labels").style.opacity === "1");
+    const labels = page.locator(".boston-year-labels");
+    assert.equal(await labels.getAttribute("aria-label"), `${city} fireworks photographs by capture year`);
+    assert.ok(await labels.locator("li").evaluateAll(items => items.length > 0
+      && items.every(item => item.style.left && item.style.top)), `${city} year labels should be positioned on every visit`);
+    assert.ok(await page.locator(".boston-river-circles").evaluate(canvas => {
+      const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
+      return data.some((value, index) => index % 4 === 3 && value > 0);
+    }), `${city} year dots should be painted on every visit`);
+  }
   await page.waitForFunction(yearAxisShown);
   assert.deepEqual(await years.locator("text").allTextContents(), ["2026", "2004"]);
+  const columns = await cities.evaluateAll(buttons => buttons.map(({ offsetLeft }) => offsetLeft));
+  await page.waitForTimeout(550);
+  await page.keyboard.press("PageDown");
+  await page.waitForFunction(colorAxisShown);
+  assert.deepEqual(await colors.locator("text").allTextContents(), ["Red", "Orange", "Yellow", "Green", "Blue", "Lavender", "White/gray"]);
+  assert.deepEqual(await cities.evaluateAll(buttons => buttons.map(({ offsetLeft }) => offsetLeft)), columns);
+  assert.equal(await years.getAttribute("aria-hidden"), "true");
+  await page.keyboard.press("PageDown");
+  assert.equal(await finale.isVisible(), false, "The color chart has its own reading time");
   await page.waitForTimeout(550);
   await page.keyboard.press("PageDown");
   await page.waitForFunction(() => !document.getElementById("main-story-finale").inert);
   assert.equal(await finale.getByRole("button").count(), 9);
   assert.equal(await page.locator("#next-act").isVisible(), false);
-  assert.equal(await years.getAttribute("aria-hidden"), "true");
+  assert.equal(await colors.getAttribute("aria-hidden"), "true");
   await finale.getByRole("button", { name: "Boston", exact: true }).click();
   await finale.waitFor({ state: "hidden" });
-  await page.waitForTimeout(550);
-  await page.keyboard.press("PageDown");
-  await page.waitForFunction(() => document.querySelector(".boston-year-labels").style.opacity === "1");
+  await checkCityYears("Boston");
   await page.keyboard.press("PageUp");
-  await page.locator("#next-act").waitFor({ state: "hidden" });
+  await nextAct.waitFor({ state: "hidden" });
+  await checkCityYears("Boston");
+  await page.locator("#axis").getByRole("button", { name: "Seattle", exact: true }).click();
+  await nextAct.waitFor({ state: "hidden" });
+  // Switching cities keeps blending briefly after the page has scrolled back.
+  await checkCityYears("Seattle", 800);
+  await page.keyboard.press("PageUp");
+  await nextAct.waitFor({ state: "hidden" });
   await page.keyboard.press("PageUp");
   await page.waitForFunction(() => !document.getElementById("main-story-finale").inert);
   await page.keyboard.press("PageUp");
-  await page.waitForFunction(yearAxisShown);
+  await page.waitForFunction(colorAxisShown);
   assert.equal(await finale.isVisible(), false);
+  await page.keyboard.press("PageUp");
+  await page.waitForFunction(yearAxisShown);
 }
 
 (async () => {

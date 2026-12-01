@@ -289,7 +289,8 @@
       if (position === lastPosition && width === lastWidth && height === lastHeight &&
           ratio === lastRatio && reduced === lastReduced && axisHeight === lastAxisHeight) return;
       if (width !== lastWidth || height !== lastHeight || ratio !== lastRatio) resizeCanvas(width, height, ratio);
-      if (width !== lastWidth || height !== lastHeight || axisHeight !== lastAxisHeight) {
+      // Every visit creates a fresh year layout, even when the viewport is unchanged.
+      if (lastPosition === undefined || width !== lastWidth || height !== lastHeight || axisHeight !== lastAxisHeight) {
         years.resize(width, height, axisHeight);
       }
       lastPosition = position;
