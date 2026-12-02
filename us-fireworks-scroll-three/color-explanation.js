@@ -280,7 +280,6 @@
     }
 
     return { slots, scroll, resize, readFrame,
-      get inPhotoActs() { return previousStep > originStep && previousStep <= 0 && animation.opening === 1; },
       get atMatrix() { return previousStep === 0 && animation.matrixTravel === 1 && animation.matrixOpacity === 1; },
       get atSphere() { return previousStep === sphereStep && animation.opening === 1 && animation.matrixTravel === 0; } };
   };

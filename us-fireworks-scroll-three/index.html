@@ -11,16 +11,16 @@
   <script defer src="../us-fireworks-cloud/cloud-data.js"></script>
   <script defer src="../us-fireworks-sphere/sphere-data.js"></script>
   <script defer src="../us-fireworks-sphere/layout.js"></script>
-  <link rel="stylesheet" href="style.css?v=origin-burst">
+  <link rel="stylesheet" href="style.css?v=hover-flight">
   <script defer src="circle-layout.js"></script>
   <script defer src="../us-fireworks-scroll/matrix-layout.js"></script>
   <script defer src="../us-fireworks-scroll/vendor/gsap.min.js"></script>
   <script defer src="assets/boston-water.js"></script>
   <script defer src="assets/boston-overview-water.js?v=boston-river-fit"></script>
-  <script defer src="renderer.js?v=color-explanation"></script>
+  <script defer src="renderer.js?v=hover-flight"></script>
   <script defer src="city-layout.js?v=city-firework-bloom"></script>
   <script defer src="scene-gestures.js?v=city-finale"></script>
-  <script defer src="color-explanation.js?v=origin-burst"></script>
+  <script defer src="color-explanation.js?v=hover-flight"></script>
   <script defer src="assets/photo-captions.js"></script>
   <script defer src="boston-years.js?v=city-water-stories"></script>
   <script defer src="water-circles.js"></script>
@@ -31,9 +31,9 @@
   <script defer src="city-photo-preview.js"></script>
   <script defer src="city-finale.js"></script>
   <script defer src="boston-river.js?v=city-finale"></script>
-  <script defer src="photo-explorer.js"></script>
+  <script defer src="photo-explorer.js?v=hover-flight"></script>
   <script defer src="opening-burst.js"></script>
-  <script defer src="story.js?v=diagonal-spin"></script>
+  <script defer src="story.js?v=hover-flight"></script>
 </head>
 <body>
   <template id="city-photo-preview">
@@ -48,10 +48,9 @@
     </nav>
     <div id="story-track">
       <div id="scene">
-        <canvas id="cloud" tabindex="0" role="img" aria-label="Scroll down to burst from a single spark into a globe of Fourth of July fireworks photographs. The globe rotates automatically. Hold and drag to turn it by hand. Release to resume. Scroll down to explore the city groups, seven fireworks colors, and city color bands. Select a city, then scroll down to see its firework. In cities with map stories, keep scrolling to explore photographs by year and on the water, then compare the nine cities. Scroll up to go back."></canvas>
+        <canvas id="cloud" tabindex="0" role="img" aria-label="Scroll down to burst from a single spark into a globe of Fourth of July fireworks photographs. The globe rotates automatically. Hover over the globe to pause it, or drag to rotate. Hover over a photograph to preview it and click to fly closer. With the canvas focused, use the bracket keys to browse photos and Enter to fly closer. Press Escape to return. Scroll down to explore the city groups, seven fireworks colors, and city color bands. Select a city, then scroll down to see its firework. In cities with map stories, keep scrolling to explore photographs by year and on the water, then compare the nine cities. Scroll up to go back."></canvas>
         <canvas id="burst-trails" aria-hidden="true" hidden></canvas>
         <span class="city-firework-highlight" aria-hidden="true" hidden></span>
-        <aside id="photo-list" aria-label="Browse original fireworks photographs" hidden></aside>
         <div id="photo-field" hidden></div>
         <svg id="cities" role="group" aria-label="Cities in the photo grid" aria-hidden="true"></svg>
         <section id="color-explanation" aria-label="The colors of fireworks">
