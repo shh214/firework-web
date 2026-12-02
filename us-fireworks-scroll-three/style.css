@@ -475,3 +475,39 @@
 }
 #cloud.exploring { cursor: grab; touch-action: none; }
 #cloud.exploring:active { cursor: grabbing; }
+
+.viewpoint-title {
+  position: absolute;
+  z-index: 2;
+  right: clamp(18px, 4vw, 72px);
+  bottom: max(3rem, 6vh);
+  max-width: calc(100% - 36px);
+  margin: 0;
+  color: #e5e5e5;
+  font: italic 400 clamp(18px, 2.1vw, 34px)/1.2 Baskerville, Georgia, serif;
+  text-align: right;
+  pointer-events: none;
+}
+.viewpoint-marks { position: absolute; inset: 0; z-index: 2; }
+.viewpoint-mark {
+  position: absolute;
+  width: 12px; height: 12px;
+  transform: translate(-50%, -50%);
+  background: none; border: 0; padding: 0; cursor: pointer;
+}
+.viewpoint-mark::before {
+  content: ""; position: absolute; inset: 3.5px;
+  background: #ddd; border-radius: 50%;
+}
+.viewpoint-mark[data-active]::before { background: white; outline: 1px solid white; outline-offset: 2px; }
+.viewpoint-caption {
+  position: absolute; transform: translate(14px, -50%); max-width: calc(50% - 18px);
+  width: max-content; color: #eee; font: 13px/1.25 "Helvetica Neue", sans-serif;
+  pointer-events: none; text-shadow: 0 1px 3px black;
+}
+.viewpoint-caption::before {
+  content: ""; position: absolute; top: 50%; right: calc(100% + 2px);
+  width: 8px; height: 1px; background: #aaa;
+}
+.viewpoint-caption.to-left { transform: translate(calc(-100% - 14px), -50%); text-align: right; }
+.viewpoint-caption.to-left::before { left: calc(100% + 2px); right: auto; }

@@ -3,8 +3,9 @@
 
   const mapWidth = 1486;
   const mapHeight = 858;
-  const sceneDurations = [1100, 1500, 850, 2100, 1100];
+  const sceneDurations = [1100, 1500, 850, 2100, 520, 1100];
   const overviewScene = 4;
+  const viewpointScene = overviewScene + 1;
   const finaleScene = sceneDurations.length;
   const radiusScale = 1.4;
   const { createArea, reachTargets, place, keepByDensity } = window.FireworkWaterCircles;
@@ -126,6 +127,10 @@
     const riverOpacity = opacity * .77;
     let city, profile, records, localRecords, years;
     let nodes, wideLayout, view, pointer, hoveredId;
+    const viewpoints = window.createCityViewpoints(mapFrame.querySelector(".viewpoint-marks"),
+      viewport.querySelector(".viewpoint-title"), () => {
+        if (view && position === viewpointScene) renderCircles();
+      });
     let finaleLayouts;
     const overviewLayouts = new Map();
     const profileFor = city => city.profile ?? bostonProfile;
@@ -185,7 +190,7 @@
     let position = 0, destination = 0, animation, readyAt = 0;
     let lastPosition, lastWidth, lastHeight, lastRatio, lastReduced, lastAxisHeight;
 
-    const getFinaleProgress = () => smooth(clamp(position - overviewScene));
+    const getFinaleProgress = () => smooth(clamp(position - viewpointScene));
     function ready(direction, continuingReturn) {
       if (direction < 0) return !continuingReturn || !animation;
       if (destination === finaleScene) return false;
@@ -199,6 +204,7 @@
       const next = Math.max(0, Math.min(sceneDurations.length, destination + direction));
       if (next === destination) return;
       if (next === finaleScene) {
+        finale.setMaps(index => profileFor(getCity(index)));
         finaleLayouts ??= names.map((_, index) => overviewLayoutFor(getCity(index)));
       }
       animation = { from: position, start: performance.now(), duration: sceneDurations[Math.min(destination, next)] };
@@ -224,7 +230,7 @@
       context.clearRect(0, 0, width, height);
     }
 
-    function setVisible(visible, selected) {
+    function setVisible(visible, selected, openViewpoints = false) {
       section.hidden = !visible;
       lastPosition = undefined;
       animation = null;
@@ -232,8 +238,10 @@
       pointer = view = hoveredId = undefined;
       photo.hide();
       finale.show(0, false);
+      viewpoints.show(0, false);
       if (!visible) return;
-
+      if (openViewpoints) position = destination = viewpointScene;
+      viewpoints.setCity(selected.name);
       city = selected;
       profile = profileFor(city);
       ({ records, localRecords } = city);
@@ -281,7 +289,8 @@
       lastAxisHeight = axisHeight;
 
       const finaleProgress = getFinaleProgress();
-      if (position === overviewScene) finale.setMaps(index => profileFor(getCity(index)));
+      const viewpointAmount = smooth(clamp(position - overviewScene)) * (1 - finaleProgress);
+      viewpoints.show(viewpointAmount, position === viewpointScene && !animation);
       finale.show(finaleProgress, destination === finaleScene && !animation, pointer);
       const mapOpacity = smooth(clamp(position - 2)) * (1 - finaleProgress);
       mapDetails.style.opacity = mapOpacity;
@@ -402,7 +411,14 @@
         }
       } else if (spread === 1) {
         if (profile.overviewMask) context.clip(profile.overviewMask, "evenodd");
-        for (const node of wideLayout.points) paintDot(node.source.id, node.color, node.x, node.y, node.r, riverOpacity, scale);
+        const amount = smooth(clamp(position - overviewScene));
+        const selected = viewpoints.photoIds;
+        for (const node of wideLayout.points) {
+          if (amount > 0) {
+            const alpha = selected.has(node.source.id) ? 1 : selected.size ? .13 : .28;
+            paint(node.color, node.x, node.y, node.r, mix(riverOpacity, alpha, amount));
+          } else paintDot(node.source.id, node.color, node.x, node.y, node.r, riverOpacity, scale);
+        }
       } else {
         for (const node of nodes) {
           const target = wideLayout.byId.get(node.source.id);
@@ -441,7 +457,7 @@
         x: mix(mapX, target.x, travel),
         y: mix(mapY, target.y, travel),
         scale: mix(scale, target.scale, travel),
-      }, current === finale.highlighted ? opacity : mix(riverOpacity, dimmed, travel));
+      }, current === finale.highlighted ? opacity : mix(.28, dimmed, travel));
     }
 
     function updateCredits(mapOpacity) {
