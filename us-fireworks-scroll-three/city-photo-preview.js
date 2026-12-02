@@ -1,12 +1,13 @@
 (() => {
   "use strict";
 
-  window.createCityPhotoPreview = (surface, className) => {
+  window.createCityPhotoPreview = (surface, className, drawThumbnail) => {
     const template = document.getElementById("city-photo-preview");
     const photo = template.content.firstElementChild.cloneNode(true);
     photo.classList.add(className);
     surface.append(photo);
     const image = photo.querySelector("img");
+    const thumbnail = drawThumbnail && document.createElement("canvas");
     const caption = photo.querySelector("figcaption");
     let photoId;
 
@@ -19,7 +20,10 @@
 
     function showLoadedPhoto() {
       if (photoId !== undefined && image.currentSrc === image.src &&
-          image.complete && image.naturalWidth > 0) photo.hidden = false;
+          image.complete && image.naturalWidth > 0) {
+        if (thumbnail?.parentNode) thumbnail.replaceWith(image);
+        photo.hidden = false;
+      }
     }
 
     function show(id, x, y, radius, axisHeight) {
@@ -35,7 +39,13 @@
       photo.style.setProperty("--photo-height", photoHeight + "px");
       if (id === photoId) return;
       photoId = id;
-      photo.hidden = true;
+      if (thumbnail) {
+        drawThumbnail(thumbnail, id);
+        if (image.parentNode) image.replaceWith(thumbnail);
+        photo.hidden = false;
+      } else {
+        photo.hidden = true;
+      }
       const [city, year] = window.FIREWORK_PHOTO_CAPTIONS[id] ?? [];
       image.alt = city ? "Fireworks photograph from " + city : "Fireworks photograph";
       caption.textContent = Number.isInteger(year) ? year : "Year unknown";

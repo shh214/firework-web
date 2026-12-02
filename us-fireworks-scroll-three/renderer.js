@@ -23,36 +23,6 @@
     return sheet;
   }
 
-  // A small alpha mask lets a pointer reach fireworks visible through a nearer cutout.
-  function createPhotoPicker(image, frames, cell) {
-    const ratio = Math.min(24, cell) / cell;
-    const mask = document.createElement("canvas");
-    mask.width = Math.ceil(image.naturalWidth * ratio);
-    mask.height = Math.ceil(image.naturalHeight * ratio);
-    const ctx = mask.getContext("2d");
-    ctx.drawImage(image, 0, 0, image.naturalWidth * ratio, image.naturalHeight * ratio);
-    let pixels;
-    try {
-      pixels = ctx.getImageData(0, 0, mask.width, mask.height).data;
-    } catch (error) {
-      // Some browsers restrict local file previews to rectangle picking.
-      if (error.name !== "SecurityError") throw error;
-    }
-    return (layout, order, x, y) => {
-      for (let n = order.length - 1; n >= 0; n--) {
-        const i = order[n], k = i * 6;
-        const u = (x - layout[k]) / layout[k+2] + .5;
-        const v = (y - layout[k+1]) / layout[k+3] + .5;
-        if (u < 0 || u >= 1 || v < 0 || v >= 1) continue;
-        const rect = frames[i];
-        const col = Math.floor((rect.x + u * rect.width) * ratio);
-        const row = Math.floor((rect.y + v * rect.height) * ratio);
-        if (!pixels || pixels[(row * mask.width + col) * 4 + 3] > 8) return i;
-      }
-      return -1;
-    };
-  }
-
   function canvasPainter(canvas, image, frames, cell, colors, opacity) {
     const ctx = canvas.getContext("2d", { alpha: false });
     const sheets = [...new Set([Math.min(18, cell), Math.min(40, cell), cell])].map(size => ({
@@ -276,7 +246,12 @@
     }
     return {
       resize,
-      pickPhoto: createPhotoPicker(atlasImage, frames, cloudData.atlas.cell),
+      drawThumbnail(canvas, index) {
+        const { x, y, width, height } = frames[index];
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext("2d").drawImage(atlasImage, x, y, width, height, 0, 0, width, height);
+      },
       draw(frame, order, morph = 0) {
         lastFrame = frame;
         lastOrder = order;

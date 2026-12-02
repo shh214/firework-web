@@ -400,7 +400,8 @@
   font: .75rem/1.375 "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-variant-numeric: tabular-nums;
 }
-.city-photo-preview img {
+.city-photo-preview img,
+.overview-photo canvas {
   display: block;
   max-width: 100%;
   max-height: min(8rem, var(--photo-height));

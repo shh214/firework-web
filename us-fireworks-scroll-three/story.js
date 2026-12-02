@@ -404,7 +404,8 @@
     let sourceCenters, targetCenters, requested = false;
 
     const explorer = window.createPhotoExplorer(canvas, cloud.photos, reducedMotion, requestDraw);
-    const overviewPreview = window.createCityPhotoPreview(stage, "overview-photo");
+    const overviewPreview = window.createCityPhotoPreview(stage, "overview-photo",
+      (canvas, id) => renderer.drawThumbnail(canvas, photoIndex.get(id)));
     let globeX, globeY, globeRadius;
     function projectSphere() {
       const view = sphere.view;
@@ -429,11 +430,14 @@
       sourceCenters = meanCenters(source, matrix.groups, labels.length);
     }
 
+    let cellWidth, cellHeight;
     function fitMatrix() {
       const margin = width * sideMarginRatio;
       const contentWidth = matrix.width - 2 * matrixInset;
       const scale = Math.min((width - 2 * margin) / contentWidth, height / matrix.height);
-      explorer.setGridPitch(matrix.columnPitch * scale, matrix.rowPitch * scale);
+      cellWidth = matrix.columnPitch * scale;
+      cellHeight = matrix.rowPitch * scale;
+      explorer.setGridPitch(cellWidth, cellHeight);
       const left = (width - matrix.width * scale) / 2;
       const top = (height - matrix.height * scale) / 2;
       for (let i = 0; i < count; i++) {
@@ -681,15 +685,36 @@
       return colorExplanation.atSphere ? source : colorExplanation.atMatrix ? target : null;
     }
 
+    function inGlobe(x, y) {
+      return (x - globeX) ** 2 + (y - globeY) ** 2 <= globeRadius ** 2;
+    }
+
+    function pickOverviewPhoto(layout, x, y) {
+      if (layout === source && !inGlobe(x, y)) return -1;
+      let nearest = -1, minDistance = Infinity;
+      // Nearest centers partition the globe. Exact ties go to the frontmost photo.
+      // In the matrix, each occupied cell stops at its own edges, leaving group gaps empty.
+      for (let n = order.length - 1; n >= 0; n--) {
+        const i = order[n], k = i * 6;
+        const dx = x - layout[k], dy = y - layout[k+1];
+        if (layout === target && (Math.abs(dx) > cellWidth / 2 || Math.abs(dy) > cellHeight / 2)) continue;
+        const distance = dx * dx + dy * dy;
+        if (distance < minDistance) {
+          nearest = i;
+          minDistance = distance;
+        }
+      }
+      return nearest;
+    }
+
     function updateOverviewHover() {
       const layout = overviewLayout();
       if (!layout) keyboardPhoto = -1;
       let i = keyboardPhoto;
       if (layout && stagePointer && i < 0 && !drag) {
-        i = renderer.pickPhoto(layout, order, stagePointer.x, stagePointer.y);
+        i = pickOverviewPhoto(layout, stagePointer.x, stagePointer.y);
       }
-      const inside = layout === source && stagePointer &&
-        (i >= 0 || Math.hypot(stagePointer.x - globeX, stagePointer.y - globeY) <= globeRadius);
+      const inside = layout === source && stagePointer && inGlobe(stagePointer.x, stagePointer.y);
       if (insideGlobe && !inside) releasedAt = performance.now();
       insideGlobe = Boolean(inside);
       canvas.classList.toggle("photo-hit", i >= 0 && !drag);
@@ -732,7 +757,7 @@
       const layout = overviewLayout();
       if (!layout || !e.isPrimary || e.button !== 0) return;
       const bounds = canvas.getBoundingClientRect();
-      const hit = renderer.pickPhoto(layout, order, e.clientX - bounds.left, e.clientY - bounds.top);
+      const hit = pickOverviewPhoto(layout, e.clientX - bounds.left, e.clientY - bounds.top);
       drag = { id: e.pointerId, layout, hit, x: e.clientX, y: e.clientY, moved: false };
       keyboardPhoto = -1;
       updateOverviewHover();
