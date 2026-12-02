@@ -115,7 +115,7 @@
     };
   }
 
-  window.createColorExplanation = function (section, circles, photoIndex, smooth, reducedMotion, requestDraw, cityEntry, readingTime) {
+  window.createColorExplanation = function (section, circles, photoIndex, smooth, reducedMotion, requestDraw, cityEntry, readingTime, contentReady = () => true) {
     const gallery = section.querySelector(".color-gallery");
     const detail = section.querySelector(".color-detail");
     const colorName = detail.querySelector(".color-name");
@@ -170,10 +170,10 @@
       positionDetail();
     }
 
-    function resize(width, height, matrixFrame) {
+    function resize(width, height, matrixFrame, contentTop = 0) {
       const spacing = width / slots.length;
       const burstSize = Math.min(spacing * .86, height * .126, 130);
-      const rowY = height * .44;
+      const rowY = contentTop + (height - contentTop) * .44;
       section.style.setProperty("--color-label-top", rowY + burstSize / 2 + 14 + "px");
       section.style.setProperty("--color-column", spacing + "px");
       const dotSize = Math.min(spacing * .42, Math.max(12, Math.min(width, height) * .028));
@@ -259,7 +259,7 @@
     }
 
     function startReadingWhenShown() {
-      if (!scroll.awaitingScene) return;
+      if (!scroll.awaitingScene || !contentReady()) return;
       const { matrixTravel, matrixOpacity, collapse, cityArrival } = animation;
       const atCities = Number(previousStep > galleryStep);
       if (animation.opening !== Number(previousStep > originStep) || matrixTravel !== Number(previousStep >= 0) || matrixOpacity !== Number(previousStep <= 0)
@@ -283,6 +283,7 @@
     }
 
     return { slots, scroll, resize, readFrame,
+      get chapter() { return previousStep; },
       get atMatrix() { return previousStep === 0 && animation.matrixTravel === 1 && animation.matrixOpacity === 1; },
       get atSphere() { return previousStep === sphereStep && animation.opening === 1 && animation.matrixTravel === 0; } };
   };

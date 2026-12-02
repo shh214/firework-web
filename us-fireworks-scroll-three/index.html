@@ -16,7 +16,8 @@
   <script defer src="../us-fireworks-cloud/cloud-data.js"></script>
   <script defer src="../us-fireworks-sphere/sphere-data.js"></script>
   <script defer src="../us-fireworks-sphere/layout.js"></script>
-  <link rel="stylesheet" href="style.css?v=home-fade">
+  <link rel="stylesheet" href="style.css?v=title-reveal">
+  <link rel="stylesheet" href="scene-guide.css?v=caption-second-line">
   <script defer src="circle-layout.js"></script>
   <script defer src="../us-fireworks-scroll/matrix-layout.js"></script>
   <script defer src="../us-fireworks-scroll/vendor/gsap.min.js"></script>
@@ -26,7 +27,8 @@
   <script defer src="renderer.js?v=hover-regions"></script>
   <script defer src="city-layout.js?v=city-firework-bloom"></script>
   <script defer src="scene-gestures.js?v=title-home"></script>
-  <script defer src="color-explanation.js?v=home-fade"></script>
+  <script defer src="color-explanation.js?v=title-reveal"></script>
+  <script defer src="scene-guide.js?v=compact-header"></script>
   <script defer src="assets/photo-captions.js"></script>
   <script defer src="assets/photo-color-pixels.js"></script>
   <script defer src="main-story-years.js?v=year-endpoints"></script>
@@ -42,14 +44,14 @@
   <script defer src="boston-river.js?v=city-axis-scene"></script>
   <script defer src="assets/photo-details.js?v=camera-models"></script>
   <script defer src="photo-detail.js?v=tilt-10"></script>
-  <script defer src="photo-explorer.js?v=title-home"></script>
-  <script defer src="opening-burst.js"></script>
+  <script defer src="photo-explorer.js?v=scene-guide"></script>
+  <script defer src="opening-burst.js?v=scene-guide"></script>
   <script defer src="city-burst.js?v=city-burst-assigned"></script>
   <script defer src="home-transition.js?v=home-fade"></script>
-  <script defer src="story.js?v=home-fade"></script>
+  <script defer src="story.js?v=compact-header"></script>
 </head>
 <body>
-  <header id="site-header">
+  <header id="site-header" data-intro-hidden inert>
     <a id="site-home" href="?scene=sphere" aria-label="Fireworks on the Fourth — return to the photo globe" title="Return to the photo globe">FIREWORKS ON THE FOURTH</a>
   </header>
   <template id="city-photo-preview">
@@ -59,6 +61,11 @@
     </figure>
   </template>
   <main>
+    <aside id="scene-guide" aria-labelledby="scene-guide-heading" data-intro-hidden inert>
+      <h2 id="scene-guide-heading">The Fourth</h2>
+      <p id="scene-guide-description" class="scene-guide-description">Fourth of July fireworks, photographed across nine U.S. cities.</p>
+      <p class="scene-guide-hint">Scroll to begin.</p>
+    </aside>
     <nav id="axis" class="chart-axis" aria-label="Cities" tabindex="-1" inert>
       <svg class="city-axis-ticks" aria-hidden="true"></svg>
     </nav>
@@ -78,13 +85,12 @@
         <span class="city-firework-highlight" aria-hidden="true" hidden></span>
         <div id="photo-field" hidden></div>
         <svg id="cities" role="group" aria-label="Cities in the photo grid" aria-hidden="true"></svg>
-        <section id="color-explanation" aria-label="Firework colors" aria-describedby="color-note" aria-hidden="true">
+        <section id="color-explanation" aria-label="Firework colors" aria-describedby="scene-guide-description" aria-hidden="true">
           <div class="color-gallery" role="group" aria-label="Firework colors" inert></div>
           <div class="color-detail" aria-hidden="true">
             <span class="color-name"></span>
             <span class="color-material"></span>
           </div>
-          <p id="color-note" class="color-note">A firework’s color depends on the metals and metal compounds it contains.</p>
         </section>
         <div id="city-entries" aria-hidden="true" hidden></div>
         <p id="failure" role="alert" hidden>The photos could not load. Please reload this page.</p>

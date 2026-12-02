@@ -84,9 +84,9 @@ async function checkCityFinale(page) {
   const buttons = finale.getByRole("button");
   assert.equal(await buttons.count(), 9);
   const bostonBox = await finale.getByRole("button", { name: "Boston", exact: true }).boundingBox();
-  const { width, height } = page.viewportSize();
-  assert.ok(Math.abs((bostonBox.x + bostonBox.width / 2) / width - .5) < .1);
-  assert.ok(Math.abs((bostonBox.y + bostonBox.height / 2) / height - .5) < .1);
+  const plot = await page.locator(".boston-river-viewport").boundingBox();
+  assert.ok(Math.abs((bostonBox.x + bostonBox.width / 2 - plot.x) / plot.width - .5) < .1);
+  assert.ok(Math.abs((bostonBox.y + bostonBox.height / 2 - plot.y) / plot.height - .5) < .1);
   assert.equal(await finale.locator("[data-highlighted]").count(), 0);
   const mapSources = await page.evaluate(() => Object.fromEntries([
     ["Boston", "assets/boston-overview.svg?v=boston-river-fit"],
@@ -243,9 +243,13 @@ async function checkMainFinale(page, url) {
     assert.deepEqual(await page.locator("#axis").evaluate(el => [el.style.opacity, el.inert]), ["1", false]);
     const mapBounds = await map.boundingBox();
     const viewport = page.viewportSize();
-    assert.ok(Math.abs(mapBounds.width - viewport.width * .78 * .9) < 1);
+    const plot = await page.locator(".boston-river-viewport").boundingBox();
+    assert.equal(plot.x, 0, "Map viewport starts at the window's left edge");
+    assert.equal(plot.width, viewport.width, "Map uses the full viewport behind the explanation");
+    assert.ok(mapBounds.x >= plot.x && mapBounds.x + mapBounds.width <= plot.x + plot.width,
+      "Map fits its available plot area");
     assert.ok(Math.abs(mapBounds.height - mapBounds.width * 858 / 1486) < 1);
-    assert.ok(Math.abs(mapBounds.x + mapBounds.width / 2 - viewport.width / 2) < 1);
+    assert.ok(Math.abs(mapBounds.x + mapBounds.width / 2 - plot.x - plot.width / 2) < 1);
     assert.ok(Math.abs(mapBounds.y + mapBounds.height / 2 - viewport.height / 2) < 1);
     const densityChecks = await dots.evaluate(canvas => {
       const mapRect = document.querySelector(".boston-river-map").getBoundingClientRect();

@@ -11,7 +11,7 @@
     });
     const stage = canvas.parentElement;
     const camera = { x: .5, y: .5, logZoom: 0, detail: 0 };
-    let width, height, layout, selected = -1, returning = false;
+    let width, height, contentTop = 0, layout, selected = -1, returning = false;
     let grid, columnPitch, rowPitch;
     let pan, swallowWheelUntil = 0;
     let panX = 0, panY = 0, draggedButton = false;
@@ -27,7 +27,7 @@
 
     function destination(i) {
       const k = i * 6;
-      const side = Math.min(190, width * .31, height * .29);
+      const side = Math.min(190, width * .31, (height - contentTop) * .29);
       const zoom = grid ? (side + 14) / columnPitch : side / Math.max(layout[k+2], layout[k+3]);
       return { x: layout[k] / width, y: layout[k+1] / height,
         logZoom: Math.log(Math.max(1.2, zoom)), detail: 1 };
@@ -150,12 +150,12 @@
       // Keep the overview visible until a grid cell can hold both caption lines.
       const captionRoom = grid ? Math.min(1, Math.max(0, (cellHeight - 42) / 20)) : 1;
       const mix = camera.detail * camera.detail * captionRoom;
-      const maxSide = Math.min(width * .36, height * .36, 210);
+      const maxSide = Math.min(width * .36, (height - contentTop) * .36, 210);
       frame.set(layout);
       for (let i = 0; i < photos.length; i++) {
         const k = i * 6;
         frame[k] = width / 2 + (layout[k] - centerX) * zoom;
-        frame[k+1] = height / 2 + (layout[k+1] - centerY) * zoom;
+        frame[k+1] = (height + contentTop * camera.detail) / 2 + (layout[k+1] - centerY) * zoom;
         const scale = Math.min(zoom, maxSide / Math.max(layout[k+2], layout[k+3]));
         frame[k+2] *= scale;
         frame[k+3] *= scale;
@@ -206,9 +206,10 @@
         layout = next;
         grid = isGrid;
       },
-      resize(w, h) {
+      resize(w, h, top = 0) {
         width = w;
         height = h;
+        contentTop = top;
       },
       select, reset,
       draw,

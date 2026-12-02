@@ -1,6 +1,7 @@
 :root, #scene {
   background: #000;
 }
+[data-intro-hidden] { opacity: 0; visibility: hidden; }
 #site-header {
   position: fixed;
   inset: 0 0 auto;
@@ -101,22 +102,8 @@
   inset: 0;
   opacity: var(--gallery-opacity, 0);
 }
-.color-note, .color-detail {
+.color-detail {
   opacity: var(--caption-opacity, 0);
-}
-.color-note {
-  position: absolute;
-  left: 7.2%;
-  top: calc(var(--color-label-top) + 5.5rem);
-  right: 7.2%;
-  text-align: center;
-  margin: 0;
-  color: #c7c6c3;
-  font-family: var(--font-body);
-  font-size: clamp(19px, 1.67vw, 24px);
-  font-style: normal;
-  font-weight: 400;
-  line-height: 1.45;
 }
 .color-slot {
   position: absolute;

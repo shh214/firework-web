@@ -104,11 +104,29 @@
     const nextAct = document.getElementById("next-act");
     const nextActTitle = document.getElementById("next-act-title");
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    const sceneGuide = window.createSceneGuide(document.getElementById("scene-guide"), reducedMotion);
+    const siteHeader = document.getElementById("site-header");
+    let titleRevealed = false, titleReady = true;
+    function revealTitle(immediate) {
+      if (titleRevealed) return;
+      titleRevealed = true;
+      titleReady = false;
+      siteHeader.removeAttribute("data-intro-hidden");
+      const duration = immediate || reducedMotion.matches ? 0 : 1;
+      sceneGuide.reveal(duration);
+      gsap.fromTo(siteHeader, { autoAlpha: 0 }, { autoAlpha: 1, duration, ease: "sine.inOut",
+        clearProps: "opacity,visibility", onComplete() {
+          siteHeader.inert = false;
+          titleReady = true;
+          requestDraw();
+        } });
+    }
     const cityBurst = window.createCityBurst(document.getElementById("city-burst-trails"), circles, reducedMotion, requestDraw);
     const colorExplanation = window.createColorExplanation(
       document.getElementById("color-explanation"), circles, photoIndex, smooth, reducedMotion, requestDraw,
       { handlesScroll: handlesCityScroll, canAdvance: canAdvanceCity, advance: advanceCity, syncScroll: syncCityScroll },
       readingTime,
+      () => titleReady,
     );
     const explanationIndices = new Set(colorExplanation.slots.map(({ index }) => index));
     const explanationOrder = circleOrder.filter(index => explanationIndices.has(index));
@@ -508,7 +526,7 @@
       axisTicks.replaceChildren();
       const ticks = bubbles.cities.map(([, x]) => field.x(x));
       const headerBottom = document.getElementById("site-header").getBoundingClientRect().bottom;
-      const y = Math.max(bubbles.axisY * scale + 40, headerBottom + 12);
+      const y = Math.max(bubbles.axisY * scale + 40, headerBottom + 12, sceneGuide.bottom + 20, contentTop);
       const axisMetrics = circleAxisMetrics(scale);
       const { fontSize, labelOffset, tickLength, strokeWidth } = axisMetrics;
       const labelY = y + labelOffset;
@@ -584,7 +602,7 @@
     }
     const meter = document.createElement("canvas").getContext("2d");
     const orientation = [1,0,0, 0,1,0, 0,0,1];
-    let width, height;
+    let width, height, contentTop = 76;
     let sourceCenters, targetCenters, requested = false;
 
     const explorer = window.createPhotoExplorer(canvas, cloud.photos, reducedMotion, requestDraw);
@@ -593,10 +611,10 @@
     let globeX, globeY, globeRadius;
     function projectSphere() {
       const view = sphere.view;
-      const scale = Math.min(height / view.referenceHeight, width * 0.87 / view.diameter);
+      const scale = Math.min((height - contentTop) / view.referenceHeight, width * 0.87 / view.diameter);
       const plane = scale * view.diameter / view.span;
       globeX = width / 2 - view.center[0] * plane;
-      globeY = height / 2 - view.center[1] * plane;
+      globeY = (height + contentTop) / 2 - view.center[1] * plane;
       // Screen silhouette of the unit sphere after compacting and perspective projection.
       globeRadius = plane / Math.sqrt(compactness ** 2 - 1 / view.distance ** 2);
       for (let i = 0; i < count; i++) {
@@ -604,7 +622,7 @@
         // Same projection, framing, shading and tuning as the chosen sphere.
         window.projectFireworkTile(tile, orientation, view, 1 / compactness);
         source[k] = width / 2 + tile.gx * plane / tile.inverseP;
-        source[k+1] = height / 2 + tile.gy * plane / tile.inverseP;
+        source[k+1] = (height + contentTop) / 2 + tile.gy * plane / tile.inverseP;
         source[k+2] = tile.side * scale * photoSize * tile.aspectX;
         source[k+3] = tile.side * scale * photoSize * tile.aspectY;
         source[k+4] = tile.z;
@@ -618,12 +636,12 @@
     function fitMatrix() {
       const margin = width * sideMarginRatio;
       const contentWidth = matrix.width - 2 * matrixInset;
-      const scale = Math.min((width - 2 * margin) / contentWidth, height / matrix.height);
+      const scale = Math.min((width - 2 * margin) / contentWidth, (height - contentTop) / matrix.height);
       cellWidth = matrix.columnPitch * scale;
       cellHeight = matrix.rowPitch * scale;
       explorer.setGridPitch(cellWidth, cellHeight);
       const left = (width - matrix.width * scale) / 2;
-      const top = (height - matrix.height * scale) / 2;
+      const top = contentTop + (height - contentTop - matrix.height * scale) / 2;
       for (let i = 0; i < count; i++) {
         const [cx, cy, w, h] = matrix.rects[i], k = i * 6;
         target[k] = left + cx * scale;
@@ -768,6 +786,16 @@
 
     function draw() {
       requested = false;
+      const chapter = colorExplanation.scroll.atCities
+        ? mainStoryStep === finaleStep ? "finale" : mainStoryStep === colorStep ? "colors" : mainStoryStep === 0 ? "cities" : "years"
+        : ({ "-2": "opening", "-1": "sphere", 0: "matrix", 1: "chemistry" })[colorExplanation.chapter];
+      sceneGuide.update({ chapter, city: selectedCity >= 0 ? cityNames[selectedCity] : null,
+        waterScene: cityStep === "later" ? waterStory.targetScene : 0, exploring: explorer.active });
+      // Reveal only once the opening has finished forming the globe. Direct
+      // links to later chapters show their navigation without replaying the intro.
+      if (colorExplanation.atSphere || colorExplanation.chapter >= 0) {
+        revealTitle(colorExplanation.chapter >= 0);
+      }
       const nextTop = nextAct.hidden ? Infinity : nextAct.getBoundingClientRect().top;
       waterStory.draw(axisHeight);
       if (cityStep === "later" && cityHasWaterStory() && waterStory.atStart) {
@@ -815,7 +843,7 @@
       canvas.classList.toggle("rotatable", colorExplanation.atSphere);
       openingBurst.setVisible(opening < 1);
       if (opening < 1) {
-        openingBurst.draw(opening, source, frame, width, height, reducedMotion.matches);
+        openingBurst.draw(opening, source, frame, width, height, reducedMotion.matches, contentTop);
         renderer.draw(frame, opening === 0 ? [] : order);
       } else if (explorer.active) {
         explorer.draw(frame, order, renderer);
@@ -866,17 +894,18 @@
       }
     }
     function resize() {
+      contentTop = sceneGuide.resize();
       width = stage.clientWidth;
       height = stage.clientHeight;
       if (!width || !height) return;
-      explorer.resize(width, height);
+      explorer.resize(width, height, contentTop);
       const matrixLength = matrixRunway.offsetHeight;
       renderer.resize(width, height, Math.min(devicePixelRatio || 1, 2));
       openingBurst.resize(width, height, Math.min(devicePixelRatio || 1, 2));
       cityBurst.resize(width, height, devicePixelRatio || 1);
       fitMatrix();
       fitCircles();
-      colorExplanation.resize(width, height, target);
+      colorExplanation.resize(width, height, target, contentTop);
       cityStart = matrixLength + colorRunway.offsetHeight;
       if (enterSphere) {
         scrollPage(Math.round(matrixLength / 2));
