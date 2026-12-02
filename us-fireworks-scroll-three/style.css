@@ -17,16 +17,29 @@
   font-family: Baskerville, "Baskerville Old Face", Georgia, serif;
   font-style: italic;
 }
-.opening-copy {
+.opening-flight {
   position: absolute;
+  top: 50%;
   bottom: max(24px, env(safe-area-inset-bottom));
   inset-inline: 12px;
 }
-.opening-trail {
+.opening-copy {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  top: 100%;
+  inset-inline: 0;
+  transform: translateY(-100%);
+}
+.opening-streak {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2px;
+  height: clamp(36px, 8vh, 68px);
+  margin-left: -1px;
+  border-radius: 50%;
+  background: linear-gradient(#fffbe8 3%, #ffe3ad 22%, #ffac56a3 56%, transparent);
+  transform-origin: top center;
+  opacity: 0;
 }
 .opening-copy p {
   margin: 0;
