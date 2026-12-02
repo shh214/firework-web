@@ -496,7 +496,13 @@
   color: #eee;
   font: 13px/1.3 "Helvetica Neue", Arial, sans-serif;
 }
-.viewpoint-photos figcaption { margin-bottom: 4px; text-shadow: 0 1px 3px black; }
+.viewpoint-photos figcaption {
+  position: absolute;
+  width: max-content;
+  transform: translateY(-50%);
+  pointer-events: none;
+  text-shadow: 0 1px 3px black;
+}
 .viewpoint-images {
   display: flex;
   gap: 5px;

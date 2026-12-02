@@ -16,10 +16,17 @@
       const width = figure.offsetWidth, height = figure.offsetHeight;
       // Place the photos outward from the water, keeping the selected mark exposed.
       const preferredX = point.x < 50 ? x - width : x;
-      figure.style.left = Math.max(6, Math.min(preferredX, bounds.width - width - 6)) + "px";
+      const left = Math.max(6, Math.min(preferredX, bounds.width - width - 6));
+      figure.style.left = left + "px";
       const above = y - height - 10;
       const axisBottom = document.getElementById("axis").getBoundingClientRect().bottom - bounds.top;
-      figure.style.top = (above >= axisBottom + 4 ? above : Math.min(y + 10, bounds.height - height - 6)) + "px";
+      const top = above >= axisBottom + 4 ? above : Math.min(y + 10, bounds.height - height - 6);
+      figure.style.top = top + "px";
+
+      const gap = 10;
+      const captionX = x + gap + caption.offsetWidth <= bounds.width - 6 ? x + gap : x - gap - caption.offsetWidth;
+      caption.style.left = (captionX - left) + "px";
+      caption.style.top = (y - top) + "px";
     }
 
     const resize = new ResizeObserver(position);

@@ -55,6 +55,11 @@ async function checkSeattle(browser) {
     await checkPhoto(1);
     const box = await figure.boundingBox();
     const spot = await mark.boundingBox();
+    const label = await figure.locator("figcaption").boundingBox();
+    const centerX = spot.x + spot.width / 2, centerY = spot.y + spot.height / 2;
+    const labelGap = Math.max(label.x - centerX, centerX - label.x - label.width);
+    assert.ok(Math.abs(labelGap - 10) < 1, "Place name sits next to its mark");
+    assert.ok(Math.abs(label.y + label.height / 2 - centerY) < 1, "Place name aligns with the mark center");
     assert.ok(box.x >= 0 && box.y >= 0 && box.x + box.width <= viewport.width && box.y + box.height <= viewport.height);
     assert.ok(Math.min(Math.abs(box.y + box.height - spot.y), Math.abs(box.y - spot.y - spot.height)) < 12);
     assert.equal(await figure.evaluate(el => getComputedStyle(el).backgroundColor), "rgba(0, 0, 0, 0)");
