@@ -7,6 +7,18 @@
   height: 100vh;
   height: 100dvh;
 }
+.origin-glow {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: clamp(32px, 5vmin, 40px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: opacity 240ms ease-out;
+}
+.origin-glow[inert] { opacity: 0; }
 #burst-trails {
   position: absolute;
   inset: 0;

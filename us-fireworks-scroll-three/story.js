@@ -717,6 +717,10 @@
           && mainStoryReadyAt === Infinity) mainStoryReadyAt = performance.now() + readingTime;
       const placement = clamp01(cityArrival / cityPlacementEnd);
       const reveal = smooth((cityArrival - cityPlacementEnd) / (1 - cityPlacementEnd));
+      if (opening === 1 && burstInProgress && colorExplanation.atSphere) {
+        openingSpinAt = performance.now() + 550;
+      }
+      burstInProgress = opening < 1;
       explorer.setLayout(colorExplanation.atSphere ? source : colorExplanation.atMatrix ? target : null,
         colorExplanation.atMatrix);
       updateOverviewHover();
@@ -858,6 +862,7 @@
     const atSphere = () => !explorer.active && colorExplanation.atSphere;
     const radiansPerMs = 2 * Math.PI / 36000;
     const recoveryMs = 1200;
+    let burstInProgress = false, openingSpinAt = -Infinity;
     let spinDirectionX = Math.SQRT1_2, spinDirectionY = Math.SQRT1_2;
     let drag = null, spinFrame = null, lastSpinTime, releasedAt = -Infinity;
     let insideGlobe = false, keyboardPhoto = -1;
@@ -913,11 +918,14 @@
       spinFrame = null;
       if (!canSpin()) return;
       const elapsed = Math.max(0, now - lastSpinTime);
-      const speed = smooth((now - elapsed / 2 - releasedAt) / recoveryMs);
+      const start = Math.max(releasedAt, openingSpinAt);
+      const speed = smooth((now - elapsed / 2 - start) / recoveryMs);
       const angle = elapsed * radiansPerMs * speed;
       lastSpinTime = now;
-      rotate(angle * spinDirectionX, angle * spinDirectionY);
-      renderer.draw(source, order);
+      if (angle > 0) {
+        rotate(angle * spinDirectionX, angle * spinDirectionY);
+        renderer.draw(source, order);
+      }
       spinFrame = requestAnimationFrame(spin);
     }
     function syncAutoRotation() {
