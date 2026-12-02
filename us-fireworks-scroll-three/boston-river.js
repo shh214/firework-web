@@ -532,6 +532,7 @@
         return { profile: profileFor(city), ...overviewLayoutFor(city) };
       },
       get atStart() { return destination === 0 && !animation; },
+      get targetScene() { return destination; },
       get atFinale() { return destination === finaleScene && !animation; },
       get finaleProgress() { return getFinaleProgress(); },
     };

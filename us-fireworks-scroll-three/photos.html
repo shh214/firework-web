@@ -5,14 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="data:,">
   <title>烟花照片预览</title>
+  <link rel="stylesheet" href="assets/fonts/barlow.css?v=barlow">
+  <link rel="stylesheet" href="typography.css?v=barlow">
   <style>
-    :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; background: #101010; color: #eee; }
+    :root { color-scheme: dark; font: 400 16px/1.5 var(--font-body); background: #101010; color: #eee; }
     main { max-width: 1160px; margin: 0 auto; padding: 28px 18px; }
     h1 { margin: 0; font-size: clamp(24px, 5vw, 36px); }
     header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; }
     a { color: #cdf; }
     nav { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px 0; }
-    button, select { font: inherit; padding: 5px 9px; color: inherit; background: #232323; border: 1px solid #555; border-radius: 4px; }
+    button, select { font: inherit; font-weight: 500; padding: 5px 9px; color: inherit; background: #232323; border: 1px solid #555; border-radius: 4px; }
     button:disabled { opacity: .45; }
     #photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; }
     figure { margin: 0; text-align: center; }

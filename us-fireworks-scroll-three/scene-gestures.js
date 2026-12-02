@@ -60,4 +60,12 @@ window.bindSceneGestures = function (getAction) {
     event.preventDefault();
     if (!event.repeat && action.ready) action.advance(direction);
   });
+  return {
+    reset() {
+      lastWheel = -Infinity;
+      lastDirection = distance = 0;
+      continuingReturn = false;
+      touch = null;
+    },
+  };
 };

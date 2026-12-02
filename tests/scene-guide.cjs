@@ -1,0 +1,102 @@
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { chromium } = require('playwright');
+const base = process.env.FIREWORK_URL || 'http://127.0.0.1:8001/us-fireworks-scroll-three/';
+const screenshotDir = process.env.FIREWORK_SCREENSHOTS;
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH,
+    args: ['--enable-unsafe-swiftshader'] });
+  const errors = [], failed = [], checks = [];
+  const page = await browser.newPage({ viewport: { width: 1440, height: 950 }, reducedMotion: 'reduce' });
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('response', r => { if (r.status() >= 400) failed.push(r.url()); });
+  try {
+    async function open(scene) {
+      await page.goto(base + '?scene=' + scene + '&v=compact-header', { waitUntil: 'networkidle' });
+      await page.waitForFunction(() => document.querySelectorAll('.city-axis-city').length === 9);
+      await page.waitForTimeout(650);
+    }
+    async function next() { await page.keyboard.press('PageDown'); await page.waitForTimeout(950); }
+    async function key(expected) {
+      await page.waitForFunction(value => document.getElementById('scene-guide').dataset.scene === value, expected);
+    }
+    async function bounds() {
+      const r = await page.evaluate(() => {
+        const box = s => { const r = document.querySelector(s).getBoundingClientRect(); return { x:r.x, y:r.y, right:r.right, bottom:r.bottom, width:r.width, height:r.height }; };
+        return { guide:box('#scene-guide'), title:box('#site-home'), scene:box('#scene'),
+          tick:box('.city-axis-ticks .axis-domain'), axis:box('#axis'), axisVisible:!document.getElementById('axis').inert,
+          passThrough:getComputedStyle(document.getElementById('scene-guide')).pointerEvents,
+          backing:getComputedStyle(document.getElementById('scene-guide'),'::before').content,
+          contentTop:parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--scene-content-top')),
+          viewport:innerWidth, scroll:document.documentElement.scrollWidth };
+      });
+      assert.ok(r.guide.y >= r.title.bottom + 8, 'Explanation clears title');
+      assert.ok(r.guide.right <= r.viewport, 'Explanation fits viewport');
+      assert.ok(r.scroll <= r.viewport, 'No horizontal page overflow');
+      assert.equal(r.scene.x, 0, 'Scene starts at the left of the viewport');
+      assert.equal(r.scene.width, r.viewport, 'Scene retains the entire viewport width');
+      assert.equal(r.passThrough, 'none', 'Explanation does not intercept interactions with the visualization');
+      assert.equal(r.backing, 'none', 'Caption has no floating black panel');
+      if(r.axisVisible) assert.ok(r.tick.y >= r.guide.bottom + 20, 'City axis clears the header caption');
+      if (r.viewport >= 700) {
+        assert.equal(r.contentTop, 0, 'Desktop explanation does not reserve chart space');
+        assert.ok(r.guide.height <= 42, 'Desktop caption fits in two compact lines');
+      } else {
+        assert.ok(r.contentTop >= r.guide.bottom + 20, 'Mobile explanation sits above plot');
+      }
+    }
+    for(const scene of ['cities','years','colors','finale','sphere']) {
+      await open(scene); await key(scene); await bounds();
+      if (screenshotDir) await page.screenshot({path:path.join(screenshotDir,'guide-'+scene+'.png')});
+    }
+    await next(); await key('matrix'); await bounds();
+    await next(); await key('chemistry'); await bounds();
+    assert.equal(await page.locator('#color-note').count(),0);
+    await page.locator('.color-slot').nth(1).click();
+    assert.equal(await page.locator('.color-name').textContent(),'Deep red');
+    assert.match(await page.locator('.color-material').textContent(),/Strontium/);
+    if (screenshotDir) await page.screenshot({path:path.join(screenshotDir,'guide-chemistry.png')});
+    checks.push('Every main chapter updates its explanation; color names and colorants stay under the images');
+    await open('cities');
+    await page.locator('#axis').getByRole('button',{name:'Boston',exact:true}).click();
+    await page.waitForTimeout(1000); await key('Boston:firework'); await bounds();
+    if (screenshotDir) await page.screenshot({path:path.join(screenshotDir,'guide-boston.png')});
+    for(const scene of ['Boston:years','Boston:water:2','Boston:water:3','Boston:water:4','Boston:viewpoints','finale']) {
+      await next(); await key(scene); await bounds();
+      if(scene==='Boston:water:3' && screenshotDir) await page.screenshot({path:path.join(screenshotDir,'guide-map.png')});
+    }
+    await page.keyboard.press('PageUp'); await page.waitForTimeout(750); await key('Boston:viewpoints');
+    await page.locator('#axis').getByRole('button',{name:'San Francisco',exact:true}).click();
+    await page.waitForTimeout(950); await key('San Francisco:firework');
+    await page.locator('#site-home').click(); await page.waitForTimeout(750); await key('sphere');
+    checks.push('Boston firework, years, river, maps, viewpoints and finale; city switching returns to its firework as on main');
+    await open('viewpoints&city=Seattle'); await key('Seattle:viewpoints'); await bounds();
+    assert.equal(await page.locator('.viewpoint-title').isVisible(), false, 'Viewpoint explanation uses the shared header');
+    assert.equal(await page.locator('.viewpoint-marks').evaluate(el => el.inert), false);
+    if(screenshotDir) await page.screenshot({path:path.join(screenshotDir,'guide-viewpoints.png')});
+    for(const size of [{width:2560,height:1390},{width:768,height:1024},{width:390,height:844},{width:320,height:568},{width:844,height:390}]) {
+      await page.setViewportSize(size);
+      for(const scene of ['cities','years','colors','finale']) { await open(scene); await bounds(); }
+      if(size.width===390 && screenshotDir) await page.screenshot({path:path.join(screenshotDir,'guide-mobile.png')});
+      checks.push('Full-width centered plot, accessible city axis, and no horizontal overflow at '+size.width+'×'+size.height);
+    }
+    await page.setViewportSize({width:390,height:844});
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await open('sphere');
+    await page.waitForFunction(()=>!document.getElementById('site-header').inert);
+    await page.locator('#cloud').focus();
+    await page.keyboard.press(']'); await page.keyboard.press('Enter');
+    await page.waitForFunction(() => !document.getElementById('photo-field').inert);
+    assert.equal(await page.locator('#photo-detail').evaluate(el=>el.open),false);
+    await key('photos'); await bounds();
+    const selectedId = await page.evaluate(()=>window.FIREWORK_CLOUD.photos[0].id);
+    const selectedPhoto = await page.locator('#photo-field figure').filter({has:page.locator('img[src$="/'+selectedId+'.jpg"]')}).boundingBox();
+    const explanation = await page.locator('#scene-guide').boundingBox();
+    assert.ok(selectedPhoto.y >= explanation.y + explanation.height + 16, 'Selected photograph clears mobile explanation');
+    if (screenshotDir) await page.screenshot({path:path.join(screenshotDir,'guide-mobile-photos.png')});
+    checks.push('The closer photo view and its captions clear the explanation on a phone');
+    assert.deepEqual(errors,[]); assert.deepEqual(failed,[]);
+    console.log(JSON.stringify({checks,errors,failed},null,2));
+  } catch(e) { if (screenshotDir) await page.screenshot({path:path.join(screenshotDir,'guide-failure.png')}); console.error({errors,failed}); throw e; }
+  finally { await browser.close(); }
+})().catch(e=>{console.error(e);process.exitCode=1;});

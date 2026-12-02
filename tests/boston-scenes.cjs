@@ -134,6 +134,7 @@ async function checkMainFinale(page, url) {
   const yearAxisShown = () => document.getElementById("main-story-year-axis").getAttribute("aria-hidden") === "false";
   const colorAxisShown = () => document.getElementById("main-story-color-axis").getAttribute("aria-hidden") === "false";
   async function checkCityYears(city, waitBeforeScroll = 550) {
+    await page.locator('#city-burst-trails').waitFor({ state: 'hidden' });
     await page.waitForTimeout(waitBeforeScroll);
     await page.keyboard.press("PageDown");
     await nextAct.waitFor({ state: "visible" });
@@ -267,9 +268,13 @@ async function checkMainFinale(page, url) {
     });
     for (const [end, inside] of densityChecks) {
       assert.ok(end.painted > 0 && end.painted < inside.painted / 2, "The end should extend past the old edge and have fewer dots");
-      assert.equal(end.peak, inside.peak, "Dots at the end and further in should have the same opacity");
     }
     const localCircles = await recordLocalCircles(page, dots);
+    // Pixel peaks vary with antialiasing and overlapping circles. Check each
+    // rendered circle's alpha to compare opacity independently of density.
+    assert.equal(new Set(localCircles.map(circle => circle[3])).size, 1,
+      "Dots at the end and further in should have the same opacity");
+    assert.ok(localCircles[0][3] > 0, "The river dots should be visible");
     await page.keyboard.press("PageDown");
     await page.waitForFunction(() => {
       const opacity = Number(document.querySelector(".boston-river-map-details").style.opacity);
@@ -369,7 +374,7 @@ async function checkMainFinale(page, url) {
     await checkCityFinale(page);
     await page.locator(".viewpoint-marks:not([inert])").waitFor();
     await page.evaluate(returnOnce);
-    await page.locator(".viewpoint-title").waitFor({ state: "hidden" });
+    await page.waitForFunction(() => document.querySelector('.boston-river-map-details').style.opacity === '1');
     await page.evaluate(returnOnce);
     await page.waitForFunction(transform => document.querySelector(".boston-river-map-camera").style.transform === transform,
       localTransform);

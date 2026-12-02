@@ -5,12 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>烟花水域 · 八城底图</title>
   <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../assets/fonts/barlow.css?v=barlow">
+  <link rel="stylesheet" href="../typography.css?v=barlow">
   <style>
     :root {
       color-scheme: dark;
       background: #000;
       color: #e9eae7;
-      font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      font: 400 15px/1.6 var(--font-body);
       --border: #313334;
       --muted: #a9afae;
       --accent: #83ded5;
@@ -19,8 +21,8 @@
     body { margin: 0; }
     main { width: min(1320px, 100% - clamp(1.5rem, 7vw, 6rem)); margin: 0 auto; padding-block: 3.4rem 2rem; }
     h1, h2, p, figure, ul { margin: 0; }
-    h1 { font-size: clamp(2.25rem, 5vw, 4.45rem); line-height: 1.08; font-weight: 620; letter-spacing: -.04em; }
-    h2 { font-size: clamp(1.6rem, 3vw, 2.45rem); line-height: 1.1; font-weight: 600; letter-spacing: -.035em; }
+    h1 { font-size: clamp(2.25rem, 5vw, 4.45rem); line-height: 1.08; letter-spacing: .025em; }
+    h2 { font-size: clamp(1.6rem, 3vw, 2.45rem); line-height: 1.1; }
     a { color: inherit; text-underline-offset: .22em; }
     a:hover { color: var(--accent); }
     .toolbar {
@@ -30,19 +32,19 @@
     .view-controls { display: flex; align-items: center; gap: .45rem; }
     .view-controls button {
       appearance: none; border: 1px solid var(--border); border-radius: 3px;
-      padding: .38rem .72rem; background: transparent; color: inherit; font: inherit; cursor: pointer;
+      padding: .38rem .72rem; background: transparent; color: inherit; font: inherit; font-weight: 500; cursor: pointer;
     }
     .view-controls button[aria-pressed="true"] { background: #293b39; border-color: #53827c; color: #dcfffb; }
     .view-controls button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
     .legend { display: inline-flex; align-items: center; gap: .48rem; margin-left: .62rem; color: var(--muted); }
     .circle-legend::before { content: ""; width: .65rem; height: .65rem; background: #bd7b59; border: 0; border-radius: 50%; }
-    .city-nav { display: flex; flex-wrap: wrap; gap: .35rem 1rem; color: var(--muted); font-size: .87rem; }
+    .city-nav { display: flex; flex-wrap: wrap; gap: .35rem 1rem; color: var(--muted); font-size: .87rem; font-weight: 500; }
     .city-nav a { text-decoration-color: #5e6764; }
     .city { padding-block: 1.8rem 1.95rem; border-bottom: 1px solid var(--border); scroll-margin-top: 1rem; }
     .site { margin-top: .24rem; color: var(--accent); font-size: 1.02rem; }
     .maps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.05rem; }
     figcaption { display: flex; justify-content: space-between; gap: .8rem; color: var(--muted); padding-bottom: .42rem; }
-    figcaption strong { color: #e9eae7; font-weight: 550; }
+    figcaption strong { color: #e9eae7; font-weight: 500; }
     svg.map { display: block; width: 100%; height: auto; aspect-ratio: 1486 / 858; }
     :root:not([data-view="circles"]) :is(.water-circles, .circle-legend) { display: none; }
     .note { margin-top: .9rem; color: #d1d4d1; }

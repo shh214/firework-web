@@ -20,13 +20,14 @@ assert.equal(cities.length, requested.length || enabled.size, "Each requested ci
 const anyDots = canvas => canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data
   .some((value, i) => i % 4 === 3 && value > 48);
 
-function checkMapFrame(box, { width, height }) {
-  const originalWidth = width <= 650 ? Math.min(width * .94, height * 1.48)
-    : Math.min(width * .78, 1260, height * 1.48);
-  assert.ok(Math.abs(box.width - originalWidth * .9) < 1, "The map should use 90% of its former width");
+async function checkMapFrame(page, box, { width, height }) {
+  const contentTop = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--scene-content-top')) || 0);
+  const expectedWidth = width < 700 ? Math.min(width * .9, (height - contentTop - 24) * 1.732)
+    : Math.min(width * .78, 1260, height * 1.48) * .9;
+  assert.ok(Math.abs(box.width - expectedWidth) < 1, "The map should retain Mingl's responsive frame");
   assert.ok(Math.abs(box.height - box.width * 858 / 1486) < 1);
   assert.ok(Math.abs(box.x + box.width / 2 - width / 2) < 1, "The map should be horizontally centered");
-  assert.ok(Math.abs(box.y + box.height / 2 - height / 2) < 1, "The map should be vertically centered");
+  assert.ok(Math.abs(box.y + box.height / 2 - (height + contentTop) / 2) < 1, "The map should be centered below the mobile header");
 }
 
 async function pointOnCircle(page, slug, overview) {
@@ -167,7 +168,8 @@ async function checkCity(browser, city) {
     const testEarlyScenes = city.slug === "new-york-city";
     if (testEarlyScenes) await captureEarlyLayouts(page);
     await button.click({ timeout: 5000 });
-    await page.waitForTimeout(650);
+    await page.locator('#city-burst-trails').waitFor({ state: 'hidden' });
+    await page.waitForTimeout(550);
     await checkAxis("the city firework");
     if (testEarlyScenes) await checkHoverPhoto(page, await pointInEarlyLayout(page, "firework"), ".city-firework-photo");
     await page.keyboard.press("PageDown");
@@ -207,7 +209,7 @@ async function checkCity(browser, city) {
     await page.keyboard.press("PageDown");
     await page.waitForFunction(() => document.querySelector(".boston-river-map-details").style.opacity === "1");
     const localBox = await map.boundingBox();
-    checkMapFrame(localBox, viewport);
+    await checkMapFrame(page, localBox, viewport);
     const localAsset = "city-water-maps/" + (city.scenes[0].basemap ?? city.basemap);
     assert.equal(await local.getAttribute("src"), localAsset);
     assert.ok(await local.evaluate(img => img.complete && img.naturalWidth > 0));
@@ -241,7 +243,7 @@ async function checkCity(browser, city) {
     if (city.slug === "seattle") {
       const landscape = { width: 900, height: 450 };
       await page.setViewportSize(landscape);
-      checkMapFrame(await map.boundingBox(), landscape);
+      await checkMapFrame(page, await map.boundingBox(), landscape);
       await page.setViewportSize(viewport);
     }
 
@@ -285,6 +287,7 @@ async function checkCity(browser, city) {
       await boston.click();
     }
     await page.locator("#next-act").waitFor({ state: "hidden" });
+    await page.locator('#city-burst-trails').waitFor({ state: 'hidden' });
     assert.equal(await boston.getAttribute("aria-current"), "true");
     assert.equal(await button.getAttribute("aria-current"), null);
     if (city.slug === "seattle") {
@@ -303,11 +306,13 @@ async function checkCity(browser, city) {
       assert.equal(await seattle.getAttribute("data-highlighted"), "");
       await page.keyboard.press("Enter");
       await page.locator("#next-act").waitFor({ state: "hidden" });
+      await page.locator('#city-burst-trails').waitFor({ state: 'hidden' });
       assert.equal(await button.getAttribute("aria-current"), "true");
       await openFinale();
       // The current city is also a valid selection.
       await seattle.click();
       await page.locator("#next-act").waitFor({ state: "hidden" });
+      await page.locator('#city-burst-trails').waitFor({ state: 'hidden' });
       assert.equal(await button.getAttribute("aria-current"), "true");
       await page.waitForTimeout(600);
       await page.keyboard.press("PageDown");

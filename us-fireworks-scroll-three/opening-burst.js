@@ -36,9 +36,9 @@ window.createOpeningBurst = function (canvas, circles) {
     }
   }
 
-  function draw(progress, source, frame, width, height, reduced) {
+  function draw(progress, source, frame, width, height, reduced, contentTop = 0) {
     ctx.clearRect(0, 0, width, height);
-    const cx = width / 2, cy = height / 2;
+    const cx = width / 2, cy = (height + contentTop) / 2;
     const glow = reduced ? 1 - progress : Math.max(0, 1 - progress / .28);
     if (glow > 0) {
       const radius = 15 + (reduced ? 0 : 12 * (1 - glow));
