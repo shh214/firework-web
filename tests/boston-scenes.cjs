@@ -134,7 +134,10 @@ async function checkMainFinale(page, url) {
     await page.waitForTimeout(waitBeforeScroll);
     await page.keyboard.press("PageDown");
     await nextAct.waitFor({ state: "visible" });
-    await page.waitForFunction(() => document.querySelector(".boston-year-labels").style.opacity === "1");
+    await page.waitForFunction(() => {
+      const labels = document.querySelector(".boston-year-labels");
+      return !labels.hidden && labels.style.opacity === "1";
+    });
     const labels = page.locator(".boston-year-labels");
     assert.equal(await labels.getAttribute("aria-label"), `${city} fireworks photographs by capture year`);
     assert.ok(await labels.locator("li").evaluateAll(items => items.length > 0
