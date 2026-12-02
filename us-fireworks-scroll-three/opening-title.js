@@ -22,15 +22,15 @@ window.createOpeningTitle = function (section, animation, reducedMotion, request
   // to the origin, and 1 is ignition. All parts follow the same flight speed.
   const ascent = gsap.timeline({ paused: true, defaults: { ease: "none" } });
   ascent.to(copy, { top: "0%", yPercent: -50, duration: 1 }, 0)
-    .to(ink, { scaleX: .008, scaleY: .48, duration: .5, ease: "sine.out" }, 0)
+    .to(ink, { scaleX: .008, scaleY: .48, duration: .5, ease: "sine.inOut" }, 0)
     .fromTo(streak, { opacity: 0, scaleY: .2 }, { opacity: 1, duration: .20, ease: "sine.inOut" }, .30)
     .to(ink, { opacity: 0, duration: .20, ease: "sine.inOut" }, .30)
-    .to(streak, { scaleY: 1, duration: .47, ease: "sine.inOut" }, .30)
-    .to(streak, { scaleY: .36, duration: .23, ease: "sine.inOut" }, .77);
+    .to(streak, { scaleY: 1, duration: .50, ease: "sine.in" }, .50);
 
-  // Accelerate off the page, then coast toward the burst with a little
-  // velocity left at contact so the ascent never appears to stop and wait.
-  flight.to(ascent, { time: 1, duration: 1.38, ease: t => .22 * t + .78 * t * t * (3 - 2 * t) })
+  // The first half takes 1.2 seconds. The last .4 seconds start at the
+  // same velocity and accelerate all the way to ignition.
+  flight.to(ascent, { time: .5, duration: 1.2, ease: t => t * (.8 + .2 * t) })
+    .to(ascent, { time: 1, duration: .4, ease: t => t * (.4 + .6 * t) })
     .addLabel("ignition")
     .to(streak, { opacity: 0, scaleY: .08, duration: .16, ease: "sine.out" }, "ignition")
     .to(animation, { opening: 1, duration: 1.55, ease: "none" }, "ignition");
