@@ -291,7 +291,7 @@ async function checkCity(browser, city) {
       const finale = page.locator("#city-water-finale");
       const seattle = finale.getByRole("button", { name: "Seattle", exact: true });
       async function openFinale() {
-        for (let step = 0; step < 5; step++) {
+        for (let step = 0; step < 6; step++) {
           await page.waitForTimeout(600);
           await page.keyboard.press("PageDown");
         }

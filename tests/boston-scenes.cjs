@@ -78,6 +78,9 @@ async function checkCityFinale(page) {
   }, delta);
   await page.waitForTimeout(550);
   await wheel(180);
+  await page.locator(".viewpoint-marks:not([inert])").waitFor();
+  await page.waitForTimeout(550);
+  await wheel(180);
   await finale.waitFor({ state: "visible" });
   await page.waitForFunction(() => !document.getElementById("city-water-finale").inert);
   assert.deepEqual(await axis.evaluate(el => [el.style.opacity, el.inert]), ["0", true]);
@@ -364,6 +367,9 @@ async function checkMainFinale(page, url) {
     await hoverBostonPhoto(page, dots);
     await page.mouse.move(0, 0);
     await checkCityFinale(page);
+    await page.locator(".viewpoint-marks:not([inert])").waitFor();
+    await page.evaluate(returnOnce);
+    await page.locator(".viewpoint-title").waitFor({ state: "hidden" });
     await page.evaluate(returnOnce);
     await page.waitForFunction(transform => document.querySelector(".boston-river-map-camera").style.transform === transform,
       localTransform);

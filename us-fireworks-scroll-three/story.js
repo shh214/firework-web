@@ -88,6 +88,7 @@
     const verticalAxes = yearLayout ? [[yearAxis, yearStep], [colorAxis, colorStep]] : [[colorAxis, colorStep]];
     const entry = new URLSearchParams(window.location.search).get("scene");
     let entryStep = { cities: 0, years: yearStep, colors: colorStep, finale: finaleStep }[entry];
+    let openViewpoints = entry === "viewpoints";
     const axis = document.getElementById("axis");
     const axisTicks = axis.querySelector(".city-axis-ticks");
     const entries = document.getElementById("city-entries");
@@ -274,13 +275,13 @@
       });
     }
 
-    function showNextActCity() {
+    function showNextActCity(openViewpoints = false) {
       const name = bubbles.cities[selectedCity][0];
       nextAct.dataset.city = name;
       nextActTitle.textContent = "Act IV · " + name;
       const hasWater = selectedHasWaterStory();
       nextAct.toggleAttribute("data-water-scene", hasWater);
-      if (hasWater) waterStory.setVisible(true, getWaterCity(selectedCity));
+      if (hasWater) waterStory.setVisible(true, getWaterCity(selectedCity), openViewpoints);
     }
 
     function hideNextAct() {
@@ -809,6 +810,19 @@
       fitCircles();
       colorExplanation.resize(width, height, target);
       cityStart = matrixLength + colorRunway.offsetHeight;
+      if (openViewpoints) {
+        openViewpoints = false;
+        const requested = new URLSearchParams(location.search).get("city") || "Seattle";
+        selectedCity = cityNames.includes(requested) ? cityNames.indexOf(requested) : cityNames.indexOf("Seattle");
+        cityStep = "later";
+        cityMotion.bloom = 1;
+        cityMotion.blend = 1;
+        fitFirework();
+        nextAct.hidden = false;
+        showNextActCity(true);
+        showAxisSelection();
+        scrollPage(nextAct.offsetTop);
+      }
       if (Number.isInteger(entryStep)) {
         if (entryStep === finaleStep) prepareMainFinale();
         mainStoryStep = mainStoryMotion.position = entryStep;
