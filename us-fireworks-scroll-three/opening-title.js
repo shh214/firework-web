@@ -1,4 +1,5 @@
 window.createOpeningTitle = function (section, animation, reducedMotion, requestDraw) {
+  const glow = window.createOriginGlow(section.querySelector(".origin-glow"), reducedMotion);
   const copy = section.querySelector(".opening-copy");
   const ink = section.querySelector(".opening-ink");
   const streak = section.querySelector(".opening-streak");
@@ -39,6 +40,7 @@ window.createOpeningTitle = function (section, animation, reducedMotion, request
     atOrigin = origin;
     section.inert = !origin;
     section.hidden = false;
+    glow(origin);
     if (immediate || reducedMotion.matches) {
       flight.pause().progress(origin ? 0 : 1);
       section.hidden = !origin;
