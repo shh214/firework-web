@@ -27,9 +27,9 @@ window.createOpeningTitle = function (section, animation, reducedMotion, request
     .to(ink, { opacity: 0, duration: .20, ease: "sine.inOut" }, .30)
     .to(streak, { scaleY: 1, duration: .50, ease: "sine.in" }, .50);
 
-  // The first half takes 1.2 seconds. The last .4 seconds start at the
+  // The caption rises steadily for one second. The last .4 seconds start at the
   // same velocity and accelerate all the way to ignition.
-  flight.to(ascent, { time: .5, duration: 1.2, ease: t => t * (.8 + .2 * t) })
+  flight.to(ascent, { time: .5, duration: 1, ease: "none" })
     .to(ascent, { time: 1, duration: .4, ease: t => t * (.4 + .6 * t) })
     .addLabel("ignition")
     .set(streak, { opacity: 0 }, "ignition")
