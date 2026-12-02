@@ -61,15 +61,19 @@ const screenshotDir = process.env.FIREWORK_SCREENSHOTS;
     await page.locator('#axis').getByRole('button',{name:'Boston',exact:true}).click();
     await page.waitForTimeout(1000); await key('Boston:firework'); await bounds();
     if (screenshotDir) await page.screenshot({path:path.join(screenshotDir,'guide-boston.png')});
-    for(const scene of ['Boston:years','Boston:water:2','Boston:water:3','Boston:water:4','finale']) {
+    for(const scene of ['Boston:years','Boston:water:2','Boston:water:3','Boston:water:4','Boston:viewpoints','finale']) {
       await next(); await key(scene); await bounds();
       if(scene==='Boston:water:3' && screenshotDir) await page.screenshot({path:path.join(screenshotDir,'guide-map.png')});
     }
-    await page.keyboard.press('PageUp'); await page.waitForTimeout(750); await key('Boston:water:4');
+    await page.keyboard.press('PageUp'); await page.waitForTimeout(750); await key('Boston:viewpoints');
     await page.locator('#axis').getByRole('button',{name:'San Francisco',exact:true}).click();
-    await page.waitForTimeout(950); await key('San Francisco:water:4');
+    await page.waitForTimeout(950); await key('San Francisco:firework');
     await page.locator('#site-home').click(); await page.waitForTimeout(750); await key('sphere');
-    checks.push('Boston firework, years, river, maps and finale; backward navigation, city switch and home update copy');
+    checks.push('Boston firework, years, river, maps, viewpoints and finale; city switching returns to its firework as on main');
+    await open('viewpoints&city=Seattle'); await key('Seattle:viewpoints'); await bounds();
+    assert.equal(await page.locator('.viewpoint-title').isVisible(), false, 'Viewpoint explanation uses the shared header');
+    assert.equal(await page.locator('.viewpoint-marks').evaluate(el => el.inert), false);
+    if(screenshotDir) await page.screenshot({path:path.join(screenshotDir,'guide-viewpoints.png')});
     for(const size of [{width:2560,height:1390},{width:768,height:1024},{width:390,height:844},{width:320,height:568},{width:844,height:390}]) {
       await page.setViewportSize(size);
       for(const scene of ['cities','years','colors','finale']) { await open(scene); await bounds(); }

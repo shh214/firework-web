@@ -69,6 +69,18 @@
   height: 100vh;
   height: 100dvh;
 }
+.origin-glow {
+  position: absolute;
+  z-index: 2;
+  top: calc(50% + var(--scene-content-top, 0px) / 2);
+  left: 50%;
+  width: clamp(32px, 5vmin, 40px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: opacity 240ms ease-out;
+}
+.origin-glow[inert] { opacity: 0; }
 #burst-trails, #city-burst-trails {
   position: absolute;
   inset: 0;
@@ -316,6 +328,8 @@
   position: sticky;
   top: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: center;
   place-items: center;
   height: 100vh;
   height: 100dvh;
@@ -504,6 +518,71 @@
 }
 #cloud.exploring { cursor: grab; touch-action: none; }
 #cloud.exploring:active { cursor: grabbing; }
+
+.viewpoint-title {
+  /* The shared top-left caption explains this scene. */
+  display: none;
+}
+.viewpoint-marks { position: absolute; inset: 0; z-index: 2; }
+.viewpoint-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.viewpoint-lines line {
+  stroke: #ded8cb;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
+  opacity: .78;
+  animation: viewpoint-sightline 2s linear infinite;
+}
+@keyframes viewpoint-sightline { to { stroke-dashoffset: -16px; } }
+@media (prefers-reduced-motion: reduce) {
+  .viewpoint-lines line { animation: none; }
+}
+.viewpoint-mark {
+  position: absolute;
+  width: 20px; height: 20px;
+  transform: translate(-50%, -50%);
+  background: none; border: 0; padding: 0; cursor: pointer;
+}
+.viewpoint-mark::before {
+  content: ""; position: absolute; inset: 7px;
+  background: #edece7; border-radius: 50%; box-shadow: 0 0 0 1px #171716;
+}
+.viewpoint-mark[data-active]::before { background: white; outline: 1px solid white; outline-offset: 3px; }
+.viewpoint-photos:not([hidden]) {
+  position: absolute;
+  z-index: 3;
+  width: max-content;
+  max-width: min(34vw, 300px);
+  margin: 0;
+  color: #eee;
+  font: 400 13px/1.3 var(--font-body);
+}
+.viewpoint-photos figcaption {
+  position: absolute;
+  width: max-content;
+  transform: translateY(-50%);
+  pointer-events: none;
+  text-shadow: 0 1px 3px black;
+}
+.viewpoint-images {
+  display: flex;
+  gap: 5px;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.viewpoint-images button {
+  flex: none;
+  padding: 0; border: 0; background: transparent; cursor: pointer;
+}
+.viewpoint-images img {
+  display: block;
+  height: clamp(48px, 6vw, 78px);
+  width: auto;
+}
+.viewpoint-images button:focus-visible { outline: 1px solid white; outline-offset: -2px; }
 
 #photo-field button {
   display: block;

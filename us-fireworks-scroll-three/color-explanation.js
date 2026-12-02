@@ -63,9 +63,8 @@
     function onScroll() {
       if (start === undefined || suspended) return;
       if (!isAnchored() && cityEntry.syncScroll()) return;
-      if (step === originStep && window.scrollY > 0) advance(1);
-      else if (step === sphereStep && Math.abs(window.scrollY - sphereAnchor()) > 1) {
-        advance(Math.sign(window.scrollY - sphereAnchor()));
+      if (step <= sphereStep && Math.abs(window.scrollY - anchor()) > 1) {
+        advance(Math.sign(window.scrollY - anchor()));
       }
       if (isAnchored()) scrollTo(anchor());
       else if (entersFromCities(-1, 0)) select(galleryStep);
@@ -116,6 +115,7 @@
   }
 
   window.createColorExplanation = function (section, circles, photoIndex, smooth, reducedMotion, requestDraw, cityEntry, readingTime, contentReady = () => true) {
+    const canvas = document.getElementById("cloud");
     const gallery = section.querySelector(".color-gallery");
     const detail = section.querySelector(".color-detail");
     const colorName = detail.querySelector(".color-name");
@@ -151,6 +151,8 @@
     });
 
     const animation = { opening: 0, matrixTravel: 0, matrixOpacity: 1, collapse: 0, cityArrival: 0 };
+    const spark = document.querySelector(".origin-glow");
+    const showGlow = window.createOriginGlow(spark, reducedMotion);
     let previousStep = originStep, activeColor = -1, cityTransition;
     const scroll = createChapterScroll(showStep, cityEntry, readingTime);
 
@@ -235,6 +237,17 @@
     }
 
     function showStep(step, immediate) {
+      if (immediate || step === originStep || previousStep === originStep) {
+        const atOrigin = step === originStep;
+        canvas.inert = atOrigin;
+        spark.inert = !atOrigin;
+        showGlow(atOrigin);
+        const target = Number(!atOrigin);
+        const duration = Math.abs(target - animation.opening) * (atOrigin ? .85 / 1.5 : .85);
+        const reducedBurst = reducedMotion.matches && !immediate && target === 1 && animation.opening !== target;
+        setAnimation("opening", target, duration, "none", immediate || reducedMotion.matches);
+        if (reducedBurst) window.fireworkAudio?.playBurst(true);
+      }
       const exploring = step === galleryStep;
       const enteringCities = step > galleryStep;
       section.dataset.mode = exploring ? "explore" : enteringCities ? "cities" : "outside";
@@ -242,9 +255,6 @@
       section.setAttribute("aria-hidden", String(!exploring));
       if (exploring && activeColor < 0) highlightColor(0);
 
-      if (immediate || (step === originStep) !== (previousStep === originStep)) {
-        setAnimation("opening", Number(step > originStep), step === originStep ? .85 : 1.55, "none", immediate);
-      }
       if (immediate || (step >= 0) !== (previousStep >= 0)) {
         setAnimation("matrixTravel", Number(step >= 0), step >= 0 ? 1.35 : .85, "none", immediate);
       }
@@ -257,6 +267,13 @@
       previousStep = step;
       requestDraw();
     }
+
+    reducedMotion.addEventListener("change", () => {
+      if (reducedMotion.matches) {
+        setAnimation("opening", Number(previousStep !== originStep), 0, "none", true);
+        requestDraw();
+      }
+    });
 
     function startReadingWhenShown() {
       if (!scroll.awaitingScene || !contentReady()) return;

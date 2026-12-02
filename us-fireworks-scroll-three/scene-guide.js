@@ -22,7 +22,10 @@
     function chapterFor({ chapter, city, waterScene, exploring }) {
       if (exploring) return ["photos", chapters.photos];
       if (!city) return [chapter, chapters[chapter]];
-      if (waterScene === 5) return ["finale", chapters.finale];
+      if (waterScene === 6) return ["finale", chapters.finale];
+      if (waterScene === 5) return [city + ":viewpoints", [city + " · Viewing locations",
+        "Explore the places linked to the city’s firework photographs.",
+        "Hover over a marker to see its photos. Scroll to compare nine cities."]];
       if (waterScene === 1) return [city + ":years", [city + " · Years",
         "Photographs by capture year, colored by their fireworks.",
         "Hover for a photo. Scroll for the waterway."]];
@@ -31,7 +34,7 @@
           : waterScene === 3 ? "The map reveals the water beneath the photographs; positions are schematic."
           : "The city’s photographs within its waterways; positions are schematic, not shooting locations.",
         waterScene === 2 ? "Hover for a photo. Scroll for a map."
-          : waterScene === 3 ? "Scroll for a wider view." : "Scroll to compare nine cities."]];
+          : waterScene === 3 ? "Scroll for a wider view." : "Scroll to explore viewing locations."]];
       return [city + ":firework", [city,
         "One dot per photograph in the city’s Fourth of July collection.",
         "Hover for a photo. Scroll for years."]];
@@ -65,7 +68,7 @@
       const current = [heading.textContent, description.textContent, hint.textContent];
       const copies = [...Object.values(chapters)];
       for (const city of ["Washington, DC", "San Francisco", "Philadelphia"]) {
-        for (const waterScene of [0, 1, 2, 3, 4]) copies.push(chapterFor({ city, waterScene })[1]);
+        for (const waterScene of [0, 1, 2, 3, 4, 5]) copies.push(chapterFor({ city, waterScene })[1]);
       }
       captionBottom = 0;
       for (const copy of copies) {

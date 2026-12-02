@@ -10,8 +10,7 @@ window.createOpeningBurst = function (canvas, circles) {
   });
 
   function distance(time) {
-    const remaining = 1 - Math.max(0, Math.min(1, time));
-    return 1 - remaining * remaining;
+    return Math.max(0, Math.min(1, time));
   }
 
   function altitude(dy, lift, p) {

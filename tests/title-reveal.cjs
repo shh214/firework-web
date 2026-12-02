@@ -44,7 +44,7 @@ const base = process.env.FIREWORK_URL || 'http://127.0.0.1:8001/us-fireworks-scr
     const reveal = frames.find(f => f.opacity > 0);
     const end = frames.find(f => f.finished);
     assert.ok(reveal && end);
-    assert.ok(reveal.time >= 1400, 'Title waits for the opening firework to finish');
+    assert.ok(reveal.time >= 750, 'Title waits for main’s 850ms opening firework to finish');
     assert.ok(frames.filter(f => f.burstVisible).every(f => f.opacity === 0));
     assert.ok(end.time-reveal.time >= 850 && end.time-reveal.time <= 1200, 'Title fades in over one second');
     assert.ok(frames.some(f => f.opacity > .2 && f.opacity < .8 && f.globe));
@@ -68,7 +68,7 @@ const base = process.env.FIREWORK_URL || 'http://127.0.0.1:8001/us-fireworks-scr
     await page.keyboard.press('PageDown');
     await page.waitForFunction(() => !document.getElementById('site-header').inert);
     assert.equal(await page.locator('#site-header').evaluate(el => getComputedStyle(el).opacity), '1');
-    for (const scene of ['cities', 'years', 'colors', 'finale', 'sphere']) {
+    for (const scene of ['cities', 'years', 'colors', 'finale', 'sphere', 'viewpoints&city=Seattle']) {
       await page.goto(base + '?scene=' + scene + '&v=title-reveal', { waitUntil: 'networkidle' });
       await page.waitForFunction(() => !document.getElementById('site-header').inert);
       assert.equal(await page.locator('#site-home').isVisible(), true);

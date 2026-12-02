@@ -78,15 +78,18 @@ async function checkCityFinale(page) {
   }, delta);
   await page.waitForTimeout(550);
   await wheel(180);
+  await page.locator(".viewpoint-marks:not([inert])").waitFor();
+  await page.waitForTimeout(550);
+  await wheel(180);
   await finale.waitFor({ state: "visible" });
   await page.waitForFunction(() => !document.getElementById("city-water-finale").inert);
   assert.deepEqual(await axis.evaluate(el => [el.style.opacity, el.inert]), ["0", true]);
   const buttons = finale.getByRole("button");
   assert.equal(await buttons.count(), 9);
   const bostonBox = await finale.getByRole("button", { name: "Boston", exact: true }).boundingBox();
-  const plot = await page.locator(".boston-river-viewport").boundingBox();
-  assert.ok(Math.abs((bostonBox.x + bostonBox.width / 2 - plot.x) / plot.width - .5) < .1);
-  assert.ok(Math.abs((bostonBox.y + bostonBox.height / 2 - plot.y) / plot.height - .5) < .1);
+  const { width, height } = page.viewportSize();
+  assert.ok(Math.abs((bostonBox.x + bostonBox.width / 2) / width - .5) < .1);
+  assert.ok(Math.abs((bostonBox.y + bostonBox.height / 2) / height - .5) < .1);
   assert.equal(await finale.locator("[data-highlighted]").count(), 0);
   const mapSources = await page.evaluate(() => Object.fromEntries([
     ["Boston", "assets/boston-overview.svg?v=boston-river-fit"],
@@ -130,7 +133,10 @@ async function checkMainFinale(page, url) {
   const nextAct = page.locator("#next-act");
   const yearAxisShown = () => document.getElementById("main-story-year-axis").getAttribute("aria-hidden") === "false";
   const colorAxisShown = () => document.getElementById("main-story-color-axis").getAttribute("aria-hidden") === "false";
-  async function checkCityYears(city) {
+  async function checkCityYears(city, waitBeforeScroll = 550) {
+    await page.locator('#city-burst-trails').waitFor({ state: 'hidden' });
+    await page.waitForTimeout(waitBeforeScroll);
+    await page.keyboard.press("PageDown");
     await nextAct.waitFor({ state: "visible" });
     await page.waitForFunction(() => {
       const labels = document.querySelector(".boston-year-labels");
@@ -164,25 +170,14 @@ async function checkMainFinale(page, url) {
   assert.equal(await colors.getAttribute("aria-hidden"), "true");
   await finale.getByRole("button", { name: "Boston", exact: true }).click();
   await finale.waitFor({ state: "hidden" });
-  await page.locator("#city-burst-trails").waitFor({ state: "hidden" });
-  await page.waitForTimeout(550);
-  await page.keyboard.press("PageDown");
   await checkCityYears("Boston");
   await page.keyboard.press("PageUp");
   await nextAct.waitFor({ state: "hidden" });
-  await page.waitForTimeout(550);
-  await page.keyboard.press("PageDown");
   await checkCityYears("Boston");
-  const axis = page.locator("#axis");
-  await axis.getByRole("button", { name: "Philadelphia", exact: true }).click();
-  await page.waitForFunction(() => {
-    const opacity = getComputedStyle(document.getElementById("next-act")).opacity;
-    return Number(opacity) > 0 && Number(opacity) < 1;
-  });
-  await axis.getByRole("button", { name: "Seattle", exact: true }).click();
-  await page.waitForFunction(() => document.getElementById("next-act").dataset.city === "Seattle");
-  await checkCityYears("Seattle");
-  await page.waitForFunction(() => !document.getElementById("next-act").style.opacity);
+  await page.locator("#axis").getByRole("button", { name: "Seattle", exact: true }).click();
+  await nextAct.waitFor({ state: "hidden" });
+  // Switching cities keeps blending briefly after the page has scrolled back.
+  await checkCityYears("Seattle", 800);
   await page.keyboard.press("PageUp");
   await nextAct.waitFor({ state: "hidden" });
   await page.keyboard.press("PageUp");
@@ -211,7 +206,6 @@ async function checkMainFinale(page, url) {
       await page.waitForTimeout(1000);
     }
     await boston.click({ timeout: 5000 });
-    await page.locator("#city-burst-trails").waitFor({ state: "hidden" });
     await page.waitForTimeout(650);
     await page.emulateMedia({ reducedMotion: "no-preference" });
     const years = page.locator(".boston-year-labels");
@@ -243,13 +237,9 @@ async function checkMainFinale(page, url) {
     assert.deepEqual(await page.locator("#axis").evaluate(el => [el.style.opacity, el.inert]), ["1", false]);
     const mapBounds = await map.boundingBox();
     const viewport = page.viewportSize();
-    const plot = await page.locator(".boston-river-viewport").boundingBox();
-    assert.equal(plot.x, 0, "Map viewport starts at the window's left edge");
-    assert.equal(plot.width, viewport.width, "Map uses the full viewport behind the explanation");
-    assert.ok(mapBounds.x >= plot.x && mapBounds.x + mapBounds.width <= plot.x + plot.width,
-      "Map fits its available plot area");
+    assert.ok(Math.abs(mapBounds.width - viewport.width * .78 * .9) < 1);
     assert.ok(Math.abs(mapBounds.height - mapBounds.width * 858 / 1486) < 1);
-    assert.ok(Math.abs(mapBounds.x + mapBounds.width / 2 - plot.x - plot.width / 2) < 1);
+    assert.ok(Math.abs(mapBounds.x + mapBounds.width / 2 - viewport.width / 2) < 1);
     assert.ok(Math.abs(mapBounds.y + mapBounds.height / 2 - viewport.height / 2) < 1);
     const densityChecks = await dots.evaluate(canvas => {
       const mapRect = document.querySelector(".boston-river-map").getBoundingClientRect();
@@ -278,9 +268,13 @@ async function checkMainFinale(page, url) {
     });
     for (const [end, inside] of densityChecks) {
       assert.ok(end.painted > 0 && end.painted < inside.painted / 2, "The end should extend past the old edge and have fewer dots");
-      assert.equal(end.peak, inside.peak, "Dots at the end and further in should have the same opacity");
     }
     const localCircles = await recordLocalCircles(page, dots);
+    // Pixel peaks vary with antialiasing and overlapping circles. Check each
+    // rendered circle's alpha to compare opacity independently of density.
+    assert.equal(new Set(localCircles.map(circle => circle[3])).size, 1,
+      "Dots at the end and further in should have the same opacity");
+    assert.ok(localCircles[0][3] > 0, "The river dots should be visible");
     await page.keyboard.press("PageDown");
     await page.waitForFunction(() => {
       const opacity = Number(document.querySelector(".boston-river-map-details").style.opacity);
@@ -378,6 +372,9 @@ async function checkMainFinale(page, url) {
     await hoverBostonPhoto(page, dots);
     await page.mouse.move(0, 0);
     await checkCityFinale(page);
+    await page.locator(".viewpoint-marks:not([inert])").waitFor();
+    await page.evaluate(returnOnce);
+    await page.waitForFunction(() => document.querySelector('.boston-river-map-details').style.opacity === '1');
     await page.evaluate(returnOnce);
     await page.waitForFunction(transform => document.querySelector(".boston-river-map-camera").style.transform === transform,
       localTransform);

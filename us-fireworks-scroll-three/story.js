@@ -95,6 +95,7 @@
     const entry = new URLSearchParams(window.location.search).get("scene");
     let enterSphere = entry === "sphere";
     let entryStep = { cities: 0, years: yearStep, colors: colorStep, finale: finaleStep }[entry];
+    let openViewpoints = entry === "viewpoints";
     const axis = document.getElementById("axis");
     const axisTicks = axis.querySelector(".city-axis-ticks");
     const entries = document.getElementById("city-entries");
@@ -234,10 +235,6 @@
       if (fromWaterFinale && (cityStep !== "later" || !waterStory.atFinale)) return;
       if (origin === "axis" && (axis.inert || index === selectedCity && cityStep !== "clearing")) return;
       if (origin === "axis" && !axis.contains(document.activeElement)) axis.focus({ preventScroll: true });
-      if (origin === "axis" && cityStep === "later" && waterStory.targetScene > 0 && cityHasWaterStory(index)) {
-        switchWaterCity(index, waterStory.targetScene);
-        return;
-      }
       const returning = !nextAct.hidden;
       if (selectedCity < 0) cityOffset = window.scrollY - cityStart;
       // Capture before cancelling so rapid switches continue from the visible dots.
@@ -297,38 +294,13 @@
       });
     }
 
-    function switchWaterCity(index, scene) {
-      pageTween?.kill();
-      selectedCity = index;
-      showAxisSelection();
-      cityReadyAt = Infinity;
-      function showCity() {
-        fitFirework();
-        showNextActCity(scene);
-        requestDraw();
-      }
-      if (reducedMotion.matches) {
-        pageTween = null;
-        gsap.set(nextAct, { clearProps: "opacity" });
-        showCity();
-        return;
-      }
-      pageTween = gsap.timeline({ onComplete() {
-        pageTween = null;
-        requestDraw();
-      } });
-      pageTween.to(nextAct, { opacity: 0, duration: .16 })
-        .call(showCity)
-        .to(nextAct, { opacity: 1, duration: .24, clearProps: "opacity" });
-    }
-
-    function showNextActCity(scene = 0) {
+    function showNextActCity(openViewpoints = false) {
       const name = bubbles.cities[selectedCity][0];
       nextAct.dataset.city = name;
       nextActTitle.textContent = "Act IV · " + name;
       const hasWater = cityHasWaterStory();
       nextAct.toggleAttribute("data-water-scene", hasWater);
-      if (hasWater) waterStory.setVisible(true, getWaterCity(selectedCity), scene);
+      if (hasWater) waterStory.setVisible(true, getWaterCity(selectedCity), openViewpoints);
     }
 
     function hideNextAct() {
@@ -809,6 +781,10 @@
           && mainStoryReadyAt === Infinity) mainStoryReadyAt = performance.now() + readingTime;
       const placement = clamp01(cityArrival / cityPlacementEnd);
       const reveal = smooth((cityArrival - cityPlacementEnd) / (1 - cityPlacementEnd));
+      if (opening === 1 && burstInProgress && colorExplanation.atSphere) {
+        openingSpinAt = performance.now() + 550;
+      }
+      burstInProgress = opening < 1;
       explorer.setLayout(colorExplanation.atSphere ? source : colorExplanation.atMatrix ? target : null,
         colorExplanation.atMatrix);
       updateOverviewHover();
@@ -907,6 +883,18 @@
       fitCircles();
       colorExplanation.resize(width, height, target, contentTop);
       cityStart = matrixLength + colorRunway.offsetHeight;
+      if (openViewpoints) {
+        openViewpoints = false;
+        const requested = new URLSearchParams(location.search).get("city") || "Seattle";
+        selectedCity = cityNames.includes(requested) ? cityNames.indexOf(requested) : cityNames.indexOf("Seattle");
+        cityStep = "later";
+        cityMotion.bloom = 1;
+        fitFirework();
+        nextAct.hidden = false;
+        showNextActCity(true);
+        showAxisSelection();
+        scrollPage(nextAct.offsetTop);
+      }
       if (enterSphere) {
         scrollPage(Math.round(matrixLength / 2));
         enterSphere = false;
@@ -946,6 +934,7 @@
     const atSphere = () => !explorer.active && colorExplanation.atSphere;
     const radiansPerMs = 2 * Math.PI / 36000;
     const recoveryMs = 1200;
+    let burstInProgress = false, openingSpinAt = -Infinity;
     let spinDirectionX = Math.SQRT1_2, spinDirectionY = Math.SQRT1_2;
     let drag = null, spinFrame = null, lastSpinTime, releasedAt = -Infinity;
     let insideGlobe = false, keyboardPhoto = -1;
@@ -1001,11 +990,14 @@
       spinFrame = null;
       if (!canSpin()) return;
       const elapsed = Math.max(0, now - lastSpinTime);
-      const speed = smooth((now - elapsed / 2 - releasedAt) / recoveryMs);
+      const start = Math.max(releasedAt, openingSpinAt);
+      const speed = smooth((now - elapsed / 2 - start) / recoveryMs);
       const angle = elapsed * radiansPerMs * speed;
       lastSpinTime = now;
-      rotate(angle * spinDirectionX, angle * spinDirectionY);
-      renderer.draw(source, order);
+      if (angle > 0) {
+        rotate(angle * spinDirectionX, angle * spinDirectionY);
+        renderer.draw(source, order);
+      }
       spinFrame = requestAnimationFrame(spin);
     }
     function syncAutoRotation() {
