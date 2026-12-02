@@ -24,14 +24,11 @@ function sceneFigure(city, scene, index) {
   svg.setAttribute("viewBox", scene.viewBox.join(" "));
   svg.setAttribute("class", "map");
   svg.setAttribute("role", "img");
-  svg.setAttribute("aria-label", city.city + " " + scene.name + "底图和色圆填充范围");
+  svg.setAttribute("aria-label", city.city + " " + scene.name + "地图");
   const image = document.createElementNS(svgNamespace, "image");
   image.setAttribute("href", scene.basemap ?? city.basemap);
   image.setAttribute("width", "1486");
   image.setAttribute("height", "858");
-  const region = document.createElementNS(svgNamespace, "path");
-  region.setAttribute("class", "water-region");
-  region.setAttribute("d", scene.waterPath);
   const dots = document.createElementNS(svgNamespace, "g");
   dots.setAttribute("class", "water-circles");
   dots.setAttribute("opacity", circles.opacity);
@@ -43,7 +40,7 @@ function sceneFigure(city, scene, index) {
     dot.setAttribute("fill", color);
     dots.append(dot);
   }
-  svg.append(image, region, dots);
+  svg.append(image, dots);
   figure.append(caption, svg);
   return figure;
 }
