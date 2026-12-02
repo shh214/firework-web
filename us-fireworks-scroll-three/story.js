@@ -86,7 +86,7 @@
     const finaleStep = colorStep + 1;
     const verticalAxes = yearLayout ? [[yearAxis, yearStep], [colorAxis, colorStep]] : [[colorAxis, colorStep]];
     const entry = new URLSearchParams(window.location.search).get("scene");
-    let entryStep = entry === "finale" ? finaleStep : entry === "colors" ? colorStep : entry === "years" ? yearStep : 0;
+    let entryStep = { cities: 0, years: yearStep, colors: colorStep, finale: finaleStep }[entry];
     let openViewpoints = entry === "viewpoints";
     const axis = document.getElementById("axis");
     const axisTicks = axis.querySelector(".city-axis-ticks");
@@ -187,6 +187,8 @@
     const firstAnchor = bubbles.cities[0][1];
     const anchorStep = bubbles.cities[1][1] - firstAnchor;
     const fieldStart = firstAnchor - anchorStep / 2;
+    const clusterTop = Math.min(...circles.map(({ y, radius }) => y - radius));
+    const clusterBottom = Math.max(...circles.map(({ y, radius }) => y + radius));
 
     function showAxisSelection() {
       axis.querySelector("[aria-current]")?.removeAttribute("aria-current");
@@ -418,25 +420,15 @@
       const columnWidth = (right - margin) / bubbles.cities.length;
       const horizontalScale = columnWidth / anchorStep;
       const scale = Math.min(horizontalScale, viewHeight / bubbles.viewport[1]);
-      const top = (viewHeight - bubbles.viewport[1] * scale) / 2;
       return {
         margin, right, columnWidth, scale,
         x: anchor => margin + (anchor - fieldStart) * horizontalScale,
-        y: anchor => top + anchor * scale,
       };
     }
 
     function fitCircles() {
       const field = projectCircleField(width, height);
       const { margin, right, columnWidth, scale } = field;
-      circles.forEach(({x, y, radius}, i) => {
-        const k = i * 6;
-        const r = radius * scale;
-        endFrame[k] = Math.max(margin + r, Math.min(right - r, field.x(x)));
-        endFrame[k+1] = field.y(y);
-        endFrame[k+2] = endFrame[k+3] = 2 * r;
-        endFrame[k+5] = 1;
-      });
       axisTicks.replaceChildren();
       const ticks = bubbles.cities.map(([, x]) => field.x(x));
       const y = bubbles.axisY * scale;
@@ -445,6 +437,17 @@
       const labelY = y + labelOffset;
       const small = columnWidth < 80;
       axisHeight = Math.ceil(labelY + (small ? 86 : fontSize + 12));
+      const clusterMidpoint = (clusterTop + clusterBottom) / 2;
+      const halfHeight = (clusterBottom - clusterTop) * scale / 2;
+      const centerY = Math.min(height - halfHeight, Math.max(height / 2, axisHeight + halfHeight));
+      circles.forEach(({ x, y, radius }, i) => {
+        const k = i * 6;
+        const r = radius * scale;
+        endFrame[k] = Math.max(margin + r, Math.min(right - r, field.x(x)));
+        endFrame[k+1] = centerY + (y - clusterMidpoint) * scale;
+        endFrame[k+2] = endFrame[k+3] = 2 * r;
+        endFrame[k+5] = 1;
+      });
       axis.style.height = axisHeight + "px";
       axis.style.fontSize = fontSize + "px";
       axis.style.setProperty("--city-axis-top", y + "px");
@@ -796,10 +799,10 @@
         showAxisSelection();
         scrollPage(nextAct.offsetTop);
       }
-      if (entryStep) {
+      if (Number.isInteger(entryStep)) {
         if (entryStep === finaleStep) prepareMainFinale();
         mainStoryStep = mainStoryMotion.position = entryStep;
-        entryStep = 0;
+        entryStep = undefined;
         scrollPage(cityStart + 1);
       }
       if (selectedCity >= 0 && !pageTween) {
