@@ -11,7 +11,7 @@
   <script defer src="../us-fireworks-cloud/cloud-data.js"></script>
   <script defer src="../us-fireworks-sphere/sphere-data.js"></script>
   <script defer src="../us-fireworks-sphere/layout.js"></script>
-  <link rel="stylesheet" href="style.css?v=city-photo-hover">
+  <link rel="stylesheet" href="style.css?v=city-color-rows">
   <script defer src="circle-layout.js"></script>
   <script defer src="../us-fireworks-scroll/matrix-layout.js"></script>
   <script defer src="../us-fireworks-scroll/vendor/gsap.min.js"></script>
@@ -19,19 +19,23 @@
   <script defer src="assets/boston-overview-water.js?v=boston-river-fit"></script>
   <script defer src="renderer.js?v=color-explanation"></script>
   <script defer src="city-layout.js?v=city-firework-bloom"></script>
-  <script defer src="scene-gestures.js?v=continuous-return"></script>
+  <script defer src="scene-gestures.js?v=city-finale"></script>
   <script defer src="color-explanation.js?v=continuous-return"></script>
   <script defer src="assets/photo-captions.js"></script>
+  <script defer src="assets/photo-color-pixels.js"></script>
+  <script defer src="main-story-years.js?v=year-endpoints"></script>
+  <script defer src="main-story-colors.js?v=color-composition"></script>
   <script defer src="boston-years.js?v=city-water-stories"></script>
   <script defer src="water-circles.js"></script>
   <script defer src="city-water-maps/regions.js?v=hudson-river"></script>
   <script defer src="city-water-maps/circles.js?v=water-edge-density"></script>
   <script defer src="city-water-stories.js"></script>
-  <script defer src="city-water-profiles.js"></script>
+  <script defer src="city-water-profiles.js?v=overview-only-dots"></script>
   <script defer src="city-photo-preview.js"></script>
-  <script defer src="boston-river.js?v=city-photo-hover"></script>
+  <script defer src="city-finale.js?v=shared-finale"></script>
+  <script defer src="boston-river.js?v=overview-only-dots"></script>
   <script defer src="photo-explorer.js"></script>
-  <script defer src="story.js?v=city-photo-hover"></script>
+  <script defer src="story.js?v=color-composition"></script>
 </head>
 <body>
   <template id="city-photo-preview">
@@ -41,12 +45,20 @@
     </figure>
   </template>
   <main>
-    <nav id="axis" aria-label="Cities" tabindex="-1" inert>
+    <nav id="axis" class="chart-axis" aria-label="Cities" tabindex="-1" inert>
       <svg class="city-axis-ticks" aria-hidden="true"></svg>
     </nav>
     <div id="story-track">
       <div id="scene">
-        <canvas id="cloud" tabindex="0" class="rotatable" role="img" aria-label="A globe of Fourth of July fireworks photographs. Drag to rotate. Scroll down to explore the city groups, seven fireworks colors, and city color bands. Select a city, then scroll down to see its firework. In cities with map stories, keep scrolling to explore photographs by year and on the water. Scroll up to go back."></canvas>
+        <canvas id="cloud" tabindex="0" class="rotatable" role="img" aria-label="A globe of Fourth of July fireworks photographs. Drag to rotate. Scroll down to compare nine cities by capture year, firework color, and location. Select a city to see its firework, then scroll down to explore its water maps. Scroll up to go back."></canvas>
+        <svg id="main-story-year-axis" class="chart-axis chart-axis-vertical" role="img" aria-hidden="true"></svg>
+        <svg id="main-story-color-axis" class="chart-axis chart-axis-vertical" role="img" aria-hidden="true"></svg>
+        <section id="main-story-finale" class="city-finale" aria-label="Compare fireworks across nine cities" hidden inert></section>
+        <small id="main-story-finale-credits" class="boston-river-map-credits" hidden>
+          <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> ·
+          <a href="https://openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> ·
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+        </small>
         <span class="city-firework-highlight" aria-hidden="true" hidden></span>
         <aside id="photo-list" aria-label="Browse original fireworks photographs" hidden></aside>
         <div id="photo-field" hidden></div>
@@ -99,6 +111,7 @@
               </div>
             </div>
           </div>
+          <section id="city-water-finale" class="city-finale" aria-label="Compare fireworks across nine cities" hidden inert></section>
           <canvas class="boston-river-circles" aria-hidden="true"></canvas>
           <ol class="boston-year-labels" role="list" aria-label="Boston fireworks photographs by capture year" hidden></ol>
           <small class="boston-river-map-credits" hidden>
