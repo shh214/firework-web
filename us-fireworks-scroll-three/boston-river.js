@@ -312,7 +312,7 @@
         sx: mix(1, nearScaleX * fit, zoom), sy: mix(1, nearScaleY * fit, zoom),
       };
       mapCamera.style.transform = `translate(${100 * camera.x / mapWidth}%, ${100 * camera.y / mapHeight}%) scale(${camera.sx}, ${camera.sy})`;
-      const localOpacity = 1 - phase(zoom, .02, .58);
+      const localOpacity = 1 - phase(zoom, .20, .85);
       localMap.style.opacity = localOpacity;
       localMap.setAttribute("aria-hidden", String(localOpacity === 0));
       overviewMap.setAttribute("aria-hidden", String(localOpacity !== 0));

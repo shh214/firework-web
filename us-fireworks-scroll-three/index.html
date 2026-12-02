@@ -11,16 +11,16 @@
   <script defer src="../us-fireworks-cloud/cloud-data.js"></script>
   <script defer src="../us-fireworks-sphere/sphere-data.js"></script>
   <script defer src="../us-fireworks-sphere/layout.js"></script>
-  <link rel="stylesheet" href="style.css?v=viewpoint-alignment">
+  <link rel="stylesheet" href="style.css?v=gallery-viewpoints">
   <script defer src="circle-layout.js"></script>
   <script defer src="../us-fireworks-scroll/matrix-layout.js"></script>
   <script defer src="../us-fireworks-scroll/vendor/gsap.min.js"></script>
   <script defer src="assets/boston-water.js"></script>
   <script defer src="assets/boston-overview-water.js?v=boston-river-fit"></script>
-  <script defer src="renderer.js?v=color-explanation"></script>
+  <script defer src="renderer.js?v=hover-regions"></script>
   <script defer src="city-layout.js?v=city-firework-bloom"></script>
   <script defer src="scene-gestures.js?v=viewpoints"></script>
-  <script defer src="color-explanation.js?v=continuous-return"></script>
+  <script defer src="color-explanation.js?v=color-caption"></script>
   <script defer src="assets/photo-captions.js"></script>
   <script defer src="assets/photo-color-pixels.js"></script>
   <script defer src="main-story-years.js?v=year-endpoints"></script>
@@ -31,14 +31,17 @@
   <script defer src="city-water-maps/circles.js?v=water-edge-density"></script>
   <script defer src="city-water-stories.js"></script>
   <script defer src="city-water-profiles.js?v=overview-only-dots"></script>
-  <script defer src="city-photo-preview.js"></script>
+  <script defer src="city-photo-preview.js?v=hover-regions"></script>
   <script defer src="city-finale.js?v=shared-finale"></script>
   <script defer src="assets/city-viewpoints.js?v=places"></script>
   <script defer src="city-viewpoints.js?v=places"></script>
   <script defer src="viewpoint-photos.js"></script>
-  <script defer src="boston-river.js?v=viewpoint-opacity"></script>
-  <script defer src="photo-explorer.js"></script>
-  <script defer src="story.js?v=center-city-clusters"></script>
+  <script defer src="boston-river.js?v=viewpoint-map-fade"></script>
+  <script defer src="assets/photo-details.js?v=camera-models"></script>
+  <script defer src="photo-detail.js?v=tilt-10"></script>
+  <script defer src="photo-explorer.js?v=detail-gestures"></script>
+  <script defer src="opening-burst.js"></script>
+  <script defer src="story.js?v=gallery-city-scenes"></script>
 </head>
 <body>
   <template id="city-photo-preview">
@@ -53,7 +56,8 @@
     </nav>
     <div id="story-track">
       <div id="scene">
-        <canvas id="cloud" tabindex="0" class="rotatable" role="img" aria-label="A globe of Fourth of July fireworks photographs. Drag to rotate. Scroll down to compare nine cities by capture year, firework color, and location. Select a city to see its firework, then scroll down to explore its water maps. Scroll up to go back."></canvas>
+        <canvas id="cloud" tabindex="0" role="img" aria-label="Scroll down to burst from a single spark into a globe of Fourth of July fireworks photographs. The globe rotates automatically. Hover over the globe to pause it, or drag to rotate. Hover over a photograph to preview it and click to fly closer. Select a photograph in the close view to open its details. Click again or scroll down to return to the close view. With the canvas focused, use the bracket keys to browse photos and Enter to fly closer. Press Escape to return. Scroll down to explore the city groups, seven fireworks colors, and city color bands. Select a city to open its firework, or continue through the year, color, and nine-city comparisons. In cities with map stories, keep scrolling to explore photographs by year and on the water, then compare the nine cities. Scroll up to go back."></canvas>
+        <canvas id="burst-trails" aria-hidden="true" hidden></canvas>
         <svg id="main-story-year-axis" class="chart-axis chart-axis-vertical" role="img" aria-hidden="true"></svg>
         <svg id="main-story-color-axis" class="chart-axis chart-axis-vertical" role="img" aria-hidden="true"></svg>
         <section id="main-story-finale" class="city-finale" aria-label="Compare fireworks across nine cities" hidden inert></section>
@@ -63,13 +67,15 @@
           <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
         </small>
         <span class="city-firework-highlight" aria-hidden="true" hidden></span>
-        <aside id="photo-list" aria-label="Browse original fireworks photographs" hidden></aside>
         <div id="photo-field" hidden></div>
         <svg id="cities" role="group" aria-label="Cities in the photo grid" aria-hidden="true"></svg>
-        <section id="color-explanation" aria-label="The colors of fireworks">
-          <h2 class="color-question" aria-hidden="true">Why do fireworks have different colors?</h2>
+        <section id="color-explanation" aria-label="Firework colors" aria-describedby="color-note" aria-hidden="true">
           <div class="color-gallery" role="group" aria-label="Firework colors" inert></div>
-          <div class="color-captions" aria-hidden="true"></div>
+          <div class="color-detail" aria-hidden="true">
+            <span class="color-name"></span>
+            <span class="color-material"></span>
+          </div>
+          <p id="color-note" class="color-note">A firework’s color depends on the metals and metal compounds it contains.</p>
         </section>
         <div id="city-entries" aria-hidden="true" hidden></div>
         <p id="failure" role="alert" hidden>The photos could not load. Please reload this page.</p>
@@ -110,5 +116,21 @@
       </div>
     </section>
   </main>
+  <dialog id="photo-detail" aria-labelledby="detail-location" autofocus>
+    <article class="detail-sheet">
+      <div class="detail-picture"><img alt=""></div>
+      <div class="detail-info">
+        <header>
+          <h2 id="detail-location"></h2>
+          <time></time>
+        </header>
+        <p class="detail-credit"><span>Author: <a target="_blank" rel="noopener noreferrer"></a></span><span class="detail-camera"></span></p>
+        <div class="detail-colors" aria-label="Color composition of classified firework pixels">
+          <p class="detail-color-key"></p>
+        </div>
+        <p class="detail-description" aria-label="Photographer’s description" dir="auto"></p>
+      </div>
+    </article>
+  </dialog>
 </body>
 </html>

@@ -54,6 +54,7 @@
     });
     if (circleOrder.length !== circles.length) throw new Error("Incomplete circle layout");
     const renderer = window.createFireworkRenderer(canvas, atlas, cloud, circles, bubbles.alpha);
+    const openingBurst = window.createOpeningBurst(document.getElementById("burst-trails"), circles);
     const count = cloud.photos.length;
     const source = new Float32Array(count * 6), target = new Float32Array(count * 6);
     const frame = new Float32Array(count * 6);
@@ -145,7 +146,7 @@
     const mainFinaleProgress = () => clamp01(mainStoryMotion.position - colorStep);
     const fireworkPhoto = window.createCityPhotoPreview(stage, "city-firework-photo");
     const fireworkHighlight = stage.querySelector(".city-firework-highlight");
-    let fireworkPointer;
+    let stagePointer;
     const cityMotion = { bloom: 0, blend: 1 };
     const outgoingCityFrame = new Float32Array(frame.length);
     let selectedCity = -1, cityStep = "main";
@@ -511,16 +512,22 @@
     let sourceCenters, targetCenters, requested = false;
 
     const explorer = window.createPhotoExplorer(canvas, cloud.photos, reducedMotion, requestDraw);
-    let railWidth;
+    const overviewPreview = window.createCityPhotoPreview(stage, "overview-photo",
+      (canvas, id) => renderer.drawThumbnail(canvas, photoIndex.get(id)));
+    let globeX, globeY, globeRadius;
     function projectSphere() {
       const view = sphere.view;
-      const scale = Math.min(height / view.referenceHeight, (width - railWidth) * 0.87 / view.diameter);
+      const scale = Math.min(height / view.referenceHeight, width * 0.87 / view.diameter);
       const plane = scale * view.diameter / view.span;
+      globeX = width / 2 - view.center[0] * plane;
+      globeY = height / 2 - view.center[1] * plane;
+      // Screen silhouette of the unit sphere after compacting and perspective projection.
+      globeRadius = plane / Math.sqrt(compactness ** 2 - 1 / view.distance ** 2);
       for (let i = 0; i < count; i++) {
         const k = i * 6, tile = tiles[i];
         // Same projection, framing, shading and tuning as the chosen sphere.
         window.projectFireworkTile(tile, orientation, view, 1 / compactness);
-        source[k] = (width + railWidth) / 2 + tile.gx * plane / tile.inverseP;
+        source[k] = width / 2 + tile.gx * plane / tile.inverseP;
         source[k+1] = height / 2 + tile.gy * plane / tile.inverseP;
         source[k+2] = tile.side * scale * photoSize * tile.aspectX;
         source[k+3] = tile.side * scale * photoSize * tile.aspectY;
@@ -531,13 +538,15 @@
       sourceCenters = meanCenters(source, matrix.groups, labels.length);
     }
 
+    let cellWidth, cellHeight;
     function fitMatrix() {
-      const viewWidth = width - railWidth;
-      const margin = viewWidth * sideMarginRatio;
+      const margin = width * sideMarginRatio;
       const contentWidth = matrix.width - 2 * matrixInset;
-      const scale = Math.min((viewWidth - 2 * margin) / contentWidth, height / matrix.height);
-      explorer.setGridPitch(matrix.columnPitch * scale, matrix.rowPitch * scale);
-      const left = railWidth + (viewWidth - matrix.width * scale) / 2;
+      const scale = Math.min((width - 2 * margin) / contentWidth, height / matrix.height);
+      cellWidth = matrix.columnPitch * scale;
+      cellHeight = matrix.rowPitch * scale;
+      explorer.setGridPitch(cellWidth, cellHeight);
+      const left = (width - matrix.width * scale) / 2;
       const top = (height - matrix.height * scale) / 2;
       for (let i = 0; i < count; i++) {
         const [cx, cy, w, h] = matrix.rects[i], k = i * 6;
@@ -649,9 +658,9 @@
 
     function updateFireworkPhoto() {
       const settled = cityStep === "firework" && cityMotion.bloom === 1 && cityMotion.blend === 1 && nextAct.hidden;
-      const index = settled && fireworkPointer && circlesByCity[selectedCity]?.findLast(i => {
+      const index = settled && stagePointer && circlesByCity[selectedCity]?.findLast(i => {
         const k = i * 6;
-        return Math.hypot(frame[k] - fireworkPointer.x, frame[k + 1] - fireworkPointer.y) <= frame[k + 2] / 2;
+        return Math.hypot(frame[k] - stagePointer.x, frame[k + 1] - stagePointer.y) <= frame[k + 2] / 2;
       });
       if (typeof index !== "number") {
         fireworkHighlight.hidden = true;
@@ -668,16 +677,24 @@
       fireworkPhoto.show(cloud.photos[index].id, x, y, diameter / 2, axisHeight);
     }
 
-    stage.addEventListener("pointermove", event => {
+    function trackPointer(event) {
       if (event.pointerType === "touch") return;
       const bounds = stage.getBoundingClientRect();
-      fireworkPointer = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
+      keyboardPhoto = -1;
+      stagePointer = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
+      updateOverviewHover();
       mainFinalePointer = { x: event.clientX, y: event.clientY };
       if (mainFinale.setPointer(mainFinalePointer)) requestDraw();
       updateFireworkPhoto();
-    });
+    }
+    stage.addEventListener("pointerenter", trackPointer);
+    stage.addEventListener("pointermove", trackPointer);
+    stage.addEventListener("wheel", event => {
+      if (!event.ctrlKey && !event.metaKey) trackPointer(event);
+    }, { passive: true });
     function leaveFirework() {
-      fireworkPointer = undefined;
+      stagePointer = undefined;
+      updateOverviewHover();
       mainFinalePointer = undefined;
       if (mainFinale.setPointer(undefined)) requestDraw();
       updateFireworkPhoto();
@@ -694,14 +711,15 @@
         return;
       }
       startCityReadingWhenShown();
-      const { matrixTravel: t, matrixOpacity, pointOpacity, cityArrival } = colorExplanation.readFrame();
+      const { opening, matrixTravel: t, matrixOpacity, galleryOpacity, pointOpacity, cityArrival } = colorExplanation.readFrame();
       if (!colorExplanation.scroll.atCities) mainStoryReadyAt = Infinity;
       else if (selectedCity < 0 && cityArrival === 1 && mainStoryMotion.position === mainStoryStep
           && mainStoryReadyAt === Infinity) mainStoryReadyAt = performance.now() + readingTime;
       const placement = clamp01(cityArrival / cityPlacementEnd);
       const reveal = smooth((cityArrival - cityPlacementEnd) / (1 - cityPlacementEnd));
       explorer.setLayout(colorExplanation.atSphere ? source : colorExplanation.atMatrix ? target : null,
-        colorExplanation.inPhotoActs, colorExplanation.atMatrix);
+        colorExplanation.atMatrix);
+      updateOverviewHover();
       const namesOpacity = (1 - explorer.progress) * smooth((t - .79) / .20) * matrixOpacity;
       names.style.opacity = String(namesOpacity);
       names.setAttribute("aria-hidden", String(namesOpacity === 0));
@@ -728,7 +746,11 @@
         return;
       }
       canvas.classList.toggle("rotatable", colorExplanation.atSphere);
-      if (explorer.active) {
+      openingBurst.setVisible(opening < 1);
+      if (opening < 1) {
+        openingBurst.draw(opening, source, frame, width, height, reducedMotion.matches);
+        renderer.draw(frame, opening === 0 ? [] : order);
+      } else if (explorer.active) {
         explorer.draw(frame, order, renderer);
       } else if (selectedCity >= 0) {
         composeCityFrame();
@@ -739,6 +761,7 @@
           else {
             frame.set(target);
             for (let i = 0; i < count; i++) frame[i * 6 + 5] = matrixOpacity;
+            for (const index of explanationIndices) frame[index * 6 + 5] = 1 - galleryOpacity;
             renderer.draw(frame, order);
           }
         } else if (pointOpacity > 0) {
@@ -779,12 +802,13 @@
       width = stage.clientWidth;
       height = stage.clientHeight;
       if (!width || !height) return;
-      railWidth = explorer.resize(width, height);
+      explorer.resize(width, height);
       const matrixLength = matrixRunway.offsetHeight;
       renderer.resize(width, height, Math.min(devicePixelRatio || 1, 2));
+      openingBurst.resize(width, height, Math.min(devicePixelRatio || 1, 2));
       fitMatrix();
       fitCircles();
-      colorExplanation.resize(width, height);
+      colorExplanation.resize(width, height, target);
       cityStart = matrixLength + colorRunway.offsetHeight;
       if (openViewpoints) {
         openViewpoints = false;
@@ -813,51 +837,169 @@
       projectSphere();
       requestDraw();
     }
-    function rotate(yaw, pitch) {
-      const cy = Math.cos(yaw), sy = Math.sin(yaw);
-      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    // Rotate toward the requested screen direction. Its perpendicular is the
+    // rotation axis, so equal x/y motion gives a fixed bottom-left to top-right axis.
+    function rotate(dx, dy) {
+      const angle = Math.hypot(dx, dy);
+      if (!angle) return;
+      const nx = dx / angle, ny = dy / angle;
+      const cos = Math.cos(angle), sin = Math.sin(angle);
       for (let i = 0; i < 3; i++) {
         const x = orientation[i], y = orientation[i+3], z = orientation[i+6];
-        const nz = cy * z - sy * x;
-        orientation[i] = cy * x + sy * z;
-        orientation[i+3] = cp * y + sp * nz;
-        orientation[i+6] = cp * nz - sp * y;
+        const along = nx * x + ny * y;
+        const shift = (cos - 1) * along + sin * z;
+        orientation[i] = x + nx * shift;
+        orientation[i+3] = y + ny * shift;
+        orientation[i+6] = cos * z - sin * along;
       }
       projectSphere();
-      requestDraw();
     }
-    const atSphere = () => !explorer.active && colorExplanation.atSphere && window.scrollY <= 0;
-    let drag = null;
+
+    const atSphere = () => !explorer.active && colorExplanation.atSphere;
+    const radiansPerMs = 2 * Math.PI / 36000;
+    const recoveryMs = 1200;
+    let spinDirectionX = Math.SQRT1_2, spinDirectionY = Math.SQRT1_2;
+    let drag = null, spinFrame = null, lastSpinTime, releasedAt = -Infinity;
+    let insideGlobe = false, keyboardPhoto = -1;
+    function overviewLayout() {
+      if (explorer.active) return null;
+      return colorExplanation.atSphere ? source : colorExplanation.atMatrix ? target : null;
+    }
+
+    function inGlobe(x, y) {
+      return (x - globeX) ** 2 + (y - globeY) ** 2 <= globeRadius ** 2;
+    }
+
+    function pickOverviewPhoto(layout, x, y) {
+      if (layout === source && !inGlobe(x, y)) return -1;
+      let nearest = -1, minDistance = Infinity;
+      // Nearest centers partition the globe. Exact ties go to the frontmost photo.
+      // In the matrix, each occupied cell stops at its own edges, leaving group gaps empty.
+      for (let n = order.length - 1; n >= 0; n--) {
+        const i = order[n], k = i * 6;
+        const dx = x - layout[k], dy = y - layout[k+1];
+        if (layout === target && (Math.abs(dx) > cellWidth / 2 || Math.abs(dy) > cellHeight / 2)) continue;
+        const distance = dx * dx + dy * dy;
+        if (distance < minDistance) {
+          nearest = i;
+          minDistance = distance;
+        }
+      }
+      return nearest;
+    }
+
+    function updateOverviewHover() {
+      const layout = overviewLayout();
+      if (!layout) keyboardPhoto = -1;
+      let i = keyboardPhoto;
+      if (layout && stagePointer && i < 0 && !drag) {
+        i = pickOverviewPhoto(layout, stagePointer.x, stagePointer.y);
+      }
+      const inside = layout === source && stagePointer && inGlobe(stagePointer.x, stagePointer.y);
+      if (insideGlobe && !inside) releasedAt = performance.now();
+      insideGlobe = Boolean(inside);
+      canvas.classList.toggle("photo-hit", i >= 0 && !drag);
+      if (i < 0 || drag) overviewPreview.hide();
+      else {
+        const k = i * 6;
+        overviewPreview.show(cloud.photos[i].id, layout[k], layout[k+1], layout[k+3] / 2, 0);
+      }
+      syncAutoRotation();
+    }
+    function canSpin() {
+      return atSphere() && !drag && !insideGlobe && keyboardPhoto < 0 && !document.hidden && !reducedMotion.matches;
+    }
+    function spin(now) {
+      spinFrame = null;
+      if (!canSpin()) return;
+      const elapsed = Math.max(0, now - lastSpinTime);
+      const speed = smooth((now - elapsed / 2 - releasedAt) / recoveryMs);
+      const angle = elapsed * radiansPerMs * speed;
+      lastSpinTime = now;
+      rotate(angle * spinDirectionX, angle * spinDirectionY);
+      renderer.draw(source, order);
+      spinFrame = requestAnimationFrame(spin);
+    }
+    function syncAutoRotation() {
+      if (!canSpin()) {
+        if (spinFrame !== null) cancelAnimationFrame(spinFrame);
+        spinFrame = null;
+      } else if (spinFrame === null) {
+        lastSpinTime = performance.now();
+        spinFrame = requestAnimationFrame(spin);
+      }
+    }
+    function endDrag() {
+      drag = null;
+      releasedAt = performance.now();
+      updateOverviewHover();
+    }
     canvas.addEventListener("pointerdown", e => {
-      if (!atSphere() || !e.isPrimary || e.button !== 0) return;
-      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, decided: e.pointerType !== "touch" };
+      const layout = overviewLayout();
+      if (!layout || !e.isPrimary || e.button !== 0) return;
+      const bounds = canvas.getBoundingClientRect();
+      const hit = pickOverviewPhoto(layout, e.clientX - bounds.left, e.clientY - bounds.top);
+      drag = { id: e.pointerId, layout, hit, x: e.clientX, y: e.clientY, moved: false };
+      keyboardPhoto = -1;
+      updateOverviewHover();
       canvas.setPointerCapture(e.pointerId);
     });
     canvas.addEventListener("pointermove", e => {
       if (!drag || drag.id !== e.pointerId) return;
-      if (!atSphere()) { drag = null; return; }
+      if (overviewLayout() !== drag.layout) { endDrag(); return; }
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-      if (!drag.decided) {
-        if (Math.max(Math.abs(dx), Math.abs(dy)) < 5) return;
-        if (Math.abs(dy) > Math.abs(dx)) { drag = null; return; }
-        drag.decided = true;
+      const distance = Math.hypot(dx, dy);
+      if (!distance) return;
+      if (!drag.moved) {
+        if (distance < 5) return;
+        drag.moved = true;
+        if (e.pointerType === "touch" && Math.abs(dy) > Math.abs(dx)) { endDrag(); return; }
       }
-      const speed = 3.4 / Math.min(width, height);
-      rotate(dx * speed, dy * speed);
+      if (atSphere()) {
+        spinDirectionX = dx / distance;
+        spinDirectionY = dy / distance;
+        const speed = 3.4 / Math.min(width, height);
+        rotate(dx * speed, dy * speed);
+        requestDraw();
+      }
       drag.x = e.clientX;
       drag.y = e.clientY;
     });
     for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) {
-      canvas.addEventListener(event, e => { if (drag?.id === e.pointerId) drag = null; });
+      canvas.addEventListener(event, e => {
+        if (drag?.id !== e.pointerId) return;
+        if (event === "pointerup" && !drag.moved && drag.hit >= 0 && drag.layout === overviewLayout()
+            && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5) explorer.select(drag.hit);
+        endDrag();
+      });
     }
+    canvas.addEventListener("keydown", e => {
+      if (!overviewLayout() || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === "[" || e.key === "]") {
+        e.preventDefault();
+        keyboardPhoto = keyboardPhoto < 0 ? (e.key === "]" ? 0 : count - 1)
+          : (keyboardPhoto + (e.key === "]" ? 1 : -1) + count) % count;
+        updateOverviewHover();
+      } else if (e.key === "Enter" && keyboardPhoto >= 0) {
+        e.preventDefault();
+        explorer.select(keyboardPhoto);
+        updateOverviewHover();
+      }
+    });
+    canvas.addEventListener("blur", () => {
+      keyboardPhoto = -1;
+      updateOverviewHover();
+    });
     window.addEventListener("keydown", e => {
       if (!atSphere() || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
         e.preventDefault();
         rotate(e.key === "ArrowLeft" ? -0.12 : 0.12, 0);
+        requestDraw();
       }
     });
 
+    document.addEventListener("visibilitychange", syncAutoRotation);
     resize();
     new ResizeObserver(resize).observe(stage);
     reducedMotion.addEventListener("change", requestDraw);

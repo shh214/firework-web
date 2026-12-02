@@ -246,6 +246,12 @@
     }
     return {
       resize,
+      drawThumbnail(canvas, index) {
+        const { x, y, width, height } = frames[index];
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext("2d").drawImage(atlasImage, x, y, width, height, 0, 0, width, height);
+      },
       draw(frame, order, morph = 0) {
         lastFrame = frame;
         lastOrder = order;
