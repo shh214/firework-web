@@ -164,6 +164,7 @@ async function checkMainFinale(page, url) {
   assert.equal(await colors.getAttribute("aria-hidden"), "true");
   await finale.getByRole("button", { name: "Boston", exact: true }).click();
   await finale.waitFor({ state: "hidden" });
+  await page.locator("#city-burst-trails").waitFor({ state: "hidden" });
   await page.waitForTimeout(550);
   await page.keyboard.press("PageDown");
   await checkCityYears("Boston");
@@ -210,6 +211,7 @@ async function checkMainFinale(page, url) {
       await page.waitForTimeout(1000);
     }
     await boston.click({ timeout: 5000 });
+    await page.locator("#city-burst-trails").waitFor({ state: "hidden" });
     await page.waitForTimeout(650);
     await page.emulateMedia({ reducedMotion: "no-preference" });
     const years = page.locator(".boston-year-labels");

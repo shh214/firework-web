@@ -1,19 +1,81 @@
 :root, #scene {
   background: #000;
 }
+#site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10;
+  height: calc(64px + env(safe-area-inset-top));
+  pointer-events: none;
+  background: #000;
+}
+#site-home {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  left: max(clamp(16px, 2.2vw, 32px), env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: calc(100% - 88px);
+  box-sizing: border-box;
+  color: #fff;
+  font: 600 clamp(18px, 1.8vw, 28px)/1.15 var(--font-display);
+  letter-spacing: .025em;
+  text-decoration: none;
+  transition: opacity 160ms ease;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+@media (hover: hover) {
+  #site-home:hover { opacity: .72; }
+}
+#site-home:focus-visible { outline: 1px solid #fff; outline-offset: 5px; }
+#home-fade {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  background: #000;
+  opacity: 0;
+  touch-action: none;
+}
+#home-fade[hidden] { display: none; }
+#music-toggle {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 50%;
+  background: rgb(0 0 0 / 65%);
+  color: #c7c6c3;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#music-toggle[hidden] { display: none; }
+#music-toggle[data-playing="true"], #music-toggle:hover { color: #fff; }
+#music-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+#music-toggle:disabled { opacity: .4; cursor: default; }
+#music-toggle .music-slash { display: none; }
+#music-toggle[data-muted="true"] .music-slash { display: block; }
 #scene {
   position: sticky;
   inset: 0 auto auto;
   height: 100vh;
   height: 100dvh;
 }
-#burst-trails {
+#burst-trails, #city-burst-trails {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
+#city-burst-trails { z-index: 2; }
 #matrix-runway {
   height: clamp(1100px, 210vh, 2200px);
   height: clamp(1100px, 210svh, 2200px);
@@ -32,7 +94,7 @@
   z-index: 1;
   pointer-events: none;
   color: #f7f7f5;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: var(--font-body);
 }
 .color-gallery {
   position: absolute;
@@ -50,9 +112,9 @@
   text-align: center;
   margin: 0;
   color: #c7c6c3;
-  font-family: Baskerville, "Baskerville Old Face", Georgia, serif;
+  font-family: var(--font-body);
   font-size: clamp(19px, 1.67vw, 24px);
-  font-style: italic;
+  font-style: normal;
   font-weight: 400;
   line-height: 1.45;
 }
@@ -107,16 +169,24 @@
   line-height: 1.3;
   text-wrap: balance;
 }
+.color-name { font-weight: 500; }
 .color-material {
   color: #b9b8b4;
   font-size: .92em;
 }
 .chart-axis {
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
   color: #dededa;
 }
 .chart-axis .axis-domain { stroke: #858580; }
 .chart-axis .axis-tick { stroke: #a6a59f; }
+#cities, #axis {
+  font-family: var(--font-body);
+  font-weight: 500;
+}
+#failure, noscript { font: 400 14px/1.5 var(--font-body); }
 #axis {
   position: fixed;
   inset: 0 0 auto;
@@ -151,7 +221,7 @@
 }
 .city-axis-city[aria-current="true"] {
   color: #f7f7f5;
-  font-weight: 600;
+  font-weight: 500;
 }
 .city-axis-city {
   position: absolute;
@@ -206,7 +276,7 @@
   .city-entry:is(:hover, .is-previewed) { background-color: rgb(255 255 255 / 7%); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .city-axis-city, .city-entry { transition: none; }
+  .city-axis-city, .city-entry, #site-home { transition: none; }
 }
 #next-act:not([hidden]) {
   display: grid;
@@ -215,13 +285,14 @@
   min-height: 100dvh;
   background: #000;
   color: #dededa;
-  font: 16px "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font: 400 16px/1.5 var(--font-body);
 }
 #next-act-title {
   margin: 1rem;
   text-align: center;
   font-size: clamp(1.5rem, 4vw, 2.5rem);
-  font-weight: 400;
+  font-family: var(--font-display);
+  font-weight: 600;
 }
 #next-act[data-water-scene]:not([hidden]) {
   display: block;
@@ -346,6 +417,7 @@
   position: absolute;
   inset: calc(100% + .6rem) 0 auto;
   font-size: clamp(.65rem, 1.45vw, 1.125rem);
+  font-weight: 500;
   line-height: 1.2;
   text-align: center;
   opacity: 0;
@@ -385,7 +457,7 @@
   pointer-events: none;
   color: #f7f7f5;
   text-align: center;
-  font: .75rem/1.375 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font: 400 .75rem/1.4 var(--font-body);
   font-variant-numeric: tabular-nums;
 }
 .city-photo-preview img,
@@ -406,7 +478,7 @@
   position: absolute;
   inset: auto .75rem .65rem;
   color: #a6a6a6;
-  font-size: .6875rem;
+  font-size: .75rem;
   text-align: center;
 }
 .boston-river-map-credits a {
@@ -440,7 +512,7 @@
   white-space: nowrap;
   padding-top: 4px;
   color: #ddd;
-  font: 11px/14px "Helvetica Neue", Arial, sans-serif;
+  font: 400 12px/1.4 var(--font-body);
   text-shadow: 0 1px 2px #000;
 }
 #cloud.exploring { cursor: grab; touch-action: none; }
@@ -472,7 +544,7 @@
   overscroll-behavior: contain;
   color: #f1efed;
   background: #10100f;
-  font: 14px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font: 400 14px/1.5 var(--font-body);
   user-select: text;
 }
 #photo-detail::backdrop { background: rgb(0 0 0 / 65%); }
@@ -506,10 +578,11 @@
   gap: 1px 14px;
 }
 .detail-info h2 { margin: 0; font: inherit; font-weight: 500; }
-.detail-info time { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; white-space: pre; }
+.detail-info time { font-variant-numeric: tabular-nums; white-space: pre; }
 .detail-info time, .detail-credit { color: #c2bfb7; }
 .detail-credit { margin: 2px 0 0; }
-.detail-credit a { color: inherit; text-decoration-color: #68665f; text-underline-offset: 3px; }
+.detail-credit a { color: inherit; }
+.detail-credit a:hover, .boston-river-map-credits a:hover { color: #fff; }
 .detail-colors { margin: 6px 0 0 auto; }
 .detail-color-key { margin: 0; gap: 0; color: #b6b3ab; font-variant-numeric: tabular-nums; }
 .detail-color-key span { white-space: nowrap; }
@@ -519,8 +592,8 @@
   max-width: min(100%, 62ch);
   margin: 12px 0 0 auto;
   text-align: start;
-  font-family: Georgia, "Times New Roman", serif;
-  font-style: italic;
+  font-family: var(--font-body);
+  font-style: normal;
   line-height: 1.55;
   color: #d8d4cb;
   white-space: pre-line;

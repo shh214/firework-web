@@ -41,7 +41,8 @@
     }
 
     function axisGutter(meter, { fontSize, labelOffset, tickLength }) {
-      meter.font = `${fontSize}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
+      const { fontFamily, fontWeight } = getComputedStyle(axis);
+      meter.font = `${fontWeight} ${fontSize}px ${fontFamily}`;
       const textWidth = Math.max(...families.map(([, label]) => meter.measureText(label).width));
       return Math.max(6, tickLength) + Math.max(labelOffset, tickLength + 3) + textWidth + 4;
     }

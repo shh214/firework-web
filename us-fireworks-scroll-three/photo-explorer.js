@@ -210,7 +210,7 @@
         width = w;
         height = h;
       },
-      select,
+      select, reset,
       draw,
     };
   };

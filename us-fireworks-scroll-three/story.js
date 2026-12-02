@@ -38,7 +38,13 @@
     }
     const atlas = new Image();
     atlas.src = "fireworks-atlas.webp?v=058e6a85";
-    await atlas.decode();
+    // Load the actual label faces before measuring the city grid and chart gutters.
+    // A font failure still leaves the visualization usable with the CSS fallback.
+    await Promise.all([
+      atlas.decode(),
+      document.fonts.load('400 16px "Barlow"').catch(() => []),
+      document.fonts.load('500 16px "Barlow"').catch(() => []),
+    ]);
     const matrixInset = matrix.sideInset ?? 0;
     const sideMarginRatio = 2 * matrixInset / matrix.width;
     const photoIndex = new Map(matrix.photoIds.map((id, i) => [id, i]));
@@ -87,6 +93,7 @@
     const finaleStep = colorStep + 1;
     const verticalAxes = yearLayout ? [[yearAxis, yearStep], [colorAxis, colorStep]] : [[colorAxis, colorStep]];
     const entry = new URLSearchParams(window.location.search).get("scene");
+    let enterSphere = entry === "sphere";
     let entryStep = { cities: 0, years: yearStep, colors: colorStep, finale: finaleStep }[entry];
     const axis = document.getElementById("axis");
     const axisTicks = axis.querySelector(".city-axis-ticks");
@@ -97,6 +104,7 @@
     const nextAct = document.getElementById("next-act");
     const nextActTitle = document.getElementById("next-act-title");
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    const cityBurst = window.createCityBurst(document.getElementById("city-burst-trails"), circles, reducedMotion, requestDraw);
     const colorExplanation = window.createColorExplanation(
       document.getElementById("color-explanation"), circles, photoIndex, smooth, reducedMotion, requestDraw,
       { handlesScroll: handlesCityScroll, canAdvance: canAdvanceCity, advance: advanceCity, syncScroll: syncCityScroll },
@@ -146,15 +154,14 @@
     const fireworkPhoto = window.createCityPhotoPreview(stage, "city-firework-photo");
     const fireworkHighlight = stage.querySelector(".city-firework-highlight");
     let stagePointer;
-    const cityMotion = { bloom: 0, blend: 1 };
-    const outgoingCityFrame = new Float32Array(frame.length);
+    const cityMotion = { bloom: 0 };
+    const burstFrom = new Float32Array(frame.length);
     let selectedCity = -1, cityStep = "main";
     const cityHasWaterStory = (index = selectedCity) => {
       const name = bubbles.cities[index]?.[0];
       return name === "Boston" || waterProfiles.has(name);
     };
     let cityStart, cityOffset, axisHeight;
-    let outgoingWidth, outgoingHeight;
     let pageTween, cityReadyAt = Infinity;
     const cityColumns = bubbles.cities.map((_, index) => {
       const column = document.createElement("div");
@@ -213,41 +220,33 @@
         switchWaterCity(index, waterStory.targetScene);
         return;
       }
-      const switching = selectedCity >= 0 && !reducedMotion.matches;
       const returning = !nextAct.hidden;
       if (selectedCity < 0) cityOffset = window.scrollY - cityStart;
-      if (switching) {
-        // Start from the visible dots even if another switch or morph is still playing.
-        composeCityFrame();
-        outgoingCityFrame.set(frame);
-        outgoingWidth = width;
-        outgoingHeight = height;
-      }
+      // Capture before cancelling so rapid switches continue from the visible dots.
+      if (selectedCity >= 0) composeCityFrame();
+      else composeMainStoryFrame();
+      burstFrom.set(frame);
+      cityBurst.cancel();
+      window.fireworkAudio?.stopBurst();
       pageTween?.kill();
       pageTween = null;
       gsap.killTweensOf(cityMotion);
       selectedCity = index;
       cityStep = "firework";
-      cityMotion.blend = switching ? 0 : 1;
+      cityMotion.bloom = 0;
       cityReadyAt = Infinity;
       fitFirework();
       showAxisSelection();
-      if (switching) {
+      cityBurst.play(burstFrom, circlesByCity[index], width, height, cityNames[index], () => {
         cityMotion.bloom = 1;
-        gsap.to(cityMotion, { blend: 1, duration: returning ? .90 : .52, ease: "sine.inOut", onUpdate: requestDraw });
-      } else {
-        gsap.to(cityMotion, {
-          bloom: 1, duration: reducedMotion.matches ? 0 : 1.1, ease: "power2.inOut", onUpdate: requestDraw,
-          onComplete() {
-            if (fromMainFinale) {
-              axis.inert = false;
-              axis.focus({ preventScroll: true });
-            }
-          },
-        });
-      }
+        if (fromMainFinale) {
+          axis.inert = false;
+          axis.focus({ preventScroll: true });
+        }
+      }, returning);
       if (returning) scrollBetweenScenes(cityScrollTop, () => {
         hideNextAct();
+        cityBurst.resume();
         if (fromWaterFinale) {
           axis.inert = false;
           axis.focus({ preventScroll: true });
@@ -260,6 +259,8 @@
     const scrollPage = top => window.scrollTo({ top, behavior: "instant" });
 
     function clearCity() {
+      cityBurst.cancel();
+      window.fireworkAudio?.stopBurst();
       cityStep = "clearing";
       gsap.killTweensOf(cityMotion);
       gsap.to(cityMotion, {
@@ -315,6 +316,52 @@
     function hideNextAct() {
       nextAct.hidden = true;
       waterStory.setVisible(false);
+    }
+
+    window.createHomeTransition(document.getElementById("site-home"), {
+      reducedMotion,
+      onStart() { colorExplanation.scroll.suspend(true); },
+      onBlack: showHome,
+      onComplete() {
+        colorExplanation.scroll.suspend(false);
+        if (document.activeElement !== document.getElementById("music-toggle")) canvas.focus({ preventScroll: true });
+        requestDraw();
+      },
+    });
+
+    function showHome() {
+      pageTween?.kill();
+      pageTween = null;
+      cityBurst.cancel();
+      window.fireworkAudio?.stopBurst();
+      gsap.killTweensOf(cityMotion);
+      gsap.killTweensOf(mainStoryMotion);
+      cityMotion.bloom = 0;
+      selectedCity = -1;
+      cityStep = "main";
+      cityReadyAt = mainStoryReadyAt = Infinity;
+      mainStoryStep = mainStoryMotion.position = 0;
+      finaleFocusCity = -1;
+      mainFinalePointer = stagePointer = undefined;
+      mainFinale.setPointer(undefined);
+      drag = null;
+      keyboardPhoto = -1;
+      insideGlobe = false;
+      explorer.reset();
+      hideNextAct();
+      gsap.set(nextAct, { clearProps: "opacity" });
+      overviewPreview.hide();
+      fireworkPhoto.hide();
+      fireworkHighlight.hidden = true;
+      for (const column of cityColumns) column.classList.remove("is-previewed");
+      showAxisSelection();
+      colorExplanation.scroll.showSphere();
+      const url = new URL(location.href);
+      url.searchParams.set("scene", "sphere");
+      url.searchParams.delete("effects");
+      url.searchParams.delete("burst");
+      history.replaceState(history.state, "", url);
+      requestDraw();
     }
 
     function moveBetweenActs(enter) {
@@ -374,7 +421,7 @@
       const sceneReady = direction < 0 ? !continuingReturn || cityReadyAt !== Infinity
         : performance.now() >= cityReadyAt;
       return !(cityHasWaterStory() && cityStep === "later" && !waterStory.ready(direction, continuingReturn))
-        && !pageTween && cityMotion.blend === 1 && cityMotion.bloom === 1 && cityStep !== "clearing"
+        && !pageTween && cityMotion.bloom === 1 && cityStep !== "clearing"
         && sceneReady;
     }
 
@@ -428,7 +475,7 @@
     }
 
     function startCityReadingWhenShown() {
-      if (selectedCity < 0 || cityReadyAt !== Infinity || pageTween || cityMotion.blend < 1 || cityMotion.bloom < 1) return;
+      if (selectedCity < 0 || cityReadyAt !== Infinity || pageTween || cityMotion.bloom < 1) return;
       if (cityStep === "later" || cityStep === "firework") {
         cityReadyAt = performance.now() + readingTime;
       }
@@ -460,7 +507,8 @@
       const { margin, right, columnWidth, scale } = field;
       axisTicks.replaceChildren();
       const ticks = bubbles.cities.map(([, x]) => field.x(x));
-      const y = bubbles.axisY * scale;
+      const headerBottom = document.getElementById("site-header").getBoundingClientRect().bottom;
+      const y = Math.max(bubbles.axisY * scale + 40, headerBottom + 12);
       const axisMetrics = circleAxisMetrics(scale);
       const { fontSize, labelOffset, tickLength, strokeWidth } = axisMetrics;
       const labelY = y + labelOffset;
@@ -587,8 +635,8 @@
       targetCenters = meanCenters(target, matrix.groups, labels.length);
       // Keep the two approved rows on narrow screens. Allow a larger label
       // only when its full name still fits before the next city's left edge.
-      const fontFamily = '"Helvetica Neue", Helvetica, Arial, sans-serif';
-      meter.font = "100px " + fontFamily;
+      const { fontFamily, fontWeight } = getComputedStyle(names);
+      meter.font = `${fontWeight} 100px ${fontFamily}`;
       let fontSize = Math.max(matrix.labelSize * scale, 9);
       for (let i = 0; i < labels.length - 1; i++) {
         const a = matrix.labels[i], b = matrix.labels[i+1];
@@ -597,7 +645,7 @@
         fontSize = Math.min(fontSize, available * 100 / meter.measureText(a.text).width);
       }
       names.style.fontSize = fontSize + "px";
-      meter.font = fontSize + "px " + fontFamily;
+      meter.font = `${fontWeight} ${fontSize}px ${fontFamily}`;
       labels.forEach((node, i) => {
         const {text, x, y} = matrix.labels[i];
         const ascent = meter.measureText(text).actualBoundingBoxAscent;
@@ -655,7 +703,8 @@
     }
 
     function composeCityFrame() {
-      const { bloom, blend } = cityMotion;
+      if (cityBurst.compose(frame, fireworkPositions, endFrame)) return;
+      const { bloom } = cityMotion;
       if (bloom === 1) frame.set(endFrame);
       else composeMainStoryFrame();
       for (const index of circleOrder) {
@@ -669,23 +718,10 @@
         frame[k + 3] = frame[k + 2];
         frame[k + 5] += (1 - frame[k + 5]) * bloom;
       }
-      if (blend < 1) {
-        const outgoing = 1 - blend;
-        const scaleX = width / outgoingWidth, scaleY = height / outgoingHeight;
-        const sizeScale = Math.min(scaleX, scaleY);
-        for (const index of circleOrder) {
-          const k = index * 6;
-          frame[k] += (outgoingCityFrame[k] * scaleX - frame[k]) * outgoing;
-          frame[k + 1] += (outgoingCityFrame[k + 1] * scaleY - frame[k + 1]) * outgoing;
-          frame[k + 2] += (outgoingCityFrame[k + 2] * sizeScale - frame[k + 2]) * outgoing;
-          frame[k + 3] = frame[k + 2];
-          frame[k + 5] += (outgoingCityFrame[k + 5] - frame[k + 5]) * outgoing;
-        }
-      }
     }
 
     function updateFireworkPhoto() {
-      const settled = cityStep === "firework" && cityMotion.bloom === 1 && cityMotion.blend === 1 && nextAct.hidden;
+      const settled = cityStep === "firework" && cityMotion.bloom === 1 && nextAct.hidden;
       const index = settled && stagePointer && circlesByCity[selectedCity]?.findLast(i => {
         const k = i * 6;
         return Math.hypot(frame[k] - stagePointer.x, frame[k + 1] - stagePointer.y) <= frame[k + 2] / 2;
@@ -751,7 +787,10 @@
       const namesOpacity = (1 - explorer.progress) * smooth((t - .79) / .20) * matrixOpacity;
       names.style.opacity = String(namesOpacity);
       names.setAttribute("aria-hidden", String(namesOpacity === 0));
-      const mainFinaleVisibility = mainFinaleProgress() * (1 - cityMotion.bloom);
+      // Clear the previous chart's labels during gathering, while navigation
+      // remains locked until the full city burst completes.
+      const cityReveal = cityBurst.active ? cityBurst.reveal : cityMotion.bloom;
+      const mainFinaleVisibility = mainFinaleProgress() * (1 - cityReveal);
       const finaleInteractive = mainStoryStep === finaleStep && mainFinaleVisibility === 1 && selectedCity < 0;
       mainFinale.show(mainFinaleVisibility, finaleInteractive, mainFinalePointer);
       if (mainFinaleVisibility > 0 && !mainStoryFrames[finaleStep - 1]) fitMainFinale();
@@ -765,7 +804,7 @@
       axis.inert = finaleProgress > 0 || !colorExplanation.scroll.atCities || cityArrival < 1;
       entries.hidden = selectedCity >= 0 || axis.inert;
       for (const [axis, step] of verticalAxes) {
-        const opacity = reveal * clamp01(1 - 2 * Math.abs(mainStoryMotion.position - step)) * (1 - cityMotion.bloom);
+        const opacity = reveal * clamp01(1 - 2 * Math.abs(mainStoryMotion.position - step)) * (1 - cityReveal);
         axis.style.opacity = String(opacity);
         axis.setAttribute("aria-hidden", String(opacity < 1));
       }
@@ -834,10 +873,15 @@
       const matrixLength = matrixRunway.offsetHeight;
       renderer.resize(width, height, Math.min(devicePixelRatio || 1, 2));
       openingBurst.resize(width, height, Math.min(devicePixelRatio || 1, 2));
+      cityBurst.resize(width, height, devicePixelRatio || 1);
       fitMatrix();
       fitCircles();
       colorExplanation.resize(width, height, target);
       cityStart = matrixLength + colorRunway.offsetHeight;
+      if (enterSphere) {
+        scrollPage(Math.round(matrixLength / 2));
+        enterSphere = false;
+      }
       if (Number.isInteger(entryStep)) {
         if (entryStep === finaleStep) prepareMainFinale();
         mainStoryStep = mainStoryMotion.position = entryStep;

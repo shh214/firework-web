@@ -23,7 +23,7 @@
 
   function createChapterScroll(showStep, cityEntry, readingTime) {
     let start, end;
-    let step = originStep, readyAt = 0;
+    let step = originStep, readyAt = 0, suspended = false;
     const isAnchored = () => step <= galleryStep;
     const sphereAnchor = () => Math.round(start / 2);
     const anchor = () => step === originStep ? 0 : step === sphereStep ? sphereAnchor()
@@ -61,7 +61,7 @@
     // Catch native scrolling that can arrive without a cancelable input event,
     // such as touch inertia or a scrollbar drag across the entire chapter.
     function onScroll() {
-      if (start === undefined) return;
+      if (start === undefined || suspended) return;
       if (!isAnchored() && cityEntry.syncScroll()) return;
       if (step === originStep && window.scrollY > 0) advance(1);
       else if (step === sphereStep && Math.abs(window.scrollY - sphereAnchor()) > 1) {
@@ -72,8 +72,9 @@
     }
 
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.bindSceneGestures((direction, distance, continuingReturn) => {
+    const gestures = window.bindSceneGestures((direction, distance, continuingReturn) => {
       if (start === undefined) return null;
+      if (suspended) return { ready: false };
       if (!isAnchored() && cityEntry.handlesScroll(direction)) {
         return { ready: cityEntry.canAdvance(direction, continuingReturn), advance: cityEntry.advance, threshold: cityWheelThreshold };
       }
@@ -82,10 +83,19 @@
     });
 
     return {
+      suspend(value) {
+        suspended = value;
+        readyAt = Infinity;
+        gestures.reset();
+      },
+      showSphere() {
+        gestures.reset();
+        select(sphereStep, true);
+      },
       get atCities() { return !isAnchored(); },
       get awaitingScene() { return readyAt === Infinity; },
       sceneShown() {
-        if (readyAt === Infinity) readyAt = performance.now() + readingTime;
+        if (!suspended && readyAt === Infinity) readyAt = performance.now() + readingTime;
       },
       resize(nextStart, nextEnd) {
         const firstLayout = start === undefined;
@@ -186,9 +196,13 @@
     }
 
     function setAnimation(property, value, duration, ease, immediate) {
+      if (property === "opening") window.fireworkAudio?.stopBurst();
       gsap.killTweensOf(animation, property);
       if (immediate) animation[property] = value;
       else if (animation[property] !== value) {
+        // Start audio in this accepted input event; an animation-frame callback
+        // can lose the browser's permission to begin audible media playback.
+        if (property === "opening" && value === 1) window.fireworkAudio?.playBurst(reducedMotion.matches);
         gsap.to(animation, {
           [property]: value,
           duration: reducedMotion.matches ? .15 : duration,
