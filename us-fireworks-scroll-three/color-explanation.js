@@ -17,8 +17,7 @@
   const assetPath = "assets/color-explanation/";
   const originStep = -2;
   const sphereStep = -1;
-  const questionStep = 1;
-  const galleryStep = 2;
+  const galleryStep = 1;
   const wheelThreshold = 140;
   const cityWheelThreshold = 48;
 
@@ -107,9 +106,9 @@
   }
 
   window.createColorExplanation = function (section, circles, photoIndex, smooth, reducedMotion, requestDraw, cityEntry, readingTime) {
-    const question = section.querySelector(".color-question");
     const gallery = section.querySelector(".color-gallery");
     const captions = section.querySelector(".color-captions");
+    const prompt = captions.querySelector(".color-prompt");
     const slots = colors.map(([family, id, formula, name, [zoom, centerX, centerY], relativeSize, completed], column) => {
       const index = photoIndex.get(id);
       if (circles[index]?.family !== family) {
@@ -141,8 +140,8 @@
       caption.className = "color-caption";
       caption.setAttribute("aria-hidden", "true");
       const heading = document.createElement("strong");
-      heading.textContent = formula;
-      caption.append(heading, " · " + name);
+      heading.textContent = name;
+      caption.append(heading, " · " + formula);
       captions.append(caption);
       return { index, slot, burst, caption, relativeSize, x: 0, y: 0, diameter: 0 };
     });
@@ -154,6 +153,7 @@
     function highlightColor(column) {
       if (column === activeColor || (column >= 0 && gallery.inert)) return;
       activeColor = column;
+      prompt.setAttribute("aria-hidden", String(column >= 0));
       slots.forEach(({ slot, burst, caption }, i) => {
         const selected = i === column;
         slot.setAttribute("aria-pressed", String(selected));
@@ -175,10 +175,13 @@
     function resize(width, height) {
       const spacing = width / slots.length;
       const burstSize = Math.min(spacing * .86, height * .126, 130);
+      const rowY = height * .44;
+      section.style.setProperty("--color-row-y", rowY + "px");
+      section.style.setProperty("--color-burst-size", burstSize + "px");
       const dotSize = Math.min(spacing * .42, Math.max(12, Math.min(width, height) * .028));
       slots.forEach((entry, i) => {
         entry.x = (i + .5) * spacing;
-        entry.y = height * .51;
+        entry.y = rowY;
         entry.diameter = dotSize * entry.relativeSize;
         entry.burst.style.width = burstSize * entry.relativeSize + "px";
         entry.slot.style.left = i * spacing + "px";
@@ -223,12 +226,10 @@
 
     function showStep(step, immediate) {
       pendingOpacity = undefined;
-      const questionVisible = step === questionStep;
       const exploring = step === galleryStep;
       const enteringCities = step > galleryStep;
-      section.dataset.mode = questionVisible ? "question" : exploring ? "explore" : enteringCities ? "cities" : "outside";
-      question.setAttribute("aria-hidden", String(!questionVisible));
-      captions.setAttribute("aria-hidden", String(!exploring));
+      section.dataset.mode = exploring ? "explore" : enteringCities ? "cities" : "outside";
+      section.setAttribute("aria-hidden", String(!exploring));
       gallery.inert = true;
       highlightColor(-1);
 
