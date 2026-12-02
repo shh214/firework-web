@@ -7,18 +7,9 @@
   height: 100vh;
   height: 100dvh;
 }
-#opening-title {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  color: #f7f7f5;
-  text-align: center;
-  font-family: Baskerville, "Baskerville Old Face", Georgia, serif;
-  font-style: italic;
-}
 .origin-glow {
   position: absolute;
+  z-index: 2;
   top: 50%;
   left: 50%;
   width: clamp(32px, 5vmin, 40px);
@@ -27,57 +18,7 @@
   pointer-events: none;
   transition: opacity 240ms ease-out;
 }
-#opening-title[inert] .origin-glow { opacity: 0; }
-.opening-flight {
-  position: absolute;
-  top: 50%;
-  bottom: max(24px, env(safe-area-inset-bottom));
-  inset-inline: 12px;
-}
-.opening-copy {
-  position: absolute;
-  top: 100%;
-  inset-inline: 0;
-  transform: translateY(-100%);
-}
-.opening-streak {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 2px;
-  height: clamp(36px, 8vh, 68px);
-  margin-left: -1px;
-  border-radius: 50%;
-  background: linear-gradient(#fffbe8 3%, #ffe3ad 22%, #ffac56a3 56%, transparent);
-  transform-origin: top center;
-  opacity: 0;
-}
-.opening-copy p {
-  margin: 0;
-  color: #c7c6c3;
-  font-size: clamp(15px, 3.8vw, 18px);
-  line-height: 1.4;
-}
-.opening-line { display: block; }
-.opening-count {
-  position: relative;
-  display: inline-block;
-  color: transparent;
-  font-variant-numeric: tabular-nums;
-}
-.opening-count-display {
-  position: absolute;
-  inset: 0;
-  color: #c7c6c3;
-  text-align: right;
-}
-.opening-hint {
-  display: block;
-  margin-top: 10px;
-  color: #aaa9a6;
-  font-size: 14px;
-  font-style: italic;
-}
+.origin-glow[inert] { opacity: 0; }
 #burst-trails {
   position: absolute;
   inset: 0;

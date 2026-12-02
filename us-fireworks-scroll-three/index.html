@@ -11,7 +11,7 @@
   <script defer src="../us-fireworks-cloud/cloud-data.js"></script>
   <script defer src="../us-fireworks-sphere/sphere-data.js"></script>
   <script defer src="../us-fireworks-sphere/layout.js"></script>
-  <link rel="stylesheet" href="style.css?v=smooth-origin">
+  <link rel="stylesheet" href="style.css?v=spark-opening">
   <script defer src="circle-layout.js"></script>
   <script defer src="../us-fireworks-scroll/matrix-layout.js"></script>
   <script defer src="../us-fireworks-scroll/vendor/gsap.min.js"></script>
@@ -21,8 +21,7 @@
   <script defer src="city-layout.js?v=city-firework-bloom"></script>
   <script defer src="scene-gestures.js?v=city-finale"></script>
   <script defer src="origin-glow.js?v=luminous-origin"></script>
-  <script defer src="opening-title.js?v=first-launch"></script>
-  <script defer src="color-explanation.js?v=opening-title"></script>
+  <script defer src="color-explanation.js?v=spark-opening"></script>
   <script defer src="assets/photo-captions.js"></script>
   <script defer src="assets/photo-color-pixels.js"></script>
   <script defer src="main-story-years.js?v=year-endpoints"></script>
@@ -55,22 +54,7 @@
     </nav>
     <div id="story-track">
       <div id="scene">
-        <div id="opening-title" hidden>
-          <canvas class="origin-glow" width="120" height="120" aria-hidden="true"></canvas>
-          <div class="opening-flight">
-            <div class="opening-copy">
-              <div class="opening-ink">
-                <p>
-                  <span class="opening-line"><span class="opening-count">2,965<span class="opening-count-display" aria-hidden="true">2,965</span></span> photographs of fireworks</span>
-                  <span class="opening-line">from Independence Day celebrations</span>
-                  <span class="opening-line">across 10 U.S. cities, 2004–2026</span>
-                </p>
-                <small class="opening-hint">Scroll down to begin</small>
-              </div>
-              <span class="opening-streak" aria-hidden="true"></span>
-            </div>
-          </div>
-        </div>
+        <canvas class="origin-glow" width="120" height="120" aria-hidden="true" inert></canvas>
         <canvas id="cloud" tabindex="0" role="img" aria-label="Scroll down to burst from a single spark into a globe of Fourth of July fireworks photographs. The globe rotates automatically. Hover over the globe to pause it, or drag to rotate. Hover over a photograph to preview it and click to fly closer. Select a photograph in the close view to open its details. Click again or scroll down to return to the close view. With the canvas focused, use the bracket keys to browse photos and Enter to fly closer. Press Escape to return. Scroll down to explore the city groups, seven fireworks colors, and city color bands. Select a city to open its firework, or continue through the year, color, and nine-city comparisons. In cities with map stories, keep scrolling to explore photographs by year and on the water, then compare the nine cities. Scroll up to go back."></canvas>
         <canvas id="burst-trails" aria-hidden="true" hidden></canvas>
         <svg id="main-story-year-axis" class="chart-axis chart-axis-vertical" role="img" aria-hidden="true"></svg>

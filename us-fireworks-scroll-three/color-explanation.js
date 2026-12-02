@@ -141,7 +141,8 @@
     });
 
     const animation = { opening: 0, matrixTravel: 0, matrixOpacity: 1, collapse: 0, cityArrival: 0 };
-    const openingTitle = window.createOpeningTitle(document.getElementById("opening-title"), animation, reducedMotion, requestDraw);
+    const spark = document.querySelector(".origin-glow");
+    const showGlow = window.createOriginGlow(spark, reducedMotion);
     let previousStep = originStep, activeColor = -1, cityTransition;
     const scroll = createChapterScroll(showStep, cityEntry, readingTime);
 
@@ -223,8 +224,13 @@
 
     function showStep(step, immediate) {
       if (immediate || step === originStep || previousStep === originStep) {
-        openingTitle.show(step === originStep, immediate);
-        canvas.inert = step === originStep;
+        const atOrigin = step === originStep;
+        canvas.inert = atOrigin;
+        spark.inert = !atOrigin;
+        showGlow(atOrigin);
+        const target = Number(!atOrigin);
+        const duration = Math.abs(target - animation.opening) * (atOrigin ? .85 / 1.5 : .85);
+        setAnimation("opening", target, duration, "none", immediate || reducedMotion.matches);
       }
       const exploring = step === galleryStep;
       const enteringCities = step > galleryStep;
@@ -246,8 +252,15 @@
       requestDraw();
     }
 
+    reducedMotion.addEventListener("change", () => {
+      if (reducedMotion.matches) {
+        setAnimation("opening", Number(previousStep !== originStep), 0, "none", true);
+        requestDraw();
+      }
+    });
+
     function startReadingWhenShown() {
-      if (!scroll.awaitingScene || openingTitle.animating) return;
+      if (!scroll.awaitingScene) return;
       const { matrixTravel, matrixOpacity, collapse, cityArrival } = animation;
       const atCities = Number(previousStep > galleryStep);
       if (animation.opening !== Number(previousStep > originStep) || matrixTravel !== Number(previousStep >= 0) || matrixOpacity !== Number(previousStep <= 0)
