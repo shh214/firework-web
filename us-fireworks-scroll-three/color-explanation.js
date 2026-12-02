@@ -6,13 +6,13 @@
   // https://www.acs.org/content/dam/acsorg/education/students/highschool/chemistryclubs/July_ChemClubCal.pdf
   // https://inchemistry.acs.org/atomic-news/the-boom-in-fireworks.html
   const colors = [
-    ["brilliant_orange", "2638268119", "CaCl₂", "Brilliant orange", [209.4, 46.8, 57.0], [.245, .47, 1]],
-    ["deep_red", "3689615371", "SrCO₃", "Deep red", [107.7, 50.2, 49.5], [.105, .21, .45], true],
-    ["silvery_white", "183144473", "Ti / Mg", "Silvery white", [131.2, 51.2, 48.2], [.566, .55, .65], true],
-    ["lavender", "185773120", "SrCO₃ + CuCl", "Lavender", [147.6, 58.1, 57.1], [.487, .215, .52]],
-    ["yellow", "185772909", "NaCl", "Yellow", [121.2, 51.1, 48.3], [.836, .665, .43], true],
-    ["bright_green", "55425461232", "BaCl₂", "Bright green", [130.9, 50, 50], [.79, .31, .74], true],
-    ["blue", "19345201070", "CuCl", "Blue", [125.7, 49.4, 50.1], [.422, .744, .36], true],
+    ["brilliant_orange", "2638268119", "CaCl₂", "Brilliant orange", [209.4, 46.8, 57.0], .90],
+    ["deep_red", "3689615371", "SrCO₃", "Deep red", [107.7, 50.2, 49.5], .98, true],
+    ["silvery_white", "183144473", "Ti / Mg", "Silvery white", [131.2, 51.2, 48.2], .78, true],
+    ["lavender", "185773120", "SrCO₃ + CuCl", "Lavender", [147.6, 58.1, 57.1], .86],
+    ["yellow", "185772909", "NaCl", "Yellow", [121.2, 51.1, 48.3], .95, true],
+    ["bright_green", "55425461232", "BaCl₂", "Bright green", [130.9, 50, 50], 1, true],
+    ["blue", "19345201070", "CuCl", "Blue", [125.7, 49.4, 50.1], .71, true],
   ];
   const assetPath = "assets/color-explanation/";
   const originStep = -2;
@@ -110,7 +110,7 @@
     const detail = section.querySelector(".color-detail");
     const colorName = detail.querySelector(".color-name");
     const material = detail.querySelector(".color-material");
-    const slots = colors.map(([family, id, formula, name, [zoom, centerX, centerY], placement, completed], column) => {
+    const slots = colors.map(([family, id, formula, name, [zoom, centerX, centerY], relativeSize, completed], column) => {
       const index = photoIndex.get(id);
       if (circles[index]?.family !== family) {
         throw new Error("Color explanation point does not match the circle layout: " + family);
@@ -137,7 +137,7 @@
       slot.addEventListener("focus", () => highlightColor(column));
       slot.addEventListener("click", () => highlightColor(column));
 
-      return { index, slot, name, formula, placement, x: 0, y: 0, size: 0, diameter: 0 };
+      return { index, slot, name, formula, relativeSize, x: 0, y: 0, size: 0, diameter: 0 };
     });
 
     const animation = { opening: 0, matrixTravel: 0, matrixOpacity: 1, collapse: 0, cityArrival: 0 };
@@ -163,14 +163,14 @@
     }
 
     function resize(width, height, matrixFrame) {
-      const burstSize = Math.min(width * .30, height * .48);
-      const dotSize = Math.max(12, Math.min(width, height) * .028);
-      slots.forEach(entry => {
-        const [x, y, scale] = entry.placement;
-        entry.x = width * x;
-        entry.y = height * y;
-        entry.size = burstSize * scale;
-        entry.diameter = dotSize * scale;
+      const spacing = width / slots.length;
+      const burstSize = Math.min(spacing * .86, height * .126, 130);
+      const dotSize = Math.min(spacing * .42, Math.max(12, Math.min(width, height) * .028));
+      slots.forEach((entry, column) => {
+        entry.x = (column + .5) * spacing;
+        entry.y = height * .44;
+        entry.size = burstSize * entry.relativeSize;
+        entry.diameter = dotSize * entry.relativeSize;
         const k = entry.index * 6;
         const gridSize = Math.max(matrixFrame[k + 2], matrixFrame[k + 3]);
         const style = entry.slot.style;
