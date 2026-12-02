@@ -557,6 +557,7 @@
       const reveal = smooth((cityArrival - cityPlacementEnd) / (1 - cityPlacementEnd));
       explorer.setLayout(colorExplanation.atSphere ? source : colorExplanation.atMatrix ? target : null,
         colorExplanation.inPhotoActs, colorExplanation.atMatrix);
+      syncAutoRotation();
       const namesOpacity = (1 - explorer.progress) * smooth((t - .79) / .20) * matrixOpacity;
       names.style.opacity = String(namesOpacity);
       names.setAttribute("aria-hidden", String(namesOpacity === 0));
@@ -640,51 +641,90 @@
       projectSphere();
       requestDraw();
     }
-    function rotate(yaw, pitch) {
-      const cy = Math.cos(yaw), sy = Math.sin(yaw);
-      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    // Rotate toward the requested screen direction. Its perpendicular is the
+    // rotation axis, so equal x/y motion gives a fixed bottom-left to top-right axis.
+    function rotate(dx, dy) {
+      const angle = Math.hypot(dx, dy);
+      if (!angle) return;
+      const nx = dx / angle, ny = dy / angle;
+      const cos = Math.cos(angle), sin = Math.sin(angle);
       for (let i = 0; i < 3; i++) {
         const x = orientation[i], y = orientation[i+3], z = orientation[i+6];
-        const nz = cy * z - sy * x;
-        orientation[i] = cy * x + sy * z;
-        orientation[i+3] = cp * y + sp * nz;
-        orientation[i+6] = cp * nz - sp * y;
+        const along = nx * x + ny * y;
+        const shift = (cos - 1) * along + sin * z;
+        orientation[i] = x + nx * shift;
+        orientation[i+3] = y + ny * shift;
+        orientation[i+6] = cos * z - sin * along;
       }
       projectSphere();
-      requestDraw();
     }
+
     const atSphere = () => !explorer.active && colorExplanation.atSphere;
-    let drag = null;
+    const radiansPerMs = 2 * Math.PI / 36000;
+    const recoveryMs = 1200;
+    let drag = null, spinFrame = null, lastSpinTime, releasedAt = -Infinity;
+    function canSpin() {
+      return atSphere() && !drag && !document.hidden && !reducedMotion.matches;
+    }
+    function spin(now) {
+      spinFrame = null;
+      if (!canSpin()) return;
+      const elapsed = Math.max(0, now - lastSpinTime);
+      const speed = smooth((now - elapsed / 2 - releasedAt) / recoveryMs);
+      const diagonal = elapsed * radiansPerMs * speed * Math.SQRT1_2;
+      lastSpinTime = now;
+      rotate(diagonal, diagonal);
+      renderer.draw(source, order);
+      spinFrame = requestAnimationFrame(spin);
+    }
+    function syncAutoRotation() {
+      if (!canSpin()) {
+        if (spinFrame !== null) cancelAnimationFrame(spinFrame);
+        spinFrame = null;
+      } else if (spinFrame === null) {
+        lastSpinTime = performance.now();
+        spinFrame = requestAnimationFrame(spin);
+      }
+    }
+    function endDrag() {
+      drag = null;
+      releasedAt = performance.now();
+      syncAutoRotation();
+    }
     canvas.addEventListener("pointerdown", e => {
       if (!atSphere() || !e.isPrimary || e.button !== 0) return;
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY, decided: e.pointerType !== "touch" };
+      syncAutoRotation();
       canvas.setPointerCapture(e.pointerId);
     });
     canvas.addEventListener("pointermove", e => {
       if (!drag || drag.id !== e.pointerId) return;
-      if (!atSphere()) { drag = null; return; }
+      if (!atSphere()) { endDrag(); return; }
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       if (!drag.decided) {
         if (Math.max(Math.abs(dx), Math.abs(dy)) < 5) return;
-        if (Math.abs(dy) > Math.abs(dx)) { drag = null; return; }
+        if (Math.abs(dy) > Math.abs(dx)) { endDrag(); return; }
         drag.decided = true;
       }
       const speed = 3.4 / Math.min(width, height);
       rotate(dx * speed, dy * speed);
+      requestDraw();
       drag.x = e.clientX;
       drag.y = e.clientY;
     });
     for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) {
-      canvas.addEventListener(event, e => { if (drag?.id === e.pointerId) drag = null; });
+      canvas.addEventListener(event, e => { if (drag?.id === e.pointerId) endDrag(); });
     }
     window.addEventListener("keydown", e => {
       if (!atSphere() || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
         e.preventDefault();
         rotate(e.key === "ArrowLeft" ? -0.12 : 0.12, 0);
+        requestDraw();
       }
     });
 
+    document.addEventListener("visibilitychange", syncAutoRotation);
     resize();
     new ResizeObserver(resize).observe(stage);
     reducedMotion.addEventListener("change", requestDraw);
