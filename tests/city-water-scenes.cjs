@@ -271,33 +271,40 @@ async function checkCity(browser, city) {
       await page.waitForTimeout(650);
       await page.keyboard.press("PageDown");
     }
-    await page.waitForFunction(sceneIndex => {
-      if (document.getElementById("next-act").hidden) return false;
+    const checkScene = name => page.waitForFunction(({ name, sceneIndex }) => {
+      const act = document.getElementById("next-act");
+      if (act.hidden || act.dataset.city !== name) return false;
       const mapShown = document.querySelector(".boston-river-map-details").style.opacity === "1";
       const yearsShown = document.querySelector(".boston-year-labels").style.opacity === "1";
       const overviewShown = document.querySelector(".boston-river-overview").getAttribute("aria-hidden") === "false";
       return yearsShown === (sceneIndex === 0) && mapShown === (sceneIndex >= 2) && overviewShown === (sceneIndex === 3);
-    }, sceneIndex, { timeout: 3000 });
+    }, { name, sceneIndex }, { timeout: 3000 });
+    await checkScene(city.city);
+    const scrollTop = await page.evaluate(() => scrollY);
     if (cityIndex % 2 === 0) {
       await boston.focus();
       await page.keyboard.press("Enter");
     } else {
       await boston.click();
     }
-    await page.locator("#next-act").waitFor({ state: "hidden" });
+    await checkScene("Boston");
+    assert.equal(await page.evaluate(() => scrollY), scrollTop);
+    assert.match(await years.getAttribute("aria-label"), /^Boston /);
+    assert.match(await local.getAttribute("src"), /boston-charles-river/);
+    assert.match(await overview.getAttribute("src"), /boston-overview/);
     assert.equal(await boston.getAttribute("aria-current"), "true");
     assert.equal(await button.getAttribute("aria-current"), null);
     if (city.slug === "seattle") {
       const finale = page.locator("#city-water-finale");
       const seattle = finale.getByRole("button", { name: "Seattle", exact: true });
-      async function openFinale() {
-        for (let step = 0; step < 5; step++) {
+      async function openFinale(fromScene = 0) {
+        for (let step = fromScene; step < 5; step++) {
           await page.waitForTimeout(600);
           await page.keyboard.press("PageDown");
         }
         await seattle.waitFor({ state: "visible" });
       }
-      await openFinale();
+      await openFinale(sceneIndex + 1);
       // Keyboard focus previews a city and selecting it opens its firework.
       await seattle.focus();
       assert.equal(await seattle.getAttribute("data-highlighted"), "");

@@ -224,11 +224,12 @@
       context.clearRect(0, 0, width, height);
     }
 
-    function setVisible(visible, selected) {
+    function setVisible(visible, selected, scene = 0) {
       section.hidden = !visible;
       lastPosition = undefined;
       animation = null;
-      position = destination = readyAt = 0;
+      position = destination = scene;
+      readyAt = 0;
       pointer = view = hoveredId = undefined;
       photo.hide();
       finale.show(0, false);
@@ -515,6 +516,7 @@
         return { profile: profileFor(city), ...overviewLayoutFor(city) };
       },
       get atStart() { return destination === 0 && !animation; },
+      get targetScene() { return destination; },
       get atFinale() { return destination === finaleScene && !animation; },
       get finaleProgress() { return getFinaleProgress(); },
     };

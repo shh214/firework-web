@@ -130,9 +130,7 @@ async function checkMainFinale(page, url) {
   const nextAct = page.locator("#next-act");
   const yearAxisShown = () => document.getElementById("main-story-year-axis").getAttribute("aria-hidden") === "false";
   const colorAxisShown = () => document.getElementById("main-story-color-axis").getAttribute("aria-hidden") === "false";
-  async function checkCityYears(city, waitBeforeScroll = 550) {
-    await page.waitForTimeout(waitBeforeScroll);
-    await page.keyboard.press("PageDown");
+  async function checkCityYears(city) {
     await nextAct.waitFor({ state: "visible" });
     await page.waitForFunction(() => {
       const labels = document.querySelector(".boston-year-labels");
@@ -166,14 +164,24 @@ async function checkMainFinale(page, url) {
   assert.equal(await colors.getAttribute("aria-hidden"), "true");
   await finale.getByRole("button", { name: "Boston", exact: true }).click();
   await finale.waitFor({ state: "hidden" });
+  await page.waitForTimeout(550);
+  await page.keyboard.press("PageDown");
   await checkCityYears("Boston");
   await page.keyboard.press("PageUp");
   await nextAct.waitFor({ state: "hidden" });
+  await page.waitForTimeout(550);
+  await page.keyboard.press("PageDown");
   await checkCityYears("Boston");
-  await page.locator("#axis").getByRole("button", { name: "Seattle", exact: true }).click();
-  await nextAct.waitFor({ state: "hidden" });
-  // Switching cities keeps blending briefly after the page has scrolled back.
-  await checkCityYears("Seattle", 800);
+  const axis = page.locator("#axis");
+  await axis.getByRole("button", { name: "Philadelphia", exact: true }).click();
+  await page.waitForFunction(() => {
+    const opacity = getComputedStyle(document.getElementById("next-act")).opacity;
+    return Number(opacity) > 0 && Number(opacity) < 1;
+  });
+  await axis.getByRole("button", { name: "Seattle", exact: true }).click();
+  await page.waitForFunction(() => document.getElementById("next-act").dataset.city === "Seattle");
+  await checkCityYears("Seattle");
+  await page.waitForFunction(() => !document.getElementById("next-act").style.opacity);
   await page.keyboard.press("PageUp");
   await nextAct.waitFor({ state: "hidden" });
   await page.keyboard.press("PageUp");

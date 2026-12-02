@@ -149,8 +149,8 @@
     const cityMotion = { bloom: 0, blend: 1 };
     const outgoingCityFrame = new Float32Array(frame.length);
     let selectedCity = -1, cityStep = "main";
-    const selectedHasWaterStory = () => {
-      const name = bubbles.cities[selectedCity]?.[0];
+    const cityHasWaterStory = (index = selectedCity) => {
+      const name = bubbles.cities[index]?.[0];
       return name === "Boston" || waterProfiles.has(name);
     };
     let cityStart, cityOffset, axisHeight;
@@ -208,6 +208,11 @@
       if (fromMainFinale && (selectedCity >= 0 || mainStoryMotion.position !== finaleStep)) return;
       if (fromWaterFinale && (cityStep !== "later" || !waterStory.atFinale)) return;
       if (origin === "axis" && (axis.inert || index === selectedCity && cityStep !== "clearing")) return;
+      if (origin === "axis" && !axis.contains(document.activeElement)) axis.focus({ preventScroll: true });
+      if (origin === "axis" && cityStep === "later" && waterStory.targetScene > 0 && cityHasWaterStory(index)) {
+        switchWaterCity(index, waterStory.targetScene);
+        return;
+      }
       const switching = selectedCity >= 0 && !reducedMotion.matches;
       const returning = !nextAct.hidden;
       if (selectedCity < 0) cityOffset = window.scrollY - cityStart;
@@ -227,7 +232,6 @@
       cityReadyAt = Infinity;
       fitFirework();
       showAxisSelection();
-      if (origin === "axis" && !axis.contains(document.activeElement)) axis.focus({ preventScroll: true });
       if (switching) {
         cityMotion.bloom = 1;
         gsap.to(cityMotion, { blend: 1, duration: returning ? .90 : .52, ease: "sine.inOut", onUpdate: requestDraw });
@@ -274,13 +278,38 @@
       });
     }
 
-    function showNextActCity() {
+    function switchWaterCity(index, scene) {
+      pageTween?.kill();
+      selectedCity = index;
+      showAxisSelection();
+      cityReadyAt = Infinity;
+      function showCity() {
+        fitFirework();
+        showNextActCity(scene);
+        requestDraw();
+      }
+      if (reducedMotion.matches) {
+        pageTween = null;
+        gsap.set(nextAct, { clearProps: "opacity" });
+        showCity();
+        return;
+      }
+      pageTween = gsap.timeline({ onComplete() {
+        pageTween = null;
+        requestDraw();
+      } });
+      pageTween.to(nextAct, { opacity: 0, duration: .16 })
+        .call(showCity)
+        .to(nextAct, { opacity: 1, duration: .24, clearProps: "opacity" });
+    }
+
+    function showNextActCity(scene = 0) {
       const name = bubbles.cities[selectedCity][0];
       nextAct.dataset.city = name;
       nextActTitle.textContent = "Act IV · " + name;
-      const hasWater = selectedHasWaterStory();
+      const hasWater = cityHasWaterStory();
       nextAct.toggleAttribute("data-water-scene", hasWater);
-      if (hasWater) waterStory.setVisible(true, getWaterCity(selectedCity));
+      if (hasWater) waterStory.setVisible(true, getWaterCity(selectedCity), scene);
     }
 
     function hideNextAct() {
@@ -289,7 +318,7 @@
     }
 
     function moveBetweenActs(enter) {
-      const continuous = selectedHasWaterStory();
+      const continuous = cityHasWaterStory();
       cityReadyAt = Infinity;
       if (enter) {
         cityStep = "later";
@@ -332,7 +361,7 @@
       if (selectedCity < 0) {
         return direction > 0 || mainStoryStep > 0 || mainStoryMotion.position > 0;
       }
-      return !!pageTween || selectedHasWaterStory() || cityStep !== "later"
+      return !!pageTween || cityHasWaterStory() || cityStep !== "later"
         || (direction < 0 ? window.scrollY <= nextAct.offsetTop + 1 : !canAdvanceCity(1));
     }
 
@@ -344,7 +373,7 @@
       }
       const sceneReady = direction < 0 ? !continuingReturn || cityReadyAt !== Infinity
         : performance.now() >= cityReadyAt;
-      return !(selectedHasWaterStory() && cityStep === "later" && !waterStory.ready(direction, continuingReturn))
+      return !(cityHasWaterStory() && cityStep === "later" && !waterStory.ready(direction, continuingReturn))
         && !pageTween && cityMotion.blend === 1 && cityMotion.bloom === 1 && cityStep !== "clearing"
         && sceneReady;
     }
@@ -369,7 +398,7 @@
         return;
       }
       if (cityStep === "later") {
-        if (selectedHasWaterStory() && (direction > 0 || !waterStory.atStart)) waterStory.advance(direction);
+        if (cityHasWaterStory() && (direction > 0 || !waterStory.atStart)) waterStory.advance(direction);
         else if (direction < 0) moveBetweenActs(false);
       } else if (direction < 0) clearCity();
       else moveBetweenActs(true);
@@ -393,7 +422,7 @@
       if (Math.abs(delta) > 1 && (cityStep !== "later" || delta < 0 || !canAdvanceCity(1))) {
         // Also handle native scroll that arrives without a cancelable gesture.
         scrollPage(top);
-        if (cityStep !== "later" || !selectedHasWaterStory()) advanceCity(Math.sign(delta));
+        if (cityStep !== "later" || !cityHasWaterStory()) advanceCity(Math.sign(delta));
       }
       return true;
     }
@@ -705,7 +734,7 @@
       requested = false;
       const nextTop = nextAct.hidden ? Infinity : nextAct.getBoundingClientRect().top;
       waterStory.draw(axisHeight);
-      if (cityStep === "later" && selectedHasWaterStory() && waterStory.atStart) {
+      if (cityStep === "later" && cityHasWaterStory() && waterStory.atStart) {
         moveBetweenActs(false);
         return;
       }
