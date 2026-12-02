@@ -16,9 +16,9 @@
       caption.hidden = !point;
       if (point) {
         buttons[index].setAttribute("data-active", "");
-        caption.textContent = point.name || "Photo location";
+        caption.textContent = point.name;
         caption.style.left = point.x + "%";
-        caption.style.top = point.y + "%";
+        caption.style.top = `clamp(${caption.offsetHeight / 2}px, ${point.y}%, calc(100% - ${caption.offsetHeight / 2}px))`;
         const roomOnRight = layer.clientWidth * (1 - point.x / 100);
         caption.classList.toggle("to-left", caption.offsetWidth + 16 > roomOnRight);
       }
@@ -58,7 +58,7 @@
         button.className = "viewpoint-mark";
         button.style.left = point.x + "%";
         button.style.top = point.y + "%";
-        button.setAttribute("aria-label", point.name || "Photo location " + (index + 1));
+        button.setAttribute("aria-label", point.name);
         button.addEventListener("focus", () => select(index));
         return button;
       });

@@ -511,3 +511,10 @@
 }
 .viewpoint-caption.to-left { transform: translate(calc(-100% - 14px), -50%); text-align: right; }
 .viewpoint-caption.to-left::before { left: calc(100% + 2px); right: auto; }
+.viewpoint-photos {
+  position: absolute; inset: 0; z-index: 1;
+  overflow: hidden; pointer-events: none;
+}
+.viewpoint-photos img { position: absolute; }
+.viewpoint-photos svg { position: absolute; width: 100%; height: 100%; }
+.viewpoint-photos line { stroke: #aaa; stroke-width: .75; opacity: .65; }

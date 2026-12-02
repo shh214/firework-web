@@ -1,4 +1,6 @@
 // In-frame archive geotags, grouped by coordinate. Positions are percentages of the displayed overview.
+// Where the archive lacks a label, use the containing mapped area or a nearby named feature
+// from OpenStreetMap via OpenFreeMap (2026-11-22). “Near” denotes proximity, not a confirmed camera position.
 window.FIREWORK_VIEWPOINTS = {
   "New York City": [
     {
@@ -26,7 +28,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 55.3929,
       "y": 96.8415,
-      "name": "",
+      "name": "Near Brooklyn Heights Promenade",
       "photos": [
         "18801977644",
         "18803983983",
@@ -38,7 +40,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 55.7357,
       "y": 95.0218,
-      "name": "",
+      "name": "Near Brooklyn Heights Promenade",
       "photos": [
         "19240004350"
       ]
@@ -55,7 +57,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 51.7951,
       "y": 90.1328,
-      "name": "",
+      "name": "Near East River Greenway",
       "photos": [
         "14397343999"
       ]
@@ -63,7 +65,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 38.8709,
       "y": 83.1903,
-      "name": "",
+      "name": "Near Hudson River Waterfront Walkway",
       "photos": [
         "14397172598",
         "14397185239",
@@ -74,7 +76,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 39.9926,
       "y": 80.4809,
-      "name": "",
+      "name": "Near Grand Street, Jersey City",
       "photos": [
         "14203306346"
       ]
@@ -82,7 +84,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 63.2649,
       "y": 80.3354,
-      "name": "",
+      "name": "Near Baruch Drive",
       "photos": [
         "34886482234"
       ]
@@ -90,7 +92,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 62.7428,
       "y": 72.2672,
-      "name": "",
+      "name": "Near Avenue C & East 5th Street",
       "photos": [
         "27650415783"
       ]
@@ -98,7 +100,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 65.9885,
       "y": 69.699,
-      "name": "",
+      "name": "Near East 13th Street at the East River",
       "photos": [
         "2639051113"
       ]
@@ -106,7 +108,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 70.5672,
       "y": 65.5463,
-      "name": "",
+      "name": "WNYC Transmitter Park",
       "photos": [
         "28102224475"
       ]
@@ -114,7 +116,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 65.1966,
       "y": 64.0843,
-      "name": "",
+      "name": "Near East River Esplanade",
       "photos": [
         "728594303",
         "728740409",
@@ -126,7 +128,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 44.2364,
       "y": 43.5747,
-      "name": "",
+      "name": "Near 14th Street & Sinatra Drive North",
       "photos": [
         "3692489849",
         "3692490021",
@@ -141,7 +143,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 55.1694,
       "y": 42.4756,
-      "name": "",
+      "name": "Near West 34th Street & Dyer Avenue",
       "photos": [
         "7505495042",
         "7505502024",
@@ -157,7 +159,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 52.9033,
       "y": 41.1471,
-      "name": "",
+      "name": "Near West 33rd Street",
       "photos": [
         "5903482327",
         "5904040282"
@@ -166,7 +168,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 39.0177,
       "y": 40.0769,
-      "name": "",
+      "name": "Near Palisade Avenue",
       "photos": [
         "749009427"
       ]
@@ -174,7 +176,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 45.9012,
       "y": 38.3568,
-      "name": "",
+      "name": "Near Lincoln Harbor",
       "photos": [
         "7508470912"
       ]
@@ -192,7 +194,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 20.4731,
       "y": 86.9703,
-      "name": "",
+      "name": "Lady Bird Johnson Park",
       "photos": [
         "9261258324"
       ]
@@ -220,7 +222,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 35.2298,
       "y": 50.5551,
-      "name": "",
+      "name": "Near the Lincoln Memorial steps",
       "photos": [
         "51292878271"
       ]
@@ -228,7 +230,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 85.9999,
       "y": 49.612,
-      "name": "",
+      "name": "National Mall",
       "photos": [
         "4763926081",
         "4763932569",
@@ -238,7 +240,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 96.2902,
       "y": 49.5285,
-      "name": "",
+      "name": "National Mall",
       "photos": [
         "2641372452"
       ]
@@ -246,7 +248,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 39.7097,
       "y": 49.1524,
-      "name": "",
+      "name": "West Potomac Park",
       "photos": [
         "54632986042",
         "54634055829"
@@ -255,7 +257,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 67.2354,
       "y": 48.7883,
-      "name": "",
+      "name": "Washington Monument Grounds",
       "photos": [
         "754307793"
       ]
@@ -263,7 +265,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 68.963,
       "y": 48.6928,
-      "name": "",
+      "name": "Washington Monument Grounds",
       "photos": [
         "3714878744"
       ]
@@ -271,7 +273,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 88.9507,
       "y": 48.6331,
-      "name": "",
+      "name": "National Mall",
       "photos": [
         "3689139920"
       ]
@@ -279,7 +281,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 74.8324,
       "y": 48.1914,
-      "name": "",
+      "name": "Washington Monument Grounds",
       "photos": [
         "3938469601",
         "3939243830",
@@ -289,7 +291,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 75.6399,
       "y": 46.9976,
-      "name": "",
+      "name": "Washington Monument Grounds",
       "photos": [
         "19476211782"
       ]
@@ -310,7 +312,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 72.1117,
       "y": 84.862,
-      "name": "",
+      "name": "Near the Franklin Institute",
       "photos": [
         "5906558836",
         "5906663794",
@@ -323,7 +325,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 72.2082,
       "y": 84.1289,
-      "name": "",
+      "name": "Near the Franklin Institute",
       "photos": [
         "5904171025",
         "5904179751",
@@ -335,7 +337,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 74.4599,
       "y": 83.6011,
-      "name": "",
+      "name": "Near Benjamin Franklin Parkway",
       "photos": [
         "7510755832"
       ]
@@ -343,7 +345,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 68.2474,
       "y": 73.1535,
-      "name": "",
+      "name": "Near Benjamin Franklin Parkway",
       "photos": [
         "9211605419",
         "9211606725",
@@ -354,7 +356,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 70.018,
       "y": 68.6848,
-      "name": "",
+      "name": "Near North 22nd Street & Pennsylvania Avenue",
       "photos": [
         "733336964",
         "733336986",
@@ -366,7 +368,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 61.5104,
       "y": 66.994,
-      "name": "",
+      "name": "Near Martin Luther King Jr. Drive Trail",
       "photos": [
         "3694594787",
         "3694594973",
@@ -377,7 +379,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 65.8628,
       "y": 60.7237,
-      "name": "",
+      "name": "Near Green Street & Pennsylvania Avenue",
       "photos": [
         "51293166919",
         "51293456925"
@@ -386,7 +388,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 52.9426,
       "y": 60.2117,
-      "name": "",
+      "name": "Near Martin Luther King Jr. Drive",
       "photos": [
         "7540590762"
       ]
@@ -394,7 +396,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 50.6769,
       "y": 55.2086,
-      "name": "",
+      "name": "Near Martin Luther King Jr. Drive Trail",
       "photos": [
         "3705895325",
         "3705897453",
@@ -404,7 +406,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 57.944,
       "y": 51.5866,
-      "name": "",
+      "name": "Near Kelly Drive",
       "photos": [
         "9573097981"
       ]
@@ -412,7 +414,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 58.1748,
       "y": 51.4286,
-      "name": "",
+      "name": "Near Kelly Drive",
       "photos": [
         "9575878782"
       ]
@@ -422,7 +424,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 40.1642,
       "y": 52.3099,
-      "name": "",
+      "name": "Gateway Arch National Park",
       "photos": [
         "6291056065",
         "6291056131",
@@ -432,7 +434,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 40.308,
       "y": 49.8183,
-      "name": "",
+      "name": "Gateway Arch National Park",
       "photos": [
         "4775995109"
       ]
@@ -518,7 +520,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 56.0083,
       "y": 78.6413,
-      "name": "",
+      "name": "Near Rutledge Street & Lea Avenue",
       "photos": [
         "732054339",
         "732057481",
@@ -528,7 +530,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 58.8768,
       "y": 52.1363,
-      "name": "",
+      "name": "Near Victory Avenue",
       "photos": [
         "2644835557",
         "2644836839",
@@ -538,7 +540,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 51.5597,
       "y": 50.6561,
-      "name": "",
+      "name": "Near East Bank Greenway",
       "photos": [
         "844672697",
         "844675265",
@@ -556,7 +558,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 47.1039,
       "y": 44.4554,
-      "name": "",
+      "name": "Near Woodland Street Bridge",
       "photos": [
         "4764148841",
         "4764785108",
@@ -566,7 +568,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 41.1087,
       "y": 0.2623,
-      "name": "",
+      "name": "Near River North Boulevard",
       "photos": [
         "8490421875"
       ]
@@ -585,7 +587,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 47.5665,
       "y": 78.2628,
-      "name": "",
+      "name": "Near Cheshiahud Lake Union Loop",
       "photos": [
         "48658880751"
       ]
@@ -593,7 +595,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 49.2766,
       "y": 75.4357,
-      "name": "",
+      "name": "Near the Museum of History & Industry",
       "photos": [
         "7510148774"
       ]
@@ -601,7 +603,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 48.414,
       "y": 75.0674,
-      "name": "",
+      "name": "Near Terry Avenue North",
       "photos": [
         "35730495895"
       ]
@@ -609,7 +611,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 49.2766,
       "y": 75.0631,
-      "name": "",
+      "name": "Near the Museum of History & Industry",
       "photos": [
         "7510147260"
       ]
@@ -617,7 +619,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 48.4274,
       "y": 75.0567,
-      "name": "",
+      "name": "Near Terry Avenue North",
       "photos": [
         "35599145441"
       ]
@@ -625,7 +627,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 48.414,
       "y": 74.9196,
-      "name": "",
+      "name": "Near Terry Avenue North",
       "photos": [
         "35730496355"
       ]
@@ -633,7 +635,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 48.4207,
       "y": 74.4977,
-      "name": "",
+      "name": "Near Terry Avenue North",
       "photos": [
         "42305520405"
       ]
@@ -641,7 +643,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 62.787,
       "y": 42.8834,
-      "name": "",
+      "name": "Near 10th Avenue East",
       "photos": [
         "3700911271",
         "3700918191",
@@ -654,7 +656,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 50.2509,
       "y": 38.7186,
-      "name": "",
+      "name": "Near Lake View Point, Gas Works Park",
       "photos": [
         "3728138139"
       ]
@@ -662,7 +664,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 50.4209,
       "y": 38.5172,
-      "name": "",
+      "name": "Near Lake View Point, Gas Works Park",
       "photos": [
         "53021138665"
       ]
@@ -678,7 +680,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 50.4209,
       "y": 37.8659,
-      "name": "",
+      "name": "Near Lake View Point, Gas Works Park",
       "photos": [
         "3719069131",
         "3719069203",
@@ -700,7 +702,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 50.7076,
       "y": 37.5253,
-      "name": "",
+      "name": "Near Gas Works Park",
       "photos": [
         "724635710"
       ]
@@ -708,7 +710,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 49.1466,
       "y": 37.4481,
-      "name": "",
+      "name": "Near Kite Hill, Gas Works Park",
       "photos": [
         "4788768031",
         "4788775573",
@@ -719,7 +721,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 50.3675,
       "y": 37.3089,
-      "name": "",
+      "name": "Near Gas Works Park",
       "photos": [
         "5400671907",
         "5400672715",
@@ -740,7 +742,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 3.4426,
       "y": 23.8042,
-      "name": "",
+      "name": "Near Magnolia Manor Park",
       "photos": [
         "2674016179",
         "2674852716",
@@ -752,7 +754,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 49.2674,
       "y": 19.4073,
-      "name": "",
+      "name": "Near Wallingford Avenue North",
       "photos": [
         "2654635091",
         "2654648935",
@@ -766,7 +768,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 52.065,
       "y": 27.6692,
-      "name": "",
+      "name": "Near Coronado Ferry Landing",
       "photos": [
         "14400519748",
         "14400730687",
@@ -776,7 +778,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 51.7236,
       "y": 27.4144,
-      "name": "",
+      "name": "Near Centennial Park, Coronado",
       "photos": [
         "5911247810"
       ]
@@ -784,7 +786,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 29.2888,
       "y": 19.7901,
-      "name": "",
+      "name": "Near McCall Street, La Playa",
       "photos": [
         "5905481431",
         "5905488569",
@@ -798,7 +800,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 55.114,
       "y": 16.4722,
-      "name": "",
+      "name": "Near East Broadway & 3rd Avenue",
       "photos": [
         "5905179873"
       ]
@@ -806,7 +808,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 62.7514,
       "y": 11.0762,
-      "name": "",
+      "name": "Near 26th Street, Golden Hill",
       "photos": [
         "27819363550",
         "28065396416",
@@ -816,7 +818,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 37.9243,
       "y": 10.7283,
-      "name": "",
+      "name": "Near Harbor Island Drive",
       "photos": [
         "43238099111",
         "43238102841",
@@ -845,7 +847,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 43.5942,
       "y": 10.0138,
-      "name": "",
+      "name": "Near Harbor Island Drive",
       "photos": [
         "9211942211"
       ]
@@ -853,7 +855,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 50.002,
       "y": 2.9613,
-      "name": "",
+      "name": "Near Pacific Highway, Middletown",
       "photos": [
         "3694185759"
       ]
@@ -863,7 +865,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 40.1022,
       "y": 68.684,
-      "name": "",
+      "name": "Near Jones Street",
       "photos": [
         "7506533036"
       ]
@@ -871,7 +873,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 54.9841,
       "y": 62.7959,
-      "name": "",
+      "name": "Near The Embarcadero",
       "photos": [
         "4068570059",
         "4068626687",
@@ -915,7 +917,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 34.1582,
       "y": 61.5345,
-      "name": "",
+      "name": "Near Beach Street, Aquatic Park",
       "photos": [
         "7556473676"
       ]
@@ -923,7 +925,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 30.0335,
       "y": 61.0222,
-      "name": "",
+      "name": "Aquatic Park Historic District",
       "photos": [
         "723674163",
         "723674863",
@@ -942,7 +944,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 31.2334,
       "y": 60.9286,
-      "name": "",
+      "name": "Aquatic Park Historic District",
       "photos": [
         "182220798",
         "182220800",
@@ -952,7 +954,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 33.525,
       "y": 59.6204,
-      "name": "",
+      "name": "Aquatic Park Historic District",
       "photos": [
         "4798244029",
         "4798873802",
@@ -962,7 +964,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 24.9653,
       "y": 58.2213,
-      "name": "",
+      "name": "Fort Mason",
       "photos": [
         "3690164057",
         "3690165847",
@@ -980,7 +982,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 26.0407,
       "y": 56.9874,
-      "name": "",
+      "name": "Fort Mason",
       "photos": [
         "29350986168"
       ]
@@ -988,7 +990,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 26.0797,
       "y": 56.7561,
-      "name": "",
+      "name": "Fort Mason",
       "photos": [
         "43172981612"
       ]
@@ -996,7 +998,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 50.1859,
       "y": 56.2603,
-      "name": "",
+      "name": "Near The Embarcadero & Beach Street",
       "photos": [
         "4764882759",
         "4764883815",
@@ -1015,7 +1017,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 48.285,
       "y": 52.6165,
-      "name": "",
+      "name": "Near Pier 39",
       "photos": [
         "728289331"
       ]
@@ -1023,7 +1025,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 48.1908,
       "y": 52.1511,
-      "name": "",
+      "name": "Near Pier 39",
       "photos": [
         "7723770366"
       ]
@@ -1055,7 +1057,7 @@ window.FIREWORK_VIEWPOINTS = {
     {
       "x": 92.1881,
       "y": 19.5604,
-      "name": "",
+      "name": "Near Perimeter Path, Treasure Island",
       "photos": [
         "9218922431",
         "9218923495",

@@ -123,6 +123,7 @@
     const overviewMap = mapCamera.querySelector(".boston-river-overview");
     const canvas = viewport.querySelector(".boston-river-circles");
     const photo = window.createCityPhotoPreview(viewport, "boston-river-photo");
+    const viewpointPhotos = window.createViewpointPhotos(viewport);
     const context = canvas.getContext("2d");
     const riverOpacity = opacity * .77;
     let city, profile, records, localRecords, years;
@@ -239,6 +240,7 @@
       photo.hide();
       finale.show(0, false);
       viewpoints.show(0, false);
+      viewpointPhotos.clear();
       if (!visible) return;
       if (openViewpoints) position = destination = viewpointScene;
       viewpoints.setCity(selected.name);
@@ -290,6 +292,7 @@
 
       const finaleProgress = getFinaleProgress();
       const viewpointAmount = smooth(clamp(position - overviewScene)) * (1 - finaleProgress);
+      if (position !== viewpointScene || animation) viewpointPhotos.clear();
       viewpoints.show(viewpointAmount, position === viewpointScene && !animation);
       finale.show(finaleProgress, destination === finaleScene && !animation, pointer);
       const mapOpacity = smooth(clamp(position - 2)) * (1 - finaleProgress);
@@ -413,6 +416,7 @@
         if (profile.overviewMask) context.clip(profile.overviewMask, "evenodd");
         const amount = smooth(clamp(position - overviewScene));
         const selected = viewpoints.photoIds;
+        if (position === viewpointScene && !animation) viewpointPhotos.show(selected, wideLayout.byId, view);
         for (const node of wideLayout.points) {
           if (amount > 0) {
             const alpha = selected.has(node.source.id) ? 1 : selected.size ? .13 : .28;
