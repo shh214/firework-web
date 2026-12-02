@@ -48,12 +48,15 @@
 
     function fit(frame, { height, axisHeight, field, axisMetrics }) {
       const { fontSize, tickLength, labelOffset, strokeWidth } = axisMetrics;
-      const plotHeight = Math.max(1, height - axisHeight);
+      const availableHeight = Math.max(1, height - axisHeight);
+      const inset = availableHeight * .05;
+      const plotTop = axisHeight + inset;
+      const plotHeight = availableHeight - 2 * inset;
       const pitch = plotHeight * .86 / families.length;
-      const yFor = row => axisHeight + plotHeight * .07 + (row + .5) * pitch;
+      const yFor = row => plotTop + plotHeight * .07 + (row + .5) * pitch;
       const padding = Math.min(plotHeight / 4, largestRadius * field.scale + 6);
-      const top = axisHeight + padding;
-      const bottom = axisHeight + plotHeight - padding;
+      const top = plotTop + padding;
+      const bottom = plotTop + plotHeight - padding;
       const axisX = field.right + Math.max(6, tickLength);
 
       axis.replaceChildren();
