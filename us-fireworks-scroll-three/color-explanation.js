@@ -6,13 +6,13 @@
   // https://www.acs.org/content/dam/acsorg/education/students/highschool/chemistryclubs/July_ChemClubCal.pdf
   // https://inchemistry.acs.org/atomic-news/the-boom-in-fireworks.html
   const colors = [
-    ["brilliant_orange", "2638268119", "CaCl₂", "Brilliant orange", [209.4, 46.8, 57.0], .90],
-    ["deep_red", "3689615371", "SrCO₃", "Deep red", [107.7, 50.2, 49.5], .98, true],
-    ["silvery_white", "183144473", "Ti / Mg", "Silvery white", [131.2, 51.2, 48.2], .78, true],
-    ["lavender", "185773120", "SrCO₃ + CuCl", "Lavender", [147.6, 58.1, 57.1], .86],
-    ["yellow", "185772909", "NaCl", "Yellow", [121.2, 51.1, 48.3], .95, true],
-    ["bright_green", "55425461232", "BaCl₂", "Bright green", [130.9, 50, 50], 1, true],
-    ["blue", "19345201070", "CuCl", "Blue", [125.7, 49.4, 50.1], .71, true],
+    ["brilliant_orange", "2638268119", "CaCl₂", "Brilliant orange", [209.4, 46.8, 57.0], [.245, .47, 1]],
+    ["deep_red", "3689615371", "SrCO₃", "Deep red", [107.7, 50.2, 49.5], [.105, .21, .45], true],
+    ["silvery_white", "183144473", "Ti / Mg", "Silvery white", [131.2, 51.2, 48.2], [.566, .55, .65], true],
+    ["lavender", "185773120", "SrCO₃ + CuCl", "Lavender", [147.6, 58.1, 57.1], [.487, .215, .52]],
+    ["yellow", "185772909", "NaCl", "Yellow", [121.2, 51.1, 48.3], [.836, .665, .43], true],
+    ["bright_green", "55425461232", "BaCl₂", "Bright green", [130.9, 50, 50], [.79, .31, .74], true],
+    ["blue", "19345201070", "CuCl", "Blue", [125.7, 49.4, 50.1], [.422, .744, .36], true],
   ];
   const assetPath = "assets/color-explanation/";
   const originStep = -2;
@@ -107,9 +107,10 @@
 
   window.createColorExplanation = function (section, circles, photoIndex, smooth, reducedMotion, requestDraw, cityEntry, readingTime) {
     const gallery = section.querySelector(".color-gallery");
-    const captions = section.querySelector(".color-captions");
-    const prompt = captions.querySelector(".color-prompt");
-    const slots = colors.map(([family, id, formula, name, [zoom, centerX, centerY], relativeSize, completed], column) => {
+    const detail = section.querySelector(".color-detail");
+    const colorName = detail.querySelector(".color-name");
+    const material = detail.querySelector(".color-material");
+    const slots = colors.map(([family, id, formula, name, [zoom, centerX, centerY], placement, completed], column) => {
       const index = photoIndex.get(id);
       if (circles[index]?.family !== family) {
         throw new Error("Color explanation point does not match the circle layout: " + family);
@@ -130,63 +131,57 @@
       burst.append(picture);
       slot.append(burst);
       gallery.append(slot);
-      slot.addEventListener("pointermove", event => {
+      slot.addEventListener("pointerenter", event => {
         if (event.pointerType === "mouse") highlightColor(column);
       });
       slot.addEventListener("focus", () => highlightColor(column));
       slot.addEventListener("click", () => highlightColor(column));
 
-      const caption = document.createElement("p");
-      caption.className = "color-caption";
-      caption.setAttribute("aria-hidden", "true");
-      const heading = document.createElement("strong");
-      heading.textContent = name;
-      caption.append(heading, " · " + formula);
-      captions.append(caption);
-      return { index, slot, burst, caption, relativeSize, x: 0, y: 0, diameter: 0 };
+      return { index, slot, name, formula, placement, x: 0, y: 0, size: 0, diameter: 0 };
     });
 
     const animation = { opening: 0, matrixTravel: 0, matrixOpacity: 1, collapse: 0, cityArrival: 0 };
-    let previousStep = originStep, activeColor = -1, pendingOpacity, cityTransition;
+    let previousStep = originStep, activeColor = -1, cityTransition;
     const scroll = createChapterScroll(showStep, cityEntry, readingTime);
 
-    function highlightColor(column) {
-      if (column === activeColor || (column >= 0 && gallery.inert)) return;
-      activeColor = column;
-      prompt.setAttribute("aria-hidden", String(column >= 0));
-      slots.forEach(({ slot, burst, caption }, i) => {
-        const selected = i === column;
-        slot.setAttribute("aria-pressed", String(selected));
-        burst.classList.toggle("is-lit", selected);
-        caption.classList.toggle("is-selected", selected);
-        caption.setAttribute("aria-hidden", String(!selected));
-      });
+    function positionDetail() {
+      if (activeColor < 0) return;
+      const { x, y, size } = slots[activeColor];
+      detail.style.left = x + size * .16 + "px";
+      detail.style.top = y + size * .44 + "px";
     }
 
-    gallery.addEventListener("pointerleave", event => {
-      if (event.pointerType === "mouse") {
-        highlightColor(slots.findIndex(({ slot }) => slot.matches(":focus-visible")));
-      }
-    });
-    gallery.addEventListener("focusout", event => {
-      if (!gallery.contains(event.relatedTarget) && !gallery.matches(":hover")) highlightColor(-1);
-    });
+    function highlightColor(column) {
+      if (column === activeColor) return;
+      if (activeColor >= 0) slots[activeColor].slot.setAttribute("aria-pressed", "false");
+      activeColor = column;
+      const { slot, name, formula } = slots[column];
+      slot.setAttribute("aria-pressed", "true");
+      colorName.textContent = name;
+      material.textContent = formula;
+      positionDetail();
+    }
 
-    function resize(width, height) {
-      const spacing = width / slots.length;
-      const burstSize = Math.min(spacing * .86, height * .126, 130);
-      const rowY = height * .44;
-      section.style.setProperty("--color-row-y", rowY + "px");
-      section.style.setProperty("--color-burst-size", burstSize + "px");
-      const dotSize = Math.min(spacing * .42, Math.max(12, Math.min(width, height) * .028));
-      slots.forEach((entry, i) => {
-        entry.x = (i + .5) * spacing;
-        entry.y = rowY;
-        entry.diameter = dotSize * entry.relativeSize;
-        entry.burst.style.width = burstSize * entry.relativeSize + "px";
-        entry.slot.style.left = i * spacing + "px";
-        entry.slot.style.width = spacing + "px";
+    function resize(width, height, matrixFrame) {
+      const burstSize = Math.min(width * .30, height * .48);
+      const dotSize = Math.max(12, Math.min(width, height) * .028);
+      slots.forEach(entry => {
+        const [x, y, scale] = entry.placement;
+        entry.x = width * x;
+        entry.y = height * y;
+        entry.size = burstSize * scale;
+        entry.diameter = dotSize * scale;
+        const k = entry.index * 6;
+        const gridSize = Math.max(matrixFrame[k + 2], matrixFrame[k + 3]);
+        const style = entry.slot.style;
+        style.left = entry.x + "px";
+        style.top = entry.y + "px";
+        style.width = entry.size + "px";
+        style.setProperty("--grid-x", matrixFrame[k] - entry.x + "px");
+        style.setProperty("--grid-y", matrixFrame[k + 1] - entry.y + "px");
+        style.setProperty("--grid-scale", String(gridSize / entry.size));
       });
+      positionDetail();
     }
 
     function setAnimation(property, value, duration, ease, immediate) {
@@ -225,13 +220,12 @@
     }
 
     function showStep(step, immediate) {
-      pendingOpacity = undefined;
       const exploring = step === galleryStep;
       const enteringCities = step > galleryStep;
       section.dataset.mode = exploring ? "explore" : enteringCities ? "cities" : "outside";
-      section.setAttribute("aria-hidden", String(!exploring));
       gallery.inert = true;
-      highlightColor(-1);
+      section.setAttribute("aria-hidden", String(!exploring));
+      if (exploring && activeColor < 0) highlightColor(0);
 
       if (immediate || (step === originStep) !== (previousStep === originStep)) {
         setAnimation("opening", Number(step > originStep), step === originStep ? .85 : 1.55, "none", immediate);
@@ -240,7 +234,7 @@
         setAnimation("matrixTravel", Number(step >= 0), step >= 0 ? 1.35 : .85, "none", immediate);
       }
       if (immediate || (step <= 0) !== (previousStep <= 0)) {
-        setAnimation("matrixOpacity", Number(step <= 0), .55, "power2.inOut", immediate);
+        setAnimation("matrixOpacity", Number(step <= 0), 1.12, "power2.inOut", immediate);
       }
       if (immediate || enteringCities !== (previousStep > galleryStep)) {
         playCityTransition(enteringCities, immediate);
@@ -250,34 +244,27 @@
     }
 
     function startReadingWhenShown() {
-      if (!scroll.awaitingScene || pendingOpacity) return;
+      if (!scroll.awaitingScene) return;
       const { matrixTravel, matrixOpacity, collapse, cityArrival } = animation;
       const atCities = Number(previousStep > galleryStep);
       if (animation.opening !== Number(previousStep > originStep) || matrixTravel !== Number(previousStep >= 0) || matrixOpacity !== Number(previousStep <= 0)
           || collapse !== atCities || cityArrival !== atCities) return;
 
-      const transitions = section.getAnimations({ subtree: true })
-        .filter(item => item.transitionProperty === "opacity" && item.playState !== "finished");
-      if (!transitions.length) {
-        if (previousStep === galleryStep) gallery.inert = false;
-        scroll.sceneShown();
-        return;
-      }
-      const settled = Promise.allSettled(transitions.map(item => item.finished));
-      pendingOpacity = settled;
-      settled.then(() => {
-        if (pendingOpacity !== settled) return;
-        pendingOpacity = undefined;
-        requestDraw();
-      });
+      if (previousStep === galleryStep) gallery.inert = false;
+      scroll.sceneShown();
     }
 
     function readFrame() {
       const { matrixTravel, matrixOpacity, collapse, cityArrival } = animation;
+      // Crossfade each grid photo into its moving cutout near the grid end of the flight.
+      const galleryOpacity = reducedMotion.matches ? 1 - matrixOpacity : smooth((1 - matrixOpacity) / .15);
+      gallery.style.setProperty("--gallery-opacity", String(galleryOpacity));
+      gallery.style.setProperty("--grid-mix", reducedMotion.matches ? "0" : String(matrixOpacity));
+      section.style.setProperty("--caption-opacity", String(smooth((.30 - matrixOpacity) / .30) * (1 - collapse)));
       gallery.style.setProperty("--burst-scale", reducedMotion.matches ? "1" : String(1 - .82 * collapse));
       gallery.style.setProperty("--burst-visibility", String(1 - collapse));
       startReadingWhenShown();
-      return { opening: animation.opening, matrixTravel, matrixOpacity, cityArrival, pointOpacity: smooth((collapse - .22) / .78) };
+      return { opening: animation.opening, matrixTravel, matrixOpacity, galleryOpacity, cityArrival, pointOpacity: smooth((collapse - .22) / .78) };
     }
 
     return { slots, scroll, resize, readFrame,

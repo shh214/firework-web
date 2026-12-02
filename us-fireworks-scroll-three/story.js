@@ -568,7 +568,7 @@
         return;
       }
       startCityReadingWhenShown();
-      const { opening, matrixTravel: t, matrixOpacity, pointOpacity, cityArrival } = colorExplanation.readFrame();
+      const { opening, matrixTravel: t, matrixOpacity, galleryOpacity, pointOpacity, cityArrival } = colorExplanation.readFrame();
       const placement = clamp01(cityArrival / cityPlacementEnd);
       const reveal = smooth((cityArrival - cityPlacementEnd) / (1 - cityPlacementEnd));
       explorer.setLayout(colorExplanation.atSphere ? source : colorExplanation.atMatrix ? target : null,
@@ -601,6 +601,7 @@
           else {
             frame.set(target);
             for (let i = 0; i < count; i++) frame[i * 6 + 5] = matrixOpacity;
+            for (const index of explanationIndices) frame[index * 6 + 5] = 1 - galleryOpacity;
             renderer.draw(frame, order);
           }
         } else if (pointOpacity > 0) {
@@ -647,7 +648,7 @@
       openingBurst.resize(width, height, Math.min(devicePixelRatio || 1, 2));
       fitMatrix();
       fitCircles();
-      colorExplanation.resize(width, height);
+      colorExplanation.resize(width, height, target);
       cityStart = matrixLength + colorRunway.offsetHeight;
       if (selectedCity >= 0 && !pageTween) {
         if (cityStep !== "later") scrollPage(cityScrollTop());

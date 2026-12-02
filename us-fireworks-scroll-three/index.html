@@ -11,7 +11,7 @@
   <script defer src="../us-fireworks-cloud/cloud-data.js"></script>
   <script defer src="../us-fireworks-sphere/sphere-data.js"></script>
   <script defer src="../us-fireworks-sphere/layout.js"></script>
-  <link rel="stylesheet" href="style.css?v=combined-color-gallery">
+  <link rel="stylesheet" href="style.css?v=photo-detail-color-caption">
   <script defer src="circle-layout.js"></script>
   <script defer src="../us-fireworks-scroll/matrix-layout.js"></script>
   <script defer src="../us-fireworks-scroll/vendor/gsap.min.js"></script>
@@ -20,7 +20,7 @@
   <script defer src="renderer.js?v=hover-regions"></script>
   <script defer src="city-layout.js?v=city-firework-bloom"></script>
   <script defer src="scene-gestures.js?v=city-finale"></script>
-  <script defer src="color-explanation.js?v=combined-color-gallery"></script>
+  <script defer src="color-explanation.js?v=color-caption"></script>
   <script defer src="assets/photo-captions.js"></script>
   <script defer src="boston-years.js?v=city-water-stories"></script>
   <script defer src="water-circles.js"></script>
@@ -33,7 +33,7 @@
   <script defer src="boston-river.js?v=city-finale"></script>
   <script defer src="photo-explorer.js?v=hover-flight"></script>
   <script defer src="opening-burst.js"></script>
-  <script defer src="story.js?v=hover-regions"></script>
+  <script defer src="story.js?v=color-caption"></script>
 </head>
 <body>
   <template id="city-photo-preview">
@@ -53,14 +53,13 @@
         <span class="city-firework-highlight" aria-hidden="true" hidden></span>
         <div id="photo-field" hidden></div>
         <svg id="cities" role="group" aria-label="Cities in the photo grid" aria-hidden="true"></svg>
-        <section id="color-explanation" aria-labelledby="color-question" aria-hidden="true">
-          <div class="color-copy">
-            <h2 id="color-question">What gives fireworks their colors?</h2>
-            <div class="color-captions">
-              <p class="color-prompt">Select a firework to see which materials can produce its color.</p>
-            </div>
-          </div>
+        <section id="color-explanation" aria-label="Firework colors" aria-describedby="color-note" aria-hidden="true">
           <div class="color-gallery" role="group" aria-label="Firework colors" inert></div>
+          <div class="color-detail" aria-hidden="true">
+            <span class="color-name"></span>
+            <span class="color-material"></span>
+          </div>
+          <p id="color-note" class="color-note">Heated metals and their compounds give fireworks their colors.</p>
         </section>
         <div id="city-entries" aria-hidden="true" hidden></div>
         <p id="failure" role="alert" hidden>The photos could not load. Please reload this page.</p>
