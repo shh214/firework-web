@@ -6,13 +6,13 @@
   // https://www.acs.org/content/dam/acsorg/education/students/highschool/chemistryclubs/July_ChemClubCal.pdf
   // https://inchemistry.acs.org/atomic-news/the-boom-in-fireworks.html
   const colors = [
-    ["brilliant_orange", "2638268119", "CaCl₂", "Brilliant orange", [209.4, 46.8, 57.0], .90],
-    ["deep_red", "3689615371", "SrCO₃", "Deep red", [107.7, 50.2, 49.5], .98, true],
-    ["silvery_white", "183144473", "Ti / Mg", "Silvery white", [131.2, 51.2, 48.2], .78, true],
-    ["lavender", "185773120", "SrCO₃ + CuCl", "Lavender", [147.6, 58.1, 57.1], .86],
-    ["yellow", "185772909", "NaCl", "Yellow", [121.2, 51.1, 48.3], .95, true],
-    ["bright_green", "55425461232", "BaCl₂", "Bright green", [130.9, 50, 50], 1, true],
-    ["blue", "19345201070", "CuCl", "Blue", [125.7, 49.4, 50.1], .71, true],
+    ["brilliant_orange", "2638268119", "Calcium chloride (CaCl₂)", "Brilliant orange", [209.4, 46.8, 57.0], .90],
+    ["deep_red", "3689615371", "Strontium carbonate (SrCO₃)", "Deep red", [107.7, 50.2, 49.5], .98, true],
+    ["silvery_white", "183144473", "Titanium or magnesium (Ti / Mg)", "Silvery white", [131.2, 51.2, 48.2], .78, true],
+    ["lavender", "185773120", "Strontium and copper compounds (SrCO₃ + CuCl)", "Lavender", [147.6, 58.1, 57.1], .86],
+    ["yellow", "185772909", "Sodium chloride (NaCl)", "Yellow", [121.2, 51.1, 48.3], .95, true],
+    ["bright_green", "55425461232", "Barium chloride (BaCl₂)", "Bright green", [130.9, 50, 50], 1, true],
+    ["blue", "19345201070", "Copper(I) chloride (CuCl)", "Blue", [125.7, 49.4, 50.1], .71, true],
   ];
   const assetPath = "assets/color-explanation/";
   const originStep = -2;
@@ -110,7 +110,7 @@
     const detail = section.querySelector(".color-detail");
     const colorName = detail.querySelector(".color-name");
     const material = detail.querySelector(".color-material");
-    const slots = colors.map(([family, id, formula, name, [zoom, centerX, centerY], relativeSize, completed], column) => {
+    const slots = colors.map(([family, id, colorant, name, [zoom, centerX, centerY], relativeSize, completed], column) => {
       const index = photoIndex.get(id);
       if (circles[index]?.family !== family) {
         throw new Error("Color explanation point does not match the circle layout: " + family);
@@ -119,7 +119,7 @@
       const slot = document.createElement("button");
       slot.type = "button";
       slot.className = "color-slot";
-      slot.setAttribute("aria-label", name + ", " + formula);
+      slot.setAttribute("aria-label", name + ", " + colorant);
       slot.setAttribute("aria-pressed", "false");
       const burst = document.createElement("span");
       burst.className = "color-burst";
@@ -137,7 +137,7 @@
       slot.addEventListener("focus", () => highlightColor(column));
       slot.addEventListener("click", () => highlightColor(column));
 
-      return { index, slot, name, formula, relativeSize, x: 0, y: 0, size: 0, diameter: 0 };
+      return { index, slot, name, colorant, relativeSize, x: 0, y: 0, size: 0, diameter: 0 };
     });
 
     const animation = { opening: 0, matrixTravel: 0, matrixOpacity: 1, collapse: 0, cityArrival: 0 };
@@ -146,29 +146,30 @@
 
     function positionDetail() {
       if (activeColor < 0) return;
-      const { x, y, size } = slots[activeColor];
-      detail.style.left = x + size * .16 + "px";
-      detail.style.top = y + size * .44 + "px";
+      detail.style.left = slots[activeColor].x + "px";
     }
 
     function highlightColor(column) {
       if (column === activeColor) return;
       if (activeColor >= 0) slots[activeColor].slot.setAttribute("aria-pressed", "false");
       activeColor = column;
-      const { slot, name, formula } = slots[column];
+      const { slot, name, colorant } = slots[column];
       slot.setAttribute("aria-pressed", "true");
       colorName.textContent = name;
-      material.textContent = formula;
+      material.textContent = colorant;
       positionDetail();
     }
 
     function resize(width, height, matrixFrame) {
       const spacing = width / slots.length;
       const burstSize = Math.min(spacing * .86, height * .126, 130);
+      const rowY = height * .44;
+      section.style.setProperty("--color-label-top", rowY + burstSize / 2 + 14 + "px");
+      section.style.setProperty("--color-column", spacing + "px");
       const dotSize = Math.min(spacing * .42, Math.max(12, Math.min(width, height) * .028));
       slots.forEach((entry, column) => {
         entry.x = (column + .5) * spacing;
-        entry.y = height * .44;
+        entry.y = rowY;
         entry.size = burstSize * entry.relativeSize;
         entry.diameter = dotSize * entry.relativeSize;
         const k = entry.index * 6;

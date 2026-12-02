@@ -45,7 +45,7 @@
 .color-note {
   position: absolute;
   left: 7.2%;
-  bottom: 7.5%;
+  top: calc(var(--color-label-top) + 5.5rem);
   right: 7.2%;
   margin: 0;
   color: #c7c6c3;
@@ -87,25 +87,19 @@
 }
 .color-detail {
   position: absolute;
+  top: var(--color-label-top);
+  width: calc(var(--color-column) - 12px);
+  transform: translateX(-50%);
   display: grid;
-  gap: .2em;
-  padding-left: 22px;
-  pointer-events: none;
-  font-size: clamp(12px, .9vw, 15px);
-  line-height: 1.25;
-}
-.color-detail::before {
-  content: "";
-  position: absolute;
-  top: .58em;
-  left: 0;
-  width: 15px;
-  border-top: 1px solid #858480;
+  gap: 3px;
+  text-align: center;
+  font-size: clamp(13px, 1vw, 16px);
+  line-height: 1.3;
+  text-wrap: balance;
 }
 .color-material {
   color: #b9b8b4;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: .94em;
+  font-size: .92em;
 }
 #axis {
   position: fixed;
