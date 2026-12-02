@@ -11,7 +11,7 @@
   <script defer src="../us-fireworks-cloud/cloud-data.js"></script>
   <script defer src="../us-fireworks-sphere/sphere-data.js"></script>
   <script defer src="../us-fireworks-sphere/layout.js"></script>
-  <link rel="stylesheet" href="style.css?v=gallery-viewpoints">
+  <link rel="stylesheet" href="style.css?v=viewpoint-photos-inline">
   <script defer src="circle-layout.js"></script>
   <script defer src="../us-fireworks-scroll/matrix-layout.js"></script>
   <script defer src="../us-fireworks-scroll/vendor/gsap.min.js"></script>
@@ -34,9 +34,9 @@
   <script defer src="city-photo-preview.js?v=hover-regions"></script>
   <script defer src="city-finale.js?v=shared-finale"></script>
   <script defer src="assets/city-viewpoints.js?v=places"></script>
-  <script defer src="city-viewpoints.js?v=places"></script>
-  <script defer src="viewpoint-photos.js"></script>
-  <script defer src="boston-river.js?v=viewpoint-map-fade"></script>
+  <script defer src="city-viewpoints.js?v=viewpoint-photos-inline"></script>
+  <script defer src="viewpoint-photos.js?v=viewpoint-photos-inline"></script>
+  <script defer src="boston-river.js?v=viewpoint-photos-inline"></script>
   <script defer src="assets/photo-details.js?v=camera-models"></script>
   <script defer src="photo-detail.js?v=tilt-10"></script>
   <script defer src="photo-explorer.js?v=detail-gestures"></script>
@@ -102,7 +102,10 @@
             </div>
             <div class="viewpoint-marks" hidden inert></div>
           </div>
-          <div class="viewpoint-photos"></div>
+          <figure class="viewpoint-photos" hidden>
+            <figcaption></figcaption>
+            <div class="viewpoint-images"></div>
+          </figure>
           <h2 class="viewpoint-title" hidden>Where do people watch the fireworks?</h2>
           <section id="city-water-finale" class="city-finale" aria-label="Compare fireworks across nine cities" hidden inert></section>
           <canvas class="boston-river-circles" aria-hidden="true"></canvas>

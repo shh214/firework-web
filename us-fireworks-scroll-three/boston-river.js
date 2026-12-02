@@ -124,13 +124,11 @@
     const overviewMap = mapCamera.querySelector(".boston-river-overview");
     const canvas = viewport.querySelector(".boston-river-circles");
     const photo = window.createCityPhotoPreview(viewport, "boston-river-photo");
-    const viewpointPhotos = window.createViewpointPhotos(viewport);
     const context = canvas.getContext("2d");
     const riverOpacity = opacity * .77;
     let city, profile, records, localRecords, years;
     let nodes, wideLayout, view, pointer, hoveredId;
-    const viewpoints = window.createCityViewpoints(mapFrame.querySelector(".viewpoint-marks"),
-      viewport.querySelector(".viewpoint-title"), () => {
+    const viewpoints = window.createCityViewpoints(viewport, mapWidth, mapHeight, () => {
         if (view && position === viewpointScene) renderCircles();
       });
     let finaleLayouts;
@@ -241,7 +239,6 @@
       photo.hide();
       finale.show(0, false);
       viewpoints.show(0, false);
-      viewpointPhotos.clear();
       if (!visible) return;
       if (openViewpoints) position = destination = viewpointScene;
       viewpoints.setCity(selected.name);
@@ -293,11 +290,10 @@
 
       const finaleProgress = getFinaleProgress();
       const viewpointAmount = smooth(clamp(position - overviewScene)) * (1 - finaleProgress);
-      if (position !== viewpointScene || animation) viewpointPhotos.clear();
       viewpoints.show(viewpointAmount, position === viewpointScene && !animation);
       finale.show(finaleProgress, destination === finaleScene && !animation, pointer);
       const mapOpacity = smooth(clamp(position - 2)) * (1 - finaleProgress);
-      mapDetails.style.opacity = mapOpacity;
+      mapDetails.style.opacity = mapOpacity * mix(1, .30, viewpointAmount);
       mapDetails.setAttribute("aria-hidden", String(mapOpacity === 0));
       updateCredits(mapOpacity);
       const overviewProgress = clamp(position - 3);
@@ -417,7 +413,7 @@
         if (profile.overviewMask) context.clip(profile.overviewMask, "evenodd");
         const amount = smooth(clamp(position - overviewScene));
         const selected = viewpoints.photoIds;
-        if (position === viewpointScene && !animation) viewpointPhotos.show(selected, wideLayout.byId, view);
+        if (position === viewpointScene && !animation) viewpoints.drawLines(wideLayout.byId);
         for (const node of wideLayout.points) {
           if (amount > 0) {
             const alpha = selected.has(node.source.id) ? 1 : viewpointBaseOpacity;
