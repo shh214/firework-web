@@ -47,6 +47,7 @@
   left: 7.2%;
   top: calc(var(--color-label-top) + 5.5rem);
   right: 7.2%;
+  text-align: center;
   margin: 0;
   color: #c7c6c3;
   font-size: clamp(15px, 1.18vw, 19px);
