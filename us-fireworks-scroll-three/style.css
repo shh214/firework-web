@@ -22,22 +22,11 @@
   bottom: max(24px, env(safe-area-inset-bottom));
   inset-inline: 12px;
 }
-.opening-letters {
+.opening-trail {
   position: absolute;
   inset: 0;
-}
-.opening-letters span {
-  position: absolute;
-  white-space: pre;
-}
-.opening-thread {
-  position: absolute;
-  top: 50%;
-  left: calc(50% - 0.8px);
-  width: 1.6px;
-  border-radius: 50%;
-  background: linear-gradient(#fff3d9, #c7bca3 46%, transparent);
-  transform-origin: top;
+  width: 100%;
+  height: 100%;
 }
 .opening-copy p {
   margin: 0;
