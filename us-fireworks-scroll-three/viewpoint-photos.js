@@ -18,7 +18,7 @@
       const preferredX = point.x < 50 ? x - width : x;
       const left = Math.max(6, Math.min(preferredX, bounds.width - width - 6));
       figure.style.left = left + "px";
-      const gap = 14;
+      const gap = 18;
       const above = y - height - gap;
       const axisBottom = document.getElementById("axis").getBoundingClientRect().bottom - bounds.top;
       const top = above >= axisBottom + 4 ? above : Math.min(y + gap, bounds.height - height - 6);

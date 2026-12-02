@@ -68,7 +68,7 @@
       points.forEach((p, index) => {
         const d = Math.hypot(event.clientX - box.left - box.width * p.x / 100,
           event.clientY - box.top - box.height * p.y / 100);
-        const radius = index === active ? Math.max(hitRadius, 16) : hitRadius;
+        const radius = index === active ? Math.max(hitRadius, 20) : hitRadius;
         if (d < radius && d < distance) { closest = index; distance = d; }
       });
       return closest;
