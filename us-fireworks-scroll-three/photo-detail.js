@@ -59,13 +59,14 @@ window.createPhotoDetail = function (reducedMotion, onWheelDismiss) {
     dialog.scrollTop = 0;
   }
 
+  const maxTiltDegrees = 10;
   function rest() { img.style.transform = ""; }
   picture.addEventListener("pointermove", e => {
     if (e.pointerType !== "mouse" || reducedMotion.matches) return;
     const rect = picture.getBoundingClientRect();
     const x = Math.max(-1, Math.min(1, 2 * (e.clientX - rect.left) / rect.width - 1));
     const y = Math.max(-1, Math.min(1, 2 * (e.clientY - rect.top) / rect.height - 1));
-    img.style.transform = `rotateX(${-8 * y}deg) rotateY(${8 * x}deg)`;
+    img.style.transform = `rotateX(${-maxTiltDegrees * y}deg) rotateY(${maxTiltDegrees * x}deg)`;
   });
   picture.addEventListener("pointerleave", rest);
   reducedMotion.addEventListener("change", rest);
