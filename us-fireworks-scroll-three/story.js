@@ -679,6 +679,7 @@
     const atSphere = () => !explorer.active && colorExplanation.atSphere;
     const radiansPerMs = 2 * Math.PI / 36000;
     const recoveryMs = 1200;
+    let spinDirectionX = Math.SQRT1_2, spinDirectionY = Math.SQRT1_2;
     let drag = null, spinFrame = null, lastSpinTime, releasedAt = -Infinity;
     let insideGlobe = false, keyboardPhoto = -1;
     function overviewLayout() {
@@ -734,9 +735,9 @@
       if (!canSpin()) return;
       const elapsed = Math.max(0, now - lastSpinTime);
       const speed = smooth((now - elapsed / 2 - releasedAt) / recoveryMs);
-      const diagonal = elapsed * radiansPerMs * speed * Math.SQRT1_2;
+      const angle = elapsed * radiansPerMs * speed;
       lastSpinTime = now;
-      rotate(diagonal, diagonal);
+      rotate(angle * spinDirectionX, angle * spinDirectionY);
       renderer.draw(source, order);
       spinFrame = requestAnimationFrame(spin);
     }
@@ -768,12 +769,16 @@
       if (!drag || drag.id !== e.pointerId) return;
       if (overviewLayout() !== drag.layout) { endDrag(); return; }
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      const distance = Math.hypot(dx, dy);
+      if (!distance) return;
       if (!drag.moved) {
-        if (Math.hypot(dx, dy) < 5) return;
+        if (distance < 5) return;
         drag.moved = true;
         if (e.pointerType === "touch" && Math.abs(dy) > Math.abs(dx)) { endDrag(); return; }
       }
       if (atSphere()) {
+        spinDirectionX = dx / distance;
+        spinDirectionY = dy / distance;
         const speed = 3.4 / Math.min(width, height);
         rotate(dx * speed, dy * speed);
         requestDraw();
