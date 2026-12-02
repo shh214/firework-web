@@ -6,6 +6,7 @@
   const sceneDurations = [1100, 1500, 850, 2100, 520, 1100];
   const overviewScene = 4;
   const viewpointScene = overviewScene + 1;
+  const viewpointBaseOpacity = .13;
   const finaleScene = sceneDurations.length;
   const radiusScale = 1.4;
   const { createArea, reachTargets, place, keepByDensity } = window.FireworkWaterCircles;
@@ -419,7 +420,7 @@
         if (position === viewpointScene && !animation) viewpointPhotos.show(selected, wideLayout.byId, view);
         for (const node of wideLayout.points) {
           if (amount > 0) {
-            const alpha = selected.has(node.source.id) ? 1 : selected.size ? .13 : .28;
+            const alpha = selected.has(node.source.id) ? 1 : viewpointBaseOpacity;
             paint(node.color, node.x, node.y, node.r, mix(riverOpacity, alpha, amount));
           } else paintDot(node.source.id, node.color, node.x, node.y, node.r, riverOpacity, scale);
         }
@@ -461,7 +462,7 @@
         x: mix(mapX, target.x, travel),
         y: mix(mapY, target.y, travel),
         scale: mix(scale, target.scale, travel),
-      }, current === finale.highlighted ? opacity : mix(.28, dimmed, travel));
+      }, mix(viewpointBaseOpacity, current === finale.highlighted ? opacity : dimmed, travel));
     }
 
     function updateCredits(mapOpacity) {

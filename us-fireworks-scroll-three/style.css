@@ -267,6 +267,8 @@
   position: sticky;
   top: 0;
   display: grid;
+  grid-template-columns: max-content;
+  justify-content: center;
   place-items: center;
   height: 100vh;
   height: 100dvh;
@@ -479,9 +481,10 @@
 .viewpoint-title {
   position: absolute;
   z-index: 2;
-  right: clamp(18px, 4vw, 72px);
+  grid-column: 1 / 2;
+  right: 0;
   bottom: max(3rem, 6vh);
-  max-width: calc(100% - 36px);
+  max-width: 100%;
   margin: 0;
   color: #e5e5e5;
   font: italic 400 clamp(18px, 2.1vw, 34px)/1.2 Baskerville, Georgia, serif;
