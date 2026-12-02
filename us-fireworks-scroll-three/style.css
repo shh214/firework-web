@@ -469,10 +469,9 @@
   vector-effect: non-scaling-stroke;
   stroke-dasharray: 2 6;
   stroke-linecap: round;
-  opacity: .48;
+  opacity: .78;
   animation: viewpoint-sightline 2s linear infinite;
 }
-.viewpoint-lines .current { opacity: .95; stroke: #fff4d4; stroke-width: 1.4px; }
 @keyframes viewpoint-sightline { to { stroke-dashoffset: -16px; } }
 @media (prefers-reduced-motion: reduce) {
   .viewpoint-lines line { animation: none; }

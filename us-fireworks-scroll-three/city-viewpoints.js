@@ -10,7 +10,7 @@
     lines.setAttribute("viewBox", `0 0 ${mapWidth} ${mapHeight}`);
     lines.setAttribute("aria-hidden", "true");
     lines.classList.add("viewpoint-lines");
-    let points = [], buttons = [], active, pinned, currentPhoto, photoIds = new Set();
+    let points = [], buttons = [], active, currentPhoto, photoIds = new Set();
     let linesDirty = true;
     const photos = window.createViewpointPhotos(pictures, layer, id => {
       currentPhoto = id;
@@ -27,13 +27,15 @@
       linesDirty = true;
       buttons[index]?.setAttribute("data-active", "");
       photos.show(point);
-      if (!point) redraw();
+      if (!point) {
+        lines.replaceChildren();
+        redraw();
+      }
     }
 
     function dismiss() {
       if (active === undefined) return;
       buttons[active].focus({ preventScroll: true });
-      pinned = undefined;
       select(undefined);
     }
 
@@ -41,29 +43,20 @@
       if (!linesDirty) return;
       linesDirty = false;
       const fragment = document.createDocumentFragment();
-      function connect(point, id, highlighted) {
+      const point = points[active];
+      if (!point) return;
+      // Keep dense sets readable while including the photograph being browsed.
+      const ids = point.photos.filter(id => id !== currentPhoto).slice(0, 3);
+      ids.push(currentPhoto);
+      for (const id of ids) {
         const node = byId.get(id);
-        if (!node) return;
+        if (!node) continue;
         const line = document.createElementNS(svgNS, "line");
         line.setAttribute("x1", point.x * mapWidth / 100);
         line.setAttribute("y1", point.y * mapHeight / 100);
         line.setAttribute("x2", node.x);
         line.setAttribute("y2", node.y);
-        line.classList.toggle("current", highlighted);
         fragment.append(line);
-      }
-      if (active === undefined) {
-        // The archive is ordered geographically. Sample a few places across the frame.
-        const samples = Math.min(3, points.length);
-        for (let i = 0; i < samples; i++) {
-          const point = points[Math.floor((i + .5) * points.length / samples)];
-          connect(point, point.photos[0], false);
-        }
-      } else {
-        const point = points[active];
-        // Large sets can contain dozens of exposures from one coordinate.
-        for (const id of point.photos.filter(id => id !== currentPhoto).slice(0, 3)) connect(point, id, false);
-        connect(point, currentPhoto, true);
       }
       lines.replaceChildren(fragment);
     }
@@ -79,22 +72,18 @@
       return closest;
     }
 
-    layer.addEventListener("pointermove", event => {
-      if (pinned !== undefined || event.pointerType === "touch") return;
-      const index = nearest(event);
-      if (index !== undefined) select(index);
+    viewport.addEventListener("pointermove", event => {
+      if (layer.inert || pictures.contains(event.target)) return;
+      select(layer.contains(event.target) ? nearest(event) : undefined);
     });
+    viewport.addEventListener("pointerleave", () => select(undefined));
     layer.addEventListener("click", event => {
       const index = event.detail ? nearest(event) : buttons.indexOf(event.target);
-      pinned = index >= 0 ? index : undefined;
-      select(pinned);
-      if (!event.detail && pinned !== undefined) photos.focus();
+      select(index >= 0 ? index : undefined);
+      if (!event.detail && active !== undefined) photos.focus();
     });
-    viewport.addEventListener("pointerdown", event => {
-      if (!pictures.contains(event.target) && !layer.contains(event.target)) {
-        pinned = undefined;
-        select(undefined);
-      }
+    viewport.addEventListener("focusout", event => {
+      if (!layer.contains(event.relatedTarget) && !pictures.contains(event.relatedTarget)) select(undefined);
     });
     viewport.addEventListener("keydown", event => {
       if (active !== undefined && event.key === "Escape") {
@@ -104,7 +93,6 @@
     });
 
     function setCity(name) {
-      pinned = undefined;
       select(undefined);
       linesDirty = true;
       lines.replaceChildren();
@@ -126,10 +114,7 @@
       layer.hidden = title.hidden = amount <= 0;
       layer.style.opacity = title.style.opacity = amount;
       layer.inert = !interactive;
-      if (!interactive) {
-        pinned = undefined;
-        select(undefined);
-      }
+      if (!interactive) select(undefined);
     }
     return { setCity, show, drawLines, get photoIds() { return photoIds; } };
   };

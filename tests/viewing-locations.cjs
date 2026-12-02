@@ -18,15 +18,14 @@ async function checkSeattle(browser) {
     await page.goto(url.href);
     const marks = page.locator(".viewpoint-marks:not([inert])");
     const paths = marks.locator("line");
-    await paths.first().waitFor({ state: "attached" });
-    assert.equal(await paths.count(), 3);
-    assert.equal(await paths.first().evaluate(line => getComputedStyle(line).animationName),
-      "viewpoint-sightline");
+    const figure = page.locator(".viewpoint-photos");
+    await marks.waitFor();
+    assert.equal(await paths.count(), 0);
+    assert.ok(await figure.isHidden());
     assert.equal(await page.locator(".boston-river-map-details").evaluate(el => +el.style.opacity), .30);
     const point = await page.evaluate(() => window.FIREWORK_VIEWPOINTS.Seattle.find(p => p.name.includes("Fairview") && p.photos.length === 3));
     const mark = marks.getByRole("button", { name: point.name, exact: true });
     await mark.hover();
-    const figure = page.locator(".viewpoint-photos");
     const images = figure.locator("img");
     await figure.waitFor();
     assert.equal(await figure.innerText(), point.name);
@@ -41,8 +40,14 @@ async function checkSeattle(browser) {
           .overviewLayout().find(node => node.source.id === id);
         return [point.x, point.y];
       }, point.photos[index]);
-      const line = marks.locator("line.current");
-      assert.deepEqual(await line.evaluate(el => ["x2", "y2"].map(key => +el.getAttribute(key))), expected);
+      const ends = await paths.evaluateAll(lines => lines.map(el => ["x2", "y2"].map(key => +el.getAttribute(key))));
+      assert.ok(ends.some(([x, y]) => x === expected[0] && y === expected[1]));
+      const styles = await paths.evaluateAll(lines => lines.map(line => {
+        const css = getComputedStyle(line);
+        return [css.opacity, css.stroke, css.strokeWidth, css.strokeDasharray, css.animationName].join("|");
+      }));
+      assert.equal(new Set(styles).size, 1);
+      assert.ok(styles[0].endsWith("|viewpoint-sightline"));
     }
     assert.equal(await paths.count(), 3);
     await checkPhoto(0);
@@ -55,6 +60,15 @@ async function checkSeattle(browser) {
     assert.equal(await figure.evaluate(el => getComputedStyle(el).backgroundColor), "rgba(0, 0, 0, 0)");
     if (process.env.VIEWPOINT_SCREENSHOTS) await page.screenshot({ path: resolve(process.env.VIEWPOINT_SCREENSHOTS,
       "viewpoints-desktop.png") });
+    const frame = await marks.boundingBox();
+    await page.mouse.move(frame.x + 2, frame.y + 2);
+    await figure.waitFor({ state: "hidden" });
+    assert.equal(await paths.count(), 0);
+    await mark.click();
+    await figure.waitFor();
+    await page.mouse.move(0, 0);
+    await figure.waitFor({ state: "hidden" });
+    assert.equal(await paths.count(), 0);
     await mark.focus();
     await page.keyboard.press("Enter");
     assert.ok(await images.first().evaluate(img => img.parentElement === document.activeElement));
