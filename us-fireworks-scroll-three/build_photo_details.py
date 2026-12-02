@@ -17,13 +17,16 @@ def camera_name(path):
         exif = image.getexif()
         make, model = (str(exif.get(tag) or "").strip("\x00 ") for tag in (271, 272))
     if not model:
-        return make
+        return ""
     if not make or model.lower().startswith(make.split()[0].lower()):
         return model
     return f"{make} {model}"
 
 
 def main():
+    # Public camera models from each Flickr photo's /meta/ page, keyed by photo ID.
+    with (SCENE / "flickr_camera_models.csv").open(encoding="utf-8", newline="") as stream:
+        flickr_models = {row["photo_id"]: row["model"] for row in csv.DictReader(stream)}
     with COLORS.open(encoding="utf-8-sig", newline="") as stream:
         colors = {row["photo_id"]: row for row in csv.DictReader(stream)}
     records = {}
@@ -40,7 +43,7 @@ def main():
                 "city": row["city_group"],
                 "taken": supplement["capture_datetime_original"] or row["capture_date"],
                 "author": row["author"],
-                "camera": camera_name(DATA / row["local_file"]),
+                "camera": flickr_models.get(key) or camera_name(DATA / row["local_file"]),
                 "description": row["description"].strip(),
                 "source": row["photo_page_url"],
                 "large": row["download_url"],
