@@ -25,23 +25,15 @@
   }
 
   const rings = window.BOSTON_WATER;
-  const [mainRiver, ...islands] = rings;
   const overview = window.BOSTON_RIVER_OVERVIEW;
   const overviewFit = mapWidth / overview.frame.width;
   // Bounds of the two end caps in the main ring's SVG coordinates.
   const eastCapStart = 127;
   const eastCapEnd = 143;
-  const westCap = mainRiver.length - 1;
-  const path = points => "M" + points.map(point => point.join(",")).join("L");
-  const closedPath = ring => path(ring) + "Z";
+  const westCap = rings[0].length - 1;
 
   const water = createArea(rings, i => i === westCap || (i >= eastCapStart && i < eastCapEnd), 24);
   const overviewWater = createArea(overview.rings);
-  const shoreline = [
-    path(mainRiver.slice(0, eastCapStart + 1)),
-    path(mainRiver.slice(eastCapEnd)),
-    ...islands.map(closedPath),
-  ].join(" ");
 
   function sampleWater(count, area, wide) {
     const { eastBank, northBank, southBank, distanceToBank } = area;
@@ -115,7 +107,6 @@
     localMask: water.mask, overviewMask: overviewWater.mask,
     localLayout: layoutRiver,
     overviewLayout: (records, palette) => layoutRiver(records, palette, overviewWater),
-    shoreline,
   };
 
   window.createCityWaterStory = (section, palette, getFireworkDot, opacity, reducedMotion, requestDraw, readingTime,
@@ -128,17 +119,7 @@
     const mapCamera = mapDetails.querySelector(".boston-river-map-camera");
     const localMap = mapCamera.querySelector(".boston-river-map-local");
     const localImage = localMap.querySelector("img");
-    const banks = localMap.querySelector(".boston-river-banks");
     const overviewMap = mapCamera.querySelector(".boston-river-overview");
-    banks.querySelector("path").setAttribute("d", shoreline);
-    banks.querySelectorAll("linearGradient").forEach((gradient, index) => {
-      const { x, y, dx, dy, length } = localEnds[index];
-      const span = length / (dx * dx + dy * dy);
-      gradient.setAttribute("x1", x);
-      gradient.setAttribute("y1", y);
-      gradient.setAttribute("x2", x + dx * span);
-      gradient.setAttribute("y2", y + dy * span);
-    });
     const canvas = viewport.querySelector(".boston-river-circles");
     const photo = window.createCityPhotoPreview(viewport, "boston-river-photo");
     const context = canvas.getContext("2d");
@@ -185,7 +166,6 @@
       if (overviewMap.getAttribute("src") !== profile.overviewSrc) overviewMap.src = profile.overviewSrc;
       localImage.alt = profile.localAlt;
       overviewMap.alt = profile.overviewAlt;
-      banks.style.display = profile.shoreline ? "" : "none";
       mapFrame.toggleAttribute("data-dim-map", profile === bostonProfile);
     }
 
@@ -318,7 +298,7 @@
         sx: mix(1, nearScaleX * fit, zoom), sy: mix(1, nearScaleY * fit, zoom),
       };
       mapCamera.style.transform = `translate(${100 * camera.x / mapWidth}%, ${100 * camera.y / mapHeight}%) scale(${camera.sx}, ${camera.sy})`;
-      const localOpacity = 1 - phase(zoom, .02, .58);
+      const localOpacity = 1 - phase(zoom, .20, .85);
       localMap.style.opacity = localOpacity;
       localMap.setAttribute("aria-hidden", String(localOpacity === 0));
       overviewMap.setAttribute("aria-hidden", String(localOpacity !== 0));
