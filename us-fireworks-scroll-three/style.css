@@ -75,10 +75,17 @@
 .color-burst {
   position: absolute;
   inset: 0;
+  transition: opacity 200ms ease-out;
   transform:
     translate(calc(var(--grid-x) * var(--grid-mix)), calc(var(--grid-y) * var(--grid-mix)))
     scale(calc((1 + (var(--grid-scale) - 1) * var(--grid-mix)) * var(--burst-scale, 1)));
   pointer-events: none;
+}
+#color-explanation[data-mode="explore"] .color-slot[aria-pressed="false"] .color-burst {
+  opacity: .46;
+}
+@media (prefers-reduced-motion: reduce) {
+  .color-burst { transition-duration: 0s; }
 }
 .color-burst img {
   position: absolute;
