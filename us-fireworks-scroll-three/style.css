@@ -516,9 +516,6 @@
   width: auto;
 }
 .viewpoint-images button:focus-visible { outline: 1px solid white; outline-offset: -2px; }
-@media (max-width: 650px) {
-  .viewpoint-photos:not([hidden]) { max-width: min(60vw, 240px); }
-}
 
 #photo-field button {
   display: block;

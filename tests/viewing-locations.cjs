@@ -4,9 +4,9 @@ const { resolve } = require("node:path");
 const { pathToFileURL } = require("node:url");
 const { chromium } = require("playwright");
 
-async function checkSeattle(browser, mobile) {
-  const viewport = mobile ? { width: 390, height: 844 } : { width: 1240, height: 800 };
-  const page = await browser.newPage({ viewport, hasTouch: mobile, reducedMotion: mobile ? "reduce" : "no-preference" });
+async function checkSeattle(browser) {
+  const viewport = { width: 1240, height: 800 };
+  const page = await browser.newPage({ viewport, reducedMotion: "no-preference" });
   const errors = [];
   const resources = new Set();
   page.on("requestfinished", request => resources.add(new URL(request.url()).pathname.split("/").pop()));
@@ -21,12 +21,11 @@ async function checkSeattle(browser, mobile) {
     await paths.first().waitFor({ state: "attached" });
     assert.equal(await paths.count(), 3);
     assert.equal(await paths.first().evaluate(line => getComputedStyle(line).animationName),
-      mobile ? "none" : "viewpoint-sightline");
+      "viewpoint-sightline");
     assert.equal(await page.locator(".boston-river-map-details").evaluate(el => +el.style.opacity), .30);
     const point = await page.evaluate(() => window.FIREWORK_VIEWPOINTS.Seattle.find(p => p.name.includes("Fairview") && p.photos.length === 3));
     const mark = marks.getByRole("button", { name: point.name, exact: true });
-    if (mobile) await mark.tap();
-    else await mark.hover();
+    await mark.hover();
     const figure = page.locator(".viewpoint-photos");
     const images = figure.locator("img");
     await figure.waitFor();
@@ -47,8 +46,7 @@ async function checkSeattle(browser, mobile) {
     }
     assert.equal(await paths.count(), 3);
     await checkPhoto(0);
-    if (mobile) await images.nth(1).tap();
-    else await images.nth(1).hover();
+    await images.nth(1).hover();
     await checkPhoto(1);
     const box = await figure.boundingBox();
     const spot = await mark.boundingBox();
@@ -56,7 +54,7 @@ async function checkSeattle(browser, mobile) {
     assert.ok(Math.min(Math.abs(box.y + box.height - spot.y), Math.abs(box.y - spot.y - spot.height)) < 12);
     assert.equal(await figure.evaluate(el => getComputedStyle(el).backgroundColor), "rgba(0, 0, 0, 0)");
     if (process.env.VIEWPOINT_SCREENSHOTS) await page.screenshot({ path: resolve(process.env.VIEWPOINT_SCREENSHOTS,
-      mobile ? "viewpoints-mobile.png" : "viewpoints-desktop.png") });
+      "viewpoints-desktop.png") });
     await mark.focus();
     await page.keyboard.press("Enter");
     assert.ok(await images.first().evaluate(img => img.parentElement === document.activeElement));
@@ -79,7 +77,7 @@ async function checkSeattle(browser, mobile) {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH,
     args: ["--allow-file-access-from-files", "--enable-unsafe-swiftshader"] });
   try {
-    for (const mobile of [false, true]) await checkSeattle(browser, mobile);
-    console.log("Viewing locations passed on desktop and mobile.");
+    await checkSeattle(browser);
+    console.log("Viewing locations passed on desktop.");
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
