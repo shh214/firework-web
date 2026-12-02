@@ -18,19 +18,11 @@
 }
 .opening-copy {
   position: absolute;
-  top: 60%;
+  bottom: max(24px, env(safe-area-inset-bottom));
   inset-inline: 12px;
-  transform: translateY(-50%);
-}
-.opening-copy h1 {
-  margin: 0;
-  font-size: clamp(27px, 6.5vw, 48px);
-  font-weight: 500;
-  line-height: 1.12;
-  letter-spacing: -.035em;
 }
 .opening-copy p {
-  margin: 18px 0 0;
+  margin: 0;
   color: #c7c6c3;
   font-size: clamp(15px, 3.8vw, 18px);
   line-height: 1.4;
@@ -49,16 +41,11 @@
   text-align: right;
 }
 .opening-hint {
-  position: absolute;
-  inset-inline: 0;
-  bottom: max(22px, env(safe-area-inset-bottom));
+  display: block;
+  margin-top: 10px;
   color: #aaa9a6;
   font-size: 14px;
   font-style: italic;
-}
-@media (max-height: 420px) {
-  .opening-copy { top: 50%; }
-  .opening-hint { bottom: max(8px, env(safe-area-inset-bottom)); }
 }
 #burst-trails {
   position: absolute;
