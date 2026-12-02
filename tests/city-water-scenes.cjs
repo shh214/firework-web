@@ -203,8 +203,6 @@ async function checkCity(browser, city) {
     assert.ok(await dots.evaluate(anyDots), "The water layout must appear before its map");
     await checkAxis("the circles alone");
     if (testEarlyScenes) await checkHoverPhoto(page, await pointOnCircle(page, city.slug, false));
-    await page.waitForTimeout(650);
-    await page.keyboard.press("PageDown");
     await page.waitForFunction(() => document.querySelector(".boston-river-map-details").style.opacity === "1");
     const localBox = await map.boundingBox();
     checkMapFrame(localBox, viewport);
@@ -267,7 +265,12 @@ async function checkCity(browser, city) {
 
     // Together the eight cities exercise real city changes from each water-story scene.
     const sceneIndex = window.FIREWORK_CITY_WATER_MAPS.indexOf(city) % 4;
-    for (let step = 0; step <= sceneIndex; step++) {
+    for (let step = 0; step <= Math.min(sceneIndex, 1); step++) {
+      await page.waitForTimeout(650);
+      await page.keyboard.press("PageDown");
+    }
+    if (sceneIndex === 3) {
+      await page.waitForFunction(() => document.querySelector(".boston-river-map-details").style.opacity === "1");
       await page.waitForTimeout(650);
       await page.keyboard.press("PageDown");
     }
@@ -291,9 +294,10 @@ async function checkCity(browser, city) {
       const finale = page.locator("#city-water-finale");
       const seattle = finale.getByRole("button", { name: "Seattle", exact: true });
       async function openFinale() {
-        for (let step = 0; step < 6; step++) {
+        for (let step = 0; step < 5; step++) {
           await page.waitForTimeout(600);
           await page.keyboard.press("PageDown");
+          if (step === 1) await page.waitForFunction(() => document.querySelector(".boston-river-map-details").style.opacity === "1");
         }
         await seattle.waitFor({ state: "visible" });
       }

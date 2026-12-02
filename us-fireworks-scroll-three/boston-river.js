@@ -4,6 +4,7 @@
   const mapWidth = 1486;
   const mapHeight = 858;
   const sceneDurations = [1100, 1500, 850, 2100, 520, 1100];
+  const localCirclesScene = 2;
   const overviewScene = 4;
   const viewpointScene = overviewScene + 1;
   const viewpointBaseOpacity = .13;
@@ -188,21 +189,37 @@
       wideLayout = overviewLayoutFor(city);
     }
     let position = 0, destination = 0, animation, readyAt = 0;
+    let mapRevealTimer;
     let lastPosition, lastWidth, lastHeight, lastRatio, lastReduced, lastAxisHeight;
 
     const getFinaleProgress = () => smooth(clamp(position - viewpointScene));
     function ready(direction, continuingReturn) {
       if (direction < 0) return !continuingReturn || !animation;
       if (destination === finaleScene) return false;
-      const nextMap = destination === 2 ? localImage : destination === 3 ? overviewMap : null;
+      const nextMap = destination === localCirclesScene ? localImage : destination === 3 ? overviewMap : null;
       return !animation && performance.now() >= readyAt
         && (!nextMap || nextMap.complete && nextMap.naturalWidth > 0);
     }
+
+    function cancelMapReveal() {
+      clearTimeout(mapRevealTimer);
+      mapRevealTimer = undefined;
+    }
+
+    function revealLocalMap() {
+      if (mapRevealTimer === undefined) return;
+      const remaining = readyAt - performance.now();
+      clearTimeout(mapRevealTimer);
+      if (remaining > 0) mapRevealTimer = setTimeout(revealLocalMap, Math.ceil(remaining));
+      else advance(1);
+    }
+    localImage.addEventListener("load", revealLocalMap);
 
     function advance(direction) {
       if (!ready(direction)) return;
       const next = Math.max(0, Math.min(sceneDurations.length, destination + direction));
       if (next === destination) return;
+      cancelMapReveal();
       if (next === finaleScene) {
         finale.setMaps(index => profileFor(getCity(index)));
         finaleLayouts ??= names.map((_, index) => overviewLayoutFor(getCity(index)));
@@ -231,6 +248,7 @@
     }
 
     function setVisible(visible, selected, openViewpoints = false) {
+      cancelMapReveal();
       section.hidden = !visible;
       lastPosition = undefined;
       animation = null;
@@ -265,8 +283,11 @@
         const t = reducedMotion.matches ? 1 : clamp((now - animation.start) / animation.duration);
         position = mix(animation.from, destination, t);
         if (t === 1) {
-          animation = null;
           readyAt = now + readingTime;
+          if (destination === localCirclesScene && animation.from < localCirclesScene) {
+            mapRevealTimer = setTimeout(revealLocalMap, readingTime);
+          }
+          animation = null;
         } else requestDraw();
       }
       const yearProgress = clamp(position);

@@ -29,10 +29,10 @@ window.createOriginGlow = function (canvas, reducedMotion) {
   core.addColorStop(0, "#fffef7");
   core.addColorStop(.10, "#fffbe9");
   core.addColorStop(.19, "#ffe8bd");
-  core.addColorStop(.30, "#b98957");
-  core.addColorStop(.48, "#4a3121");
-  core.addColorStop(.73, "#140e0a");
-  core.addColorStop(1, "#000");
+  core.addColorStop(.30, "#ffbd78b9");
+  core.addColorStop(.48, "#ffa9724a");
+  core.addColorStop(.73, "#ffb38014");
+  core.addColorStop(1, "#ffb38000");
   const slits = [
     { phase: .1, latitude: .19, reach: 1 },
     { phase: 2.26, latitude: -.48, reach: .68 },
@@ -46,8 +46,7 @@ window.createOriginGlow = function (canvas, reducedMotion) {
     const angle = reducedMotion.matches ? .7 : now * .00093;
     ctx.globalCompositeOperation = "source-over";
     ctx.globalAlpha = 1;
-    ctx.fillStyle = "#000";
-    ctx.fillRect(-20, -20, 40, 40);
+    ctx.clearRect(-20, -20, 40, 40);
     ctx.fillStyle = core;
     ctx.fillRect(-12, -12, 24, 24);
     ctx.globalCompositeOperation = "lighter";

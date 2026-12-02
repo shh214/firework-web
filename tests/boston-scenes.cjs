@@ -229,7 +229,7 @@ async function checkMainFinale(page, url) {
     });
     assert.notEqual(visibleFor, null, "Continuous scrolling should advance past the years");
     assert.ok(visibleFor >= 480, `The years were fully visible for only ${visibleFor} ms`);
-    await page.waitForTimeout(2200);
+    await page.waitForTimeout(1500);
     assert.equal(await map.evaluate(el => el.style.opacity), "0");
     assert.equal(await map.getAttribute("aria-hidden"), "true");
     assert.equal(await credits.isVisible(), false);
@@ -270,7 +270,6 @@ async function checkMainFinale(page, url) {
       assert.equal(end.peak, inside.peak, "Dots at the end and further in should have the same opacity");
     }
     const localCircles = await recordLocalCircles(page, dots);
-    await page.keyboard.press("PageDown");
     await page.waitForFunction(() => {
       const opacity = Number(document.querySelector(".boston-river-map-details").style.opacity);
       return opacity > 0 && opacity < 1;
@@ -309,10 +308,9 @@ async function checkMainFinale(page, url) {
       return stayed;
     });
     assert.equal(stayedOnYears, true);
-    await page.waitForTimeout(2200);
+    await page.waitForTimeout(1550);
     assert.deepEqual(await recordLocalCircles(page, dots), localCircles, "Returning to the circles-only scene should restore the circle layout");
     assert.equal(await map.evaluate(el => el.style.opacity), "0");
-    await page.keyboard.press("PageDown");
     await page.waitForFunction(() => document.querySelector(".boston-river-map-details").style.opacity === "1", null, { timeout: 3000 });
 
     const overview = page.locator(".boston-river-overview");
