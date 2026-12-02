@@ -1,4 +1,4 @@
-window.createPhotoDetail = function (reducedMotion) {
+window.createPhotoDetail = function (reducedMotion, onWheelDismiss) {
   const dialog = document.getElementById("photo-detail");
   const picture = dialog.querySelector(".detail-picture");
   const img = picture.querySelector("img");
@@ -63,15 +63,25 @@ window.createPhotoDetail = function (reducedMotion) {
   picture.addEventListener("pointermove", e => {
     if (e.pointerType !== "mouse" || reducedMotion.matches) return;
     const rect = picture.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - .5;
-    const y = (e.clientY - rect.top) / rect.height - .5;
-    img.style.transform = `rotateX(${-5 * y}deg) rotateY(${5 * x}deg)`;
+    const x = Math.max(-1, Math.min(1, 2 * (e.clientX - rect.left) / rect.width - 1));
+    const y = Math.max(-1, Math.min(1, 2 * (e.clientY - rect.top) / rect.height - 1));
+    img.style.transform = `rotateX(${-8 * y}deg) rotateY(${8 * x}deg)`;
   });
   picture.addEventListener("pointerleave", rest);
   reducedMotion.addEventListener("change", rest);
-  dialog.querySelector(".detail-close").addEventListener("click", () => dialog.close());
-  dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
-  for (const type of ["wheel", "touchstart", "touchmove", "keydown"]) {
+  dialog.addEventListener("click", e => {
+    if (!e.target.closest("a") && !window.getSelection()?.toString()) dialog.close();
+  });
+  dialog.addEventListener("wheel", e => {
+    e.stopPropagation();
+    if (e.ctrlKey || e.metaKey || e.deltaY <= 0 || Math.abs(e.deltaX) > e.deltaY) return;
+    e.preventDefault();
+    if (dialog.open) {
+      onWheelDismiss();
+      dialog.close();
+    }
+  }, { passive: false });
+  for (const type of ["touchstart", "touchmove", "keydown"]) {
     dialog.addEventListener(type, e => e.stopPropagation());
   }
   dialog.addEventListener("close", () => {

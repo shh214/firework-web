@@ -6,7 +6,9 @@
     const captions = window.FIREWORK_PHOTO_CAPTIONS;
     const url = i => "assets/original-photos/" + photos[i].id + ".jpg";
     const nodes = new Map();
-    const detail = window.createPhotoDetail(reducedMotion);
+    const detail = window.createPhotoDetail(reducedMotion, () => {
+      swallowWheelUntil = performance.now() + 220;
+    });
     const stage = canvas.parentElement;
     const camera = { x: .5, y: .5, logZoom: 0, detail: 0 };
     let width, height, layout, selected = -1, returning = false;
@@ -70,6 +72,11 @@
       if (selected < 0 && now >= swallowWheelUntil) return;
       e.preventDefault();
       e.stopPropagation();
+      // Keep the rest of a trackpad gesture at the level it just returned to.
+      if (now < swallowWheelUntil) {
+        swallowWheelUntil = now + 220;
+        return;
+      }
       if (returning || selected < 0 || e.deltaY > 0) {
         swallowWheelUntil = now + 220;
         zoomOut();

@@ -11,7 +11,7 @@
   <script defer src="../us-fireworks-cloud/cloud-data.js"></script>
   <script defer src="../us-fireworks-sphere/sphere-data.js"></script>
   <script defer src="../us-fireworks-sphere/layout.js"></script>
-  <link rel="stylesheet" href="style.css?v=photo-archive-color-caption">
+  <link rel="stylesheet" href="style.css?v=detail-gestures">
   <script defer src="circle-layout.js"></script>
   <script defer src="../us-fireworks-scroll/matrix-layout.js"></script>
   <script defer src="../us-fireworks-scroll/vendor/gsap.min.js"></script>
@@ -32,8 +32,8 @@
   <script defer src="city-finale.js"></script>
   <script defer src="boston-river.js?v=city-finale"></script>
   <script defer src="assets/photo-details.js"></script>
-  <script defer src="photo-detail.js?v=quoted-caption"></script>
-  <script defer src="photo-explorer.js?v=photo-detail"></script>
+  <script defer src="photo-detail.js?v=detail-gestures"></script>
+  <script defer src="photo-explorer.js?v=detail-gestures"></script>
   <script defer src="opening-burst.js"></script>
   <script defer src="story.js?v=color-caption"></script>
 </head>
@@ -50,7 +50,7 @@
     </nav>
     <div id="story-track">
       <div id="scene">
-        <canvas id="cloud" tabindex="0" role="img" aria-label="Scroll down to burst from a single spark into a globe of Fourth of July fireworks photographs. The globe rotates automatically. Hover over the globe to pause it, or drag to rotate. Hover over a photograph to preview it and click to fly closer. Select a photograph in the close view to open its details. With the canvas focused, use the bracket keys to browse photos and Enter to fly closer. Press Escape to return. Scroll down to explore the city groups, seven fireworks colors, and city color bands. Select a city, then scroll down to see its firework. In cities with map stories, keep scrolling to explore photographs by year and on the water, then compare the nine cities. Scroll up to go back."></canvas>
+        <canvas id="cloud" tabindex="0" role="img" aria-label="Scroll down to burst from a single spark into a globe of Fourth of July fireworks photographs. The globe rotates automatically. Hover over the globe to pause it, or drag to rotate. Hover over a photograph to preview it and click to fly closer. Select a photograph in the close view to open its details. Click again or scroll down to return to the close view. With the canvas focused, use the bracket keys to browse photos and Enter to fly closer. Press Escape to return. Scroll down to explore the city groups, seven fireworks colors, and city color bands. Select a city, then scroll down to see its firework. In cities with map stories, keep scrolling to explore photographs by year and on the water, then compare the nine cities. Scroll up to go back."></canvas>
         <canvas id="burst-trails" aria-hidden="true" hidden></canvas>
         <span class="city-firework-highlight" aria-hidden="true" hidden></span>
         <div id="photo-field" hidden></div>
@@ -118,8 +118,7 @@
       </div>
     </section>
   </main>
-  <dialog id="photo-detail" aria-labelledby="detail-location">
-    <button class="detail-close" type="button" aria-label="Close photograph" autofocus>Close</button>
+  <dialog id="photo-detail" aria-labelledby="detail-location" autofocus>
     <article class="detail-sheet">
       <div class="detail-picture"><img alt=""></div>
       <div class="detail-info">

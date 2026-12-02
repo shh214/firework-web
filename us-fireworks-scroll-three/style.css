@@ -468,19 +468,6 @@
   user-select: text;
 }
 #photo-detail::backdrop { background: rgb(0 0 0 / 65%); }
-.detail-close {
-  position: fixed;
-  inset: 16px 24px auto auto;
-  z-index: 1;
-  min-height: 44px;
-  padding: 0 8px;
-  border: 0;
-  background: transparent;
-  color: #c7c5bf;
-  font: inherit;
-  cursor: pointer;
-}
-.detail-close:is(:hover, :focus-visible) { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
 .detail-sheet {
   --frame-width: min(54vw, calc(64dvh * var(--photo-aspect)));
   width: var(--frame-width);
