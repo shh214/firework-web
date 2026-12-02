@@ -386,8 +386,9 @@
         const targetY = mapY + node.y * scale;
         const [sourceX, sourceY, sourceRadius] = years.position(node.source.id) ?? [targetX, targetY, 0];
         const travel = phase(time, node.arrival - fallDuration, node.arrival);
-        const x = mix(sourceX, targetX, travel);
-        const y = mix(sourceY, targetY, travel);
+        // An overview-only dot has no destination on the local map.
+        const x = node.overviewOnly ? sourceX : mix(sourceX, targetX, travel);
+        const y = node.overviewOnly ? sourceY : mix(sourceY, targetY, travel);
         // Circles trimmed by the local taper shrink during travel and expand in the overview.
         const radius = mix(sourceRadius, node.visible ? node.r * scale : 0, travel);
         if (radius > 0) paint(node.color, x, y, radius, mix(opacity, riverOpacity, travel));

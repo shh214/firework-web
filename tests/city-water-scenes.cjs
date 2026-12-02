@@ -104,17 +104,21 @@ async function pointInEarlyLayout(page, layout) {
 
 async function checkDirectReflow(page, dots) {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  const { firstPositions, lowestAlpha, waterAlpha } = await dots.evaluate(async canvas => {
+  const { firstPositions, lowestAlpha, waterAlpha, outsideCanvas } = await dots.evaluate(async canvas => {
     const context = canvas.getContext("2d");
     const { arc, clearRect } = context;
     const firstPositions = new Set();
-    let first = true, lowestAlpha = 1;
+    let first = true, lowestAlpha = 1, outsideCanvas = 0;
     context.clearRect = function (...args) {
       first = true;
       return clearRect.apply(this, args);
     };
     context.arc = function (x, y, radius, ...args) {
       if (radius > 0) {
+        const transform = this.getTransform();
+        const center = transform.transformPoint({ x, y });
+        if (center.x - radius * transform.a < 0 || center.x + radius * transform.a > canvas.width ||
+            center.y - radius * transform.d < 0 || center.y + radius * transform.d > canvas.height) outsideCanvas++;
         lowestAlpha = Math.min(lowestAlpha, this.globalAlpha);
         if (first) firstPositions.add(`${x.toFixed(1)},${y.toFixed(1)}`);
         first = false;
@@ -124,13 +128,14 @@ async function checkDirectReflow(page, dots) {
     try {
       window.dispatchEvent(new KeyboardEvent("keydown", { key: "PageDown", cancelable: true }));
       await new Promise(resolve => setTimeout(resolve, 1750));
-      return { firstPositions: firstPositions.size, lowestAlpha, waterAlpha: window.FIREWORK_CITY_WATER_CIRCLES.opacity };
+      return { firstPositions: firstPositions.size, lowestAlpha, outsideCanvas, waterAlpha: window.FIREWORK_CITY_WATER_CIRCLES.opacity };
     } finally {
       delete context.arc;
       delete context.clearRect;
     }
   });
   assert.ok(firstPositions > 4, "Color circles should move across multiple frames");
+  assert.equal(outsideCanvas, 0, "Every circle should stay fully inside the canvas throughout the transition");
   assert.ok(lowestAlpha >= waterAlpha - .01, "Color circles should move without fading away");
   await page.emulateMedia({ reducedMotion: "reduce" });
 }
@@ -190,10 +195,9 @@ async function checkCity(browser, city) {
     await page.waitForTimeout(200);
     assert.equal(await years.evaluate(el => el.style.opacity), "1", "The year scene must retain its reading time");
     await page.waitForTimeout(380);
-    if (testEarlyScenes) {
-      await checkHoverPhoto(page, await pointInEarlyLayout(page, "years"));
-      await checkDirectReflow(page, dots);
-    } else await page.keyboard.press("PageDown");
+    if (testEarlyScenes) await checkHoverPhoto(page, await pointInEarlyLayout(page, "years"));
+    if (testEarlyScenes || city.slug === "san-diego") await checkDirectReflow(page, dots);
+    else await page.keyboard.press("PageDown");
     await page.waitForFunction(() => document.querySelector(".boston-year-labels").style.opacity === "0");
     assert.equal(await map.evaluate(el => el.style.opacity), "0");
     assert.ok(await dots.evaluate(anyDots), "The water layout must appear before its map");

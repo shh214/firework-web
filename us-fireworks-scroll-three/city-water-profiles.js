@@ -45,7 +45,7 @@
       ...node,
       x: (node.x / fit + farX - nearOrigin[0]) / nearScale[0],
       y: (node.y / fit + farY - nearOrigin[1]) / nearScale[1],
-      r: node.r / (nearScale[0] * fit), visible: false,
+      r: node.r / (nearScale[0] * fit), visible: false, overviewOnly: true,
     });
     return {
       localSrc: "city-water-maps/" + (local.basemap ?? city.basemap),
