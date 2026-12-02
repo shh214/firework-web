@@ -19,21 +19,13 @@ window.createOpeningTitle = function (section, animation, reducedMotion, request
     onComplete() { section.hidden = true; requestDraw(); },
     onReverseComplete: requestDraw,
   });
-  // This timeline is measured in distance: 0 is the caption, .5 is halfway
-  // to the origin, and 1 is ignition. All parts follow the same flight speed.
-  const ascent = gsap.timeline({ paused: true, defaults: { ease: "none" } });
-  ascent.to(copy, { top: "0%", yPercent: -50, duration: 1 }, 0)
-    .to(ink, { scaleX: .008, scaleY: .48, duration: .5, ease: "sine.inOut" }, 0)
-    .fromTo(streak, { opacity: 0, scaleY: .2 }, { opacity: 1, duration: .20, ease: "sine.inOut" }, .30)
-    .to(ink, { opacity: 0, duration: .20, ease: "sine.inOut" }, .30)
-    .to(streak, { scaleY: 1, duration: .50, ease: "sine.in" }, .50);
-
-  // The caption rises steadily for one second. The last .4 seconds start at the
-  // same velocity and accelerate all the way to ignition.
-  flight.to(ascent, { time: .5, duration: 1, ease: "none" })
-    .to(ascent, { time: 1, duration: .4, ease: t => t * (.4 + .6 * t) })
-    .addLabel("ignition")
-    .set(streak, { opacity: 0 }, "ignition")
+  flight.to(ink, { scaleX: .008, scaleY: .48, duration: .55, ease: "power2.inOut" }, 0)
+    .fromTo(streak, { opacity: 0, scaleY: .26 }, { opacity: 1, scaleY: .55, duration: .18 }, .39)
+    .to(ink, { opacity: 0, duration: .12 }, .46)
+    .to(copy, { top: "0%", yPercent: -50, duration: .78, ease: "power2.in" }, .52)
+    .to(streak, { scaleY: 1, duration: .60, ease: "power2.in" }, .54)
+    .addLabel("ignition", 1.30)
+    .to(streak, { opacity: 0, scaleY: .08, duration: .16 }, "ignition")
     .to(animation, { opening: 1, duration: .85, ease: "none" }, "ignition");
 
   function show(origin, immediate) {
