@@ -58,10 +58,11 @@ async function checkSeattle(browser) {
     const label = await figure.locator("figcaption").boundingBox();
     const centerX = spot.x + spot.width / 2, centerY = spot.y + spot.height / 2;
     const labelGap = Math.max(label.x - centerX, centerX - label.x - label.width);
-    assert.ok(Math.abs(labelGap - 10) < 1, "Place name sits next to its mark");
+    assert.ok(Math.abs(labelGap - 14) < 1, "Place name sits next to its mark");
     assert.ok(Math.abs(label.y + label.height / 2 - centerY) < 1, "Place name aligns with the mark center");
     assert.ok(box.x >= 0 && box.y >= 0 && box.x + box.width <= viewport.width && box.y + box.height <= viewport.height);
-    assert.ok(Math.min(Math.abs(box.y + box.height - spot.y), Math.abs(box.y - spot.y - spot.height)) < 12);
+    const photoGap = Math.max(box.y - centerY, centerY - box.y - box.height);
+    assert.ok(Math.abs(photoGap - 14) < 1, "Photos are spaced from the mark center");
     assert.equal(await figure.evaluate(el => getComputedStyle(el).backgroundColor), "rgba(0, 0, 0, 0)");
     if (process.env.VIEWPOINT_SCREENSHOTS) await page.screenshot({ path: resolve(process.env.VIEWPOINT_SCREENSHOTS,
       "viewpoints-desktop.png") });

@@ -63,11 +63,13 @@
 
     function nearest(event) {
       const box = layer.getBoundingClientRect();
-      let closest, distance = event.pointerType === "touch" ? 20 : 12;
+      const hitRadius = event.pointerType === "touch" ? 20 : 12;
+      let closest, distance = Infinity;
       points.forEach((p, index) => {
         const d = Math.hypot(event.clientX - box.left - box.width * p.x / 100,
           event.clientY - box.top - box.height * p.y / 100);
-        if (d < distance) { closest = index; distance = d; }
+        const radius = index === active ? Math.max(hitRadius, 16) : hitRadius;
+        if (d < radius && d < distance) { closest = index; distance = d; }
       });
       return closest;
     }

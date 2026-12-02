@@ -18,12 +18,12 @@
       const preferredX = point.x < 50 ? x - width : x;
       const left = Math.max(6, Math.min(preferredX, bounds.width - width - 6));
       figure.style.left = left + "px";
-      const above = y - height - 10;
+      const gap = 14;
+      const above = y - height - gap;
       const axisBottom = document.getElementById("axis").getBoundingClientRect().bottom - bounds.top;
-      const top = above >= axisBottom + 4 ? above : Math.min(y + 10, bounds.height - height - 6);
+      const top = above >= axisBottom + 4 ? above : Math.min(y + gap, bounds.height - height - 6);
       figure.style.top = top + "px";
 
-      const gap = 10;
       const captionX = x + gap + caption.offsetWidth <= bounds.width - 6 ? x + gap : x - gap - caption.offsetWidth;
       caption.style.left = (captionX - left) + "px";
       caption.style.top = (y - top) + "px";
