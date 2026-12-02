@@ -6,11 +6,13 @@
     const captions = window.FIREWORK_PHOTO_CAPTIONS;
     const url = i => "assets/original-photos/" + photos[i].id + ".jpg";
     const nodes = new Map();
+    const detail = window.createPhotoDetail(reducedMotion);
+    const stage = canvas.parentElement;
     const camera = { x: .5, y: .5, logZoom: 0, detail: 0 };
     let width, height, layout, selected = -1, returning = false;
     let grid, columnPitch, rowPitch;
     let pan, swallowWheelUntil = 0;
-    let panX = 0, panY = 0;
+    let panX = 0, panY = 0, draggedButton = false;
 
     function tween(properties, seconds, onComplete) {
       // Fold dragging into the next flight's starting position.
@@ -36,6 +38,7 @@
       panX = panY = 0;
       returning = false;
       pan = null;
+      detail.close();
       field.hidden = true;
       field.replaceChildren();
       nodes.clear();
@@ -55,12 +58,13 @@
       selected = index;
       returning = false;
       pan = null;
+      field.inert = true;
       field.hidden = false;
       canvas.classList.add("exploring");
       tween(destination(index), .85);
       requestDraw();
     }
-    canvas.addEventListener("wheel", e => {
+    stage.addEventListener("wheel", e => {
       if (e.ctrlKey || e.metaKey || (!e.deltaY && !e.deltaX)) return;
       const now = performance.now();
       if (selected < 0 && now >= swallowWheelUntil) return;
@@ -72,17 +76,24 @@
       }
     }, { passive: false });
     window.addEventListener("keydown", e => {
-      if (selected >= 0 && e.key === "Escape") zoomOut();
+      if (detail.visible || selected < 0) return;
+      if (e.key === "Escape") zoomOut();
+      if (e.key === "Enter" && e.target === canvas && !returning && camera.detail === 1) {
+        detail.open(photos[selected].id, url(selected));
+      }
     });
     for (const type of ["touchstart", "touchmove"]) {
-      canvas.addEventListener(type, e => { if (selected >= 0) e.stopPropagation(); }, { passive: true });
+      stage.addEventListener(type, e => { if (selected >= 0) e.stopPropagation(); }, { passive: true });
     }
-    canvas.addEventListener("pointerdown", e => {
+    stage.addEventListener("pointerdown", e => {
       if (selected < 0 || returning || e.button !== 0 || !e.isPrimary) return;
-      pan = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
-      canvas.setPointerCapture(e.pointerId);
+      if (e.target !== canvas && !field.contains(e.target)) return;
+      const button = e.target.closest("#photo-field button");
+      draggedButton = false;
+      pan = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, button };
+      (button || canvas).setPointerCapture(e.pointerId);
     });
-    canvas.addEventListener("pointermove", e => {
+    stage.addEventListener("pointermove", e => {
       if (!pan || pan.id !== e.pointerId) return;
       if (!pan.moved && Math.hypot(e.clientX - pan.x, e.clientY - pan.y) < 5) return;
       pan.moved = true;
@@ -94,9 +105,10 @@
       requestDraw();
     });
     for (const type of ["lostpointercapture", "pointercancel", "pointerup"]) {
-      canvas.addEventListener(type, e => {
+      stage.addEventListener(type, e => {
         if (pan?.id !== e.pointerId) return;
-        const tapped = type === "pointerup" && !pan.moved;
+        const tapped = type === "pointerup" && !pan.moved && !pan.button;
+        draggedButton = Boolean(pan.button && pan.moved);
         pan = null;
         if (tapped) zoomOut();
       });
@@ -110,7 +122,15 @@
       const caption = document.createElement("figcaption");
       const [city, year] = captions[photos[i].id];
       caption.append(city, document.createElement("br"), String(year));
-      figure.append(image, caption);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("aria-label", "View photograph by " + window.FIREWORK_PHOTO_DETAILS.byId[photos[i].id].author + " in " + city);
+      button.append(image);
+      image.draggable = false;
+      button.addEventListener("click", e => {
+        if (!returning && (!draggedButton || e.detail === 0)) detail.open(photos[i].id, url(i));
+      });
+      figure.append(button, caption);
       field.append(figure);
       nodes.set(i, figure);
       return figure;
@@ -136,6 +156,7 @@
       }
       renderer.draw(frame, order);
       field.style.opacity = mix;
+      field.inert = returning || camera.detail < 1;
       // Reserve space for both caption lines. Give the chosen photo first
       // pick, then use the scene's front-to-back order for crowded neighbors.
       const visible = new Set(), occupied = [];
