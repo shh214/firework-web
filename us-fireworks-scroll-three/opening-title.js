@@ -32,8 +32,8 @@ window.createOpeningTitle = function (section, animation, reducedMotion, request
   flight.to(ascent, { time: .5, duration: 1.2, ease: t => t * (.8 + .2 * t) })
     .to(ascent, { time: 1, duration: .4, ease: t => t * (.4 + .6 * t) })
     .addLabel("ignition")
-    .to(streak, { opacity: 0, scaleY: .08, duration: .16, ease: "sine.out" }, "ignition")
-    .to(animation, { opening: 1, duration: 1.55, ease: "none" }, "ignition");
+    .set(streak, { opacity: 0 }, "ignition")
+    .to(animation, { opening: 1, duration: .85, ease: "none" }, "ignition");
 
   function show(origin, immediate) {
     atOrigin = origin;
