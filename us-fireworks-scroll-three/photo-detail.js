@@ -51,8 +51,9 @@ window.createPhotoDetail = function (reducedMotion) {
     author.textContent = record.author;
     camera.hidden = !record.camera;
     camera.textContent = record.camera ? "Camera: " + record.camera : "";
-    description.textContent = record.description;
-    description.hidden = !record.description;
+    const words = record.description.replace(/^"(.*)"$/s, "$1").replace(/^“(.*)”$/s, "$1");
+    description.textContent = words ? `“${words}”` : "";
+    description.hidden = !words;
     showColors(record.colors);
     dialog.showModal();
     dialog.scrollTop = 0;
