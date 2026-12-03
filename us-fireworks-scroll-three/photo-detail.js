@@ -32,18 +32,19 @@ window.createPhotoDetail = function (reducedMotion, onWheelDismiss) {
     }
   }
 
-  function open(id, preview) {
+  function open(id, preview, assignedCity) {
     const record = data.byId[id];
     if (!record || dialog.open) return;
     currentId = id;
     dialog.style.setProperty("--photo-aspect", record.width / record.height);
-    img.alt = "Fireworks in " + record.city + " photographed by " + record.author;
+    const city = assignedCity ?? record.city;
+    img.alt = "Fireworks in " + city + " photographed by " + record.author;
     img.src = preview;
     // Keep the local photograph visible while the larger archival image loads.
     const large = new Image();
     large.onload = () => { if (currentId === id && dialog.open) img.src = large.src; };
     large.src = record.large;
-    location.textContent = record.city;
+    location.textContent = city;
     const [day, clock] = record.taken.split(/[ T]/);
     time.dateTime = record.taken.replace(" ", "T");
     time.textContent = day + (clock ? "  " + clock.slice(0, 5) : "");
