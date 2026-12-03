@@ -226,7 +226,7 @@ async function checkMainFinale(page, url) {
   });
   try {
     const page = await browser.newPage({ reducedMotion: "reduce", viewport: { width: 1246, height: 794 } });
-    const url = pathToFileURL(path.join(__dirname, "../us-fireworks-scroll-three/index.html"));
+    const url = pathToFileURL(path.join(__dirname, "../fireworks-atlas/index.html"));
     await page.goto(url.href);
     const boston = page.getByRole("button", { name: "Boston", exact: true });
     await boston.waitFor({ state: "attached" });

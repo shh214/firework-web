@@ -1,4 +1,4 @@
-"""Build the three-stage viewer's atlas and optional full-size cutouts."""
+"""Build the viewer's photo atlas and optional full-size cutouts."""
 
 import argparse
 import hashlib
@@ -16,9 +16,9 @@ from PIL import Image
 from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parents[1]
-if not (ROOT / "research").is_dir():
+if not (ROOT / "research" / "us_top10_color_full_2026-11-22" / "pixel_selections.sqlite3").is_file():
     ROOT = ROOT.parent
-OUTPUT = ROOT / "us-fireworks-scroll-three"
+OUTPUT = Path(__file__).resolve().parent
 SELECTIONS = ROOT / "research" / "us_top10_color_full_2026-11-22"
 ADJACENT_PIXELS = np.ones((3, 3), dtype=bool)
 sys.path.insert(0, str(SELECTIONS))

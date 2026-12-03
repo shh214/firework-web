@@ -5,10 +5,10 @@ const { pathToFileURL } = require("node:url");
 const { chromium } = require("playwright");
 
 global.window = {};
-require("../us-fireworks-scroll-three/circle-layout.js");
-require("../us-fireworks-scroll-three/assets/photo-captions.js");
-require("../us-fireworks-scroll-three/city-water-stories.js");
-require("../us-fireworks-scroll-three/city-water-maps/regions.js");
+require("../fireworks-atlas/circle-layout.js");
+require("../fireworks-atlas/assets/photo-captions.js");
+require("../fireworks-atlas/city-water-stories.js");
+require("../fireworks-atlas/city-water-maps/regions.js");
 
 const source = window.FIREWORK_CIRCLES;
 const enabled = window.FIREWORK_WATER_STORY_CITIES;
@@ -147,7 +147,7 @@ async function checkCity(browser, city) {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   try {
-    const url = pathToFileURL(path.join(__dirname, "../us-fireworks-scroll-three/index.html"));
+    const url = pathToFileURL(path.join(__dirname, "../fireworks-atlas/index.html"));
     await page.goto(url.href);
     const axis = page.locator("#axis");
     const button = axis.getByRole("button", { name: city.city, exact: true });

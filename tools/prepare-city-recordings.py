@@ -15,7 +15,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--ffmpeg', type=Path, required=True)
 parser.add_argument('--selections', type=Path, required=True)
 args = parser.parse_args()
-output = Path(__file__).resolve().parents[1] / 'us-fireworks-scroll-three/assets/audio/cities'
+output = Path(__file__).resolve().parents[1] / 'fireworks-atlas/assets/audio/cities'
 output.mkdir(parents=True, exist_ok=True)
 source_records = json.loads(args.selections.read_text(encoding='utf-8'))
 base_filter = 'highpass=f=80,equalizer=f=1800:t=o:w=1:g=1.5,acompressor=threshold=0.08:ratio=3:attack=3:release=180:makeup=1:knee=4:link=maximum:detection=peak'

@@ -1,6 +1,6 @@
 PROSEMINAR FIREWORKS / PAGE-EDIT - VIEWING SPOTS AND COHERENT REPLAY
 
-Main page: http://127.0.0.1:8765/us-fireworks-scroll-three/?scene=cities&v=viewpoints-replay
+Main page: http://127.0.0.1:8765/fireworks-atlas/?scene=cities&v=viewpoints-replay
 
 Nine continuous white SVG skylines retain their original reference geometry.
 Three small night/twilight photographs per city use distinct irregular positions,

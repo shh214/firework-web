@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const base = process.env.FIREWORK_URL || 'http://127.0.0.1:8001/us-fireworks-scroll-three/';
+const base = process.env.FIREWORK_URL || 'http://127.0.0.1:8001/fireworks-atlas/';
 const screenshotDir = process.env.FIREWORK_SCREENSHOTS;
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH,

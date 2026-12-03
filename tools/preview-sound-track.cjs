@@ -17,8 +17,16 @@ const server = http.createServer((request, response) => {
   if (pathname.includes('\0') || pathname.split(/[\\/]/).some(part => part.startsWith('.'))) {
     response.writeHead(403).end(); return;
   }
+  const previousPath = '/us-fireworks-scroll-three';
+  if (pathname === '/fireworks-atlas' || pathname === previousPath || pathname.startsWith(previousPath + '/')) {
+    const target = new URL(request.url, 'http://localhost');
+    target.pathname = pathname.replace(previousPath, '/fireworks-atlas');
+    if (target.pathname === '/fireworks-atlas') target.pathname += '/';
+    response.writeHead(301, { Location: target.pathname + target.search }).end();
+    return;
+  }
   if (pathname === '/') {
-    response.writeHead(302, { Location: '/us-fireworks-scroll-three/?scene=cities&preview=sound-track' }).end(); return;
+    response.writeHead(302, { Location: '/fireworks-atlas/?scene=cities&preview=sound-track' }).end(); return;
   }
   let file = path.resolve(root, '.' + pathname);
   if (!file.startsWith(root + path.sep)) { response.writeHead(403).end(); return; }
@@ -50,5 +58,5 @@ const server = http.createServer((request, response) => {
   } catch { response.writeHead(404).end('Not found'); }
 });
 server.listen(port, '127.0.0.1', () => {
-  console.log(`Sound-track preview: http://127.0.0.1:${port}/us-fireworks-scroll-three/?scene=cities&preview=sound-track`);
+  console.log(`Sound-track preview: http://127.0.0.1:${port}/fireworks-atlas/?scene=cities&preview=sound-track`);
 });

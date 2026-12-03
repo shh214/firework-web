@@ -12,7 +12,7 @@ async function checkSeattle(browser) {
   page.on("requestfinished", request => resources.add(new URL(request.url()).pathname.split("/").pop()));
   page.on("pageerror", error => errors.push(error.message));
   const url = process.env.VIEWPOINT_PAGE ? new URL(process.env.VIEWPOINT_PAGE)
-    : pathToFileURL(resolve(__dirname, "../us-fireworks-scroll-three/index.html"));
+    : pathToFileURL(resolve(__dirname, "../fireworks-atlas/index.html"));
   url.search = "?scene=viewpoints&city=Seattle";
   try {
     await page.goto(url.href);

@@ -8,11 +8,11 @@ From the repository directory, run:
 node tools/preview-sound-track.cjs
 ```
 
-Open [the city selection preview](http://127.0.0.1:8013/us-fireworks-scroll-three/?scene=cities&preview=sound-track-burst-20), then click a city. To check the complete experience, open [the starting point](http://127.0.0.1:8013/us-fireworks-scroll-three/).
+Open [the city selection preview](http://127.0.0.1:8013/fireworks-atlas/?scene=cities&preview=sound-track-burst-20), then click a city. To check the complete experience, open [the starting point](http://127.0.0.1:8013/fireworks-atlas/).
 
 The preview serves the actual three-act page and its existing animation/gesture implementation. It requires no installation or build. The server binds only to this computer and supports MP3 byte-range requests. Pass another port as the last argument if needed.
 
-- Each city has its own processed 60-second recording in `us-fireworks-scroll-three/assets/audio/cities/`.
+- Each city has its own processed 60-second recording in `fireworks-atlas/assets/audio/cities/`.
 - The recording starts with the city animation at 85% playback volume, fades to 40% as the Places scene appears, and keeps that scene level during its firework reprise. It fades to 20% during years, maps, viewing locations, and the city Waterways comparison. Each scene change takes 0.9 seconds; navigating back restores the corresponding scene level without restarting the recording. Direct Places and viewing-location links start at 40% and 20% respectively.
 - Every visible explosion has its synchronized sound at 42% gain. During the cue, crowd audio drops to 12% over 80 ms so the explosion stands out, then returns to the current scene level over 0.6 seconds. The recording continues throughout, including the reprise.
 - Music under the recording is reduced to 3%, and 2% during analysis.

@@ -1,7 +1,7 @@
 // Serve the repository first. Optional: FIREWORK_URL, CHROME_PATH, SOUNDTRACK_SCREENSHOT.
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
-const base = process.env.FIREWORK_URL || 'http://127.0.0.1:8013/us-fireworks-scroll-three/';
+const base = process.env.FIREWORK_URL || 'http://127.0.0.1:8013/fireworks-atlas/';
 const cities = { 'San Diego': 'san-diego', 'St. Louis': 'st-louis', 'San Francisco': 'san-francisco',
   'Washington, DC': 'washington-dc', Seattle: 'seattle', Boston: 'boston',
   'New York City': 'new-york-city', Nashville: 'nashville', Philadelphia: 'philadelphia' };

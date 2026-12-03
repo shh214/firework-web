@@ -1,7 +1,7 @@
 // Serve the repository first. FIREWORK_URL can override the local preview URL.
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
-const base = process.env.FIREWORK_URL || "http://127.0.0.1:8001/us-fireworks-scroll-three/";
+const base = process.env.FIREWORK_URL || "http://127.0.0.1:8001/fireworks-atlas/";
 const assignments = {
   "San Diego": "radial", "St. Louis": "willow", "San Francisco": "radial",
   "Washington, DC": "willow", Seattle: "radial", Boston: "willow",

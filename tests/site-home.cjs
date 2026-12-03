@@ -1,7 +1,7 @@
 // Serve the repo, then run with Playwright installed. Optional: FIREWORK_URL and CHROME_PATH.
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
-const base = process.env.FIREWORK_URL || "http://127.0.0.1:8001/us-fireworks-scroll-three/";
+const base = process.env.FIREWORK_URL || "http://127.0.0.1:8001/fireworks-atlas/";
 
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH,
