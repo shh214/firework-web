@@ -62,7 +62,9 @@ const screenshotDir = process.env.FIREWORK_SCREENSHOTS;
     await page.waitForTimeout(1000); await key('Boston:firework'); await bounds();
     if (screenshotDir) await page.screenshot({path:path.join(screenshotDir,'guide-boston.png')});
     for(const scene of ['Boston:years','Boston:water:2','Boston:water:3','Boston:water:4','Boston:viewpoints','finale']) {
-      await next(); await key(scene); await bounds();
+      if (scene !== 'Boston:water:3') await page.keyboard.press('PageDown');
+      await key(scene); await bounds();
+      if (scene !== 'Boston:water:2') await page.waitForTimeout(950);
       if(scene==='Boston:water:3' && screenshotDir) await page.screenshot({path:path.join(screenshotDir,'guide-map.png')});
     }
     await page.keyboard.press('PageUp'); await page.waitForTimeout(750); await key('Boston:viewpoints');

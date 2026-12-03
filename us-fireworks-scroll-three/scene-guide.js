@@ -33,7 +33,7 @@
         waterScene === 2 ? "The photographs trace the water’s shape, not their shooting locations."
           : waterScene === 3 ? "The map reveals the water beneath the photographs; positions are schematic."
           : "The city’s photographs within its waterways; positions are schematic, not shooting locations.",
-        waterScene === 2 ? "Hover for a photo. Scroll for a map."
+        waterScene === 2 ? "Hover for a photo."
           : waterScene === 3 ? "Scroll for a wider view." : "Scroll to explore viewing locations."]];
       return [city + ":firework", [city,
         "One dot per photograph in the city’s Fourth of July collection.",
