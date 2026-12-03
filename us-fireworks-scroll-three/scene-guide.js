@@ -19,9 +19,15 @@
     const hint = panel.querySelector(".scene-guide-hint");
     let currentKey, fade, revealed = false, captionBottom = 0;
 
-    function chapterFor({ chapter, city, waterScene, exploring }) {
+    function chapterFor({ chapter, city, waterScene, places, reprise, exploring }) {
       if (exploring) return ["photos", chapters.photos];
       if (!city) return [chapter, chapters[chapter]];
+      if (reprise) return [city + ":reprise", [city,
+        "From the city to its Fourth of July photographs.",
+        "The firework returns before the city gives way to its photographs."]];
+      if (places) return [city + ":places", [city + " · Places",
+        "The city after dark, traced through its landmarks.",
+        "Select a photograph. Scroll to return to the firework, then explore years."]];
       if (waterScene === 6) return ["finale", chapters.finale];
       if (waterScene === 5) return [city + ":viewpoints", [city + " · Viewing locations",
         "Explore the places linked to the city’s firework photographs.",
@@ -37,7 +43,7 @@
           : waterScene === 3 ? "Scroll for a wider view." : "Scroll to explore viewing locations."]];
       return [city + ":firework", [city,
         "One dot per photograph in the city’s Fourth of July collection.",
-        "Hover for a photo. Scroll for years."]];
+        "The skyline draws beneath the firework."]];
     }
 
     function write(copy) {
@@ -69,6 +75,8 @@
       const copies = [...Object.values(chapters)];
       for (const city of ["Washington, DC", "San Francisco", "Philadelphia"]) {
         for (const waterScene of [0, 1, 2, 3, 4, 5]) copies.push(chapterFor({ city, waterScene })[1]);
+        copies.push(chapterFor({ city, places: true })[1]);
+        copies.push(chapterFor({ city, reprise: true })[1]);
       }
       captionBottom = 0;
       for (const copy of copies) {

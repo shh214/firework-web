@@ -1,0 +1,137 @@
+[
+  {
+    "src": "images/san-diego/coronado-bridge.webp",
+    "bytes": 61830,
+    "sha256": "bcc3604e6939073d7ceb4b639f94e6a0b5e34fd02316e3a82149163ababbfa43"
+  },
+  {
+    "src": "images/san-diego/uss-midway.webp",
+    "bytes": 119190,
+    "sha256": "c6c2969f78c76d140a0affac971387f338d983f90a0cce4aa5a6394c0492f852"
+  },
+  {
+    "src": "images/san-diego/harbor-island.webp",
+    "bytes": 285090,
+    "sha256": "106c67b5b38afb34aba83fea6b97b2bd9201698b091e1b0dab4da68251941d4c"
+  },
+  {
+    "src": "images/st-louis/old-courthouse.webp",
+    "bytes": 205068,
+    "sha256": "a319291b214eafde233f534c25f6e72abd095cd1232dbf1f0211d2804cf853b4"
+  },
+  {
+    "src": "images/st-louis/gateway-arch.webp",
+    "bytes": 98436,
+    "sha256": "bcddd423af84aab775eeabac4227ff141723a2f7fcf68a1b7f653437dab8970c"
+  },
+  {
+    "src": "images/st-louis/art-museum.webp",
+    "bytes": 58826,
+    "sha256": "5dea4c65e4df724dc0c126e1b7c1ddd3c618f7a68b116249c5fdf8404bd37f74"
+  },
+  {
+    "src": "images/san-francisco/golden-gate-bridge.webp",
+    "bytes": 163204,
+    "sha256": "6a26307ea21924df318c580745bc6a8f602101bf9a68614059cdcb77236462c5"
+  },
+  {
+    "src": "images/san-francisco/pier-39.webp",
+    "bytes": 429872,
+    "sha256": "7bd8047d7bd91efeae5beee7c18807f5cbabb446fa1c2654955b8d8966db776e"
+  },
+  {
+    "src": "images/san-francisco/ferry-building.webp",
+    "bytes": 207364,
+    "sha256": "a164db1b4e27dac673c37e5583fc375fbbed0905ef894d54e46b8e99d19d08d8"
+  },
+  {
+    "src": "images/washington-dc/united-states-capitol.webp",
+    "bytes": 184078,
+    "sha256": "668ca924bb87f6cd693e19d588848c4e455316ed51613e404e99145454d013ab"
+  },
+  {
+    "src": "images/washington-dc/washington-monument.webp",
+    "bytes": 126286,
+    "sha256": "3553ab70d665504cf7cf6d7b6af501d60a302ef378eb22285fb4c8032c1ed462"
+  },
+  {
+    "src": "images/washington-dc/lincoln-memorial.webp",
+    "bytes": 182030,
+    "sha256": "f19cc7481261f4af20c3b3dbf833cde980d989d09cf18ae52a9302f447b43231"
+  },
+  {
+    "src": "images/seattle/space-needle.webp",
+    "bytes": 253868,
+    "sha256": "2acb18b6750ce18f0320c1361d62df76b439c34cb0746fc20ea992623f39dba3"
+  },
+  {
+    "src": "images/seattle/gas-works-park.webp",
+    "bytes": 185854,
+    "sha256": "8b4a58f6df35ef7cd24e82b831c9977ca921e21abd370850b8da7350d92e4c17"
+  },
+  {
+    "src": "images/seattle/pike-place-market.webp",
+    "bytes": 180452,
+    "sha256": "e6c2923a810ec69be6e5bad5fb38eac1d17b6d455e8ea8771ec9a750bdfd65aa"
+  },
+  {
+    "src": "images/boston/cambridge-mit-riverbank.webp",
+    "bytes": 99386,
+    "sha256": "0cd5532c8e4beb30a5cd0c0813df4f35549834f8e2d986c6412d000e94cf1f65"
+  },
+  {
+    "src": "images/boston/massachusetts-state-house.webp",
+    "bytes": 293462,
+    "sha256": "43f8be91b4143091a656997469e28dd6bfd8dbc65a48899c544fca12325af8ce"
+  },
+  {
+    "src": "images/boston/bunker-hill-monument.webp",
+    "bytes": 81354,
+    "sha256": "13b49f2a9146126eb9563bd3d901e8394e170974e26866b38f71d613f31eb260"
+  },
+  {
+    "src": "images/new-york-city/statue-of-liberty.webp",
+    "bytes": 41830,
+    "sha256": "e3632edd2e80b329f8e5e66566e938832e7fde8092f3f8cf458e6d5b881d094d"
+  },
+  {
+    "src": "images/new-york-city/empire-state-building.webp",
+    "bytes": 284346,
+    "sha256": "dbcea1a039311f9e3718e29accb46b1d92c6ca65e3a22c006902c640a85e5f66"
+  },
+  {
+    "src": "images/new-york-city/brooklyn-heights-promenade.webp",
+    "bytes": 290264,
+    "sha256": "afd436e067e423efa1c70e687ef7b4c2d866c526eeb334f187a1ff6c17c02645"
+  },
+  {
+    "src": "images/nashville/tennessee-state-capitol.webp",
+    "bytes": 140008,
+    "sha256": "62ec903ff70c6cf97fec87c8102430d6179531f78f393a1e246f708487a54bdc"
+  },
+  {
+    "src": "images/nashville/att-building.webp",
+    "bytes": 287120,
+    "sha256": "fd793c406d152d752d5af42c8b075590405e30508a7d7813cf346840b8b4cc02"
+  },
+  {
+    "src": "images/nashville/east-bank-greenway.webp",
+    "bytes": 254070,
+    "sha256": "2aacfbefb80217da863edbe712e48b2f5476dcca168a72ce469d2440ad2a7e5e"
+  },
+  {
+    "src": "images/philadelphia/independence-hall.webp",
+    "bytes": 455512,
+    "sha256": "7b3c037ce54097043f66397a7ac9cf1d0c557ad7b59e1b4d5b666f95c2029611"
+  },
+  {
+    "src": "images/philadelphia/city-hall.webp",
+    "bytes": 228314,
+    "sha256": "b8210c35d8ee53bc4f89b36d3fe8e37d8367643c65086e1fe663fd50db2031a5"
+  },
+  {
+    "src": "images/philadelphia/kelly-drive-riverfront.webp",
+    "bytes": 79144,
+    "sha256": "86a8c811f45fd7cde84f9365a25ed1854be98835ef37faa3418447fe4cdeb3dd"
+  }
+]
