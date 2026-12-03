@@ -66,7 +66,7 @@ const base = process.env.FIREWORK_URL || "http://127.0.0.1:8001/us-fireworks-scr
       await page.waitForFunction(() => selectionSampleDone);
       const frames = await page.evaluate(() => selectionFrames);
       const finished = frames.at(-1);
-      assert.ok(finished.time >= 950 && finished.time < 1200, "Zoom and flight finish in one second without an intervening pause");
+      assert.ok(finished.time >= 1450 && finished.time < 1700, "Zoom and flight finish in 1.5 seconds without an intervening pause");
       const zoomFrames = frames.filter(frame => frame.time <= 480);
       for (const frame of zoomFrames) {
         assert.ok(frame.positions.every(point => Math.abs(point.x - point.sourceX) < .1 && Math.abs(point.y - point.sourceY) < .1),
@@ -76,8 +76,8 @@ const base = process.env.FIREWORK_URL || "http://127.0.0.1:8001/us-fireworks-scr
       if (!reduced) {
         const departure = frames.find(frame => frame.mix < 1);
         assert.ok(departure.time >= 480 && departure.time < 600, "The flight starts immediately after the half-second zoom");
-        assert.ok(finished.time - departure.time >= 450 && finished.time - departure.time < 600,
-          "Movement to the row takes half a second");
+        assert.ok(finished.time - departure.time >= 950 && finished.time - departure.time < 1100,
+          "Movement to the row takes one second");
         for (let i = 0; i < 7; i++) {
           const initial = frames[0].positions[i].width, large = departure.positions[i].width;
           const intermediate = zoomFrames.filter(frame => frame.positions[i].width > initial + (large - initial) * .15
@@ -94,7 +94,7 @@ const base = process.env.FIREWORK_URL || "http://127.0.0.1:8001/us-fireworks-scr
       // Returning to the matrix can interrupt the forward animation.
       await page.keyboard.press("PageUp");
       await page.waitForFunction(() => document.getElementById("cities").style.opacity === "1");
-      checks.push((reduced ? "Reduced motion" : "Normal motion") + ": half-second source reveal followed by half-second movement; reverse restores grid");
+      checks.push((reduced ? "Reduced motion" : "Normal motion") + ": half-second source reveal followed by one-second movement; reverse restores grid");
     }
 
     await openMatrix();

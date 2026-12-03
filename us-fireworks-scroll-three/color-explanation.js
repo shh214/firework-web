@@ -22,7 +22,7 @@
   const cityWheelThreshold = 48;
   const selectionStop = .85;
   const selectionZoomDuration = .5;
-  const selectionMoveDuration = .5;
+  const selectionMoveDuration = 1;
 
   function createChapterScroll(showStep, cityEntry, readingTime) {
     let start, end;
@@ -237,7 +237,7 @@
       galleryTransition = gsap.timeline({ onUpdate: requestDraw });
       if (entering && animation.matrixOpacity > selectionStop) {
         // Enlarge the selection in place for half a second, then immediately
-        // move it into the color row over the next half second.
+        // move it into the color row over the next second.
         galleryTransition.to(animation, { matrixOpacity: selectionStop,
           duration: selectionZoomDuration, ease: "none" });
         galleryTransition.to(animation, { matrixOpacity: 0,
@@ -323,7 +323,7 @@
     function readFrame() {
       const { matrixTravel, matrixOpacity, collapse, cityArrival } = animation;
       // Smoothly enlarge at the original grid cell before starting the flight.
-      // Reduced motion uses stationary fades with the same half-second phases.
+      // Reduced motion uses stationary fades with the same phase durations.
       const selection = smooth((1 - matrixOpacity) / (1 - selectionStop));
       const travel = Math.max(0, 1 - matrixOpacity / selectionStop);
       const galleryOpacity = reducedMotion.matches && travel > 0 ? smooth(Math.abs(2 * travel - 1)) : selection;
