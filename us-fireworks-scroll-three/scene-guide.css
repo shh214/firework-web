@@ -2,47 +2,83 @@
   --guide-left: max(clamp(16px, 2.2vw, 32px), env(safe-area-inset-left));
   --guide-width: min(1080px, calc(100vw - 2 * var(--guide-left)));
   --scene-content-top: 0px;
+  --scene-caption-space: 0px;
+  --scene-header-gap: 42px;
+  --guide-bottom-space: 32px;
 }
 #scene-guide {
   position: fixed;
   z-index: 4;
-  top: calc(64px + env(safe-area-inset-top));
-  left: var(--guide-left);
+  bottom: max(4dvh, calc(var(--guide-bottom-space) + env(safe-area-inset-bottom)));
+  left: 50%;
   width: var(--guide-width);
+  transform: translateX(-50%);
+  text-align: center;
   color: #c7c6c3;
   font: 400 14px/1.5 var(--font-body);
   pointer-events: none;
 }
 #scene-guide h2 {
-  display: inline;
-  margin: 0;
+  display: block;
+  margin: 0 0 2px;
   color: #f7f7f5;
   font: inherit;
   font-weight: 500;
 }
-#scene-guide h2::after { content: " · "; color: #888; margin: 0 .2em; }
-#scene-guide p { display: inline; margin: 0; }
+#scene-guide p { display: block; margin: 0; }
 #scene-guide .scene-guide-hint {
   display: block;
   margin: 4px 0 0;
   color: #9e9e99;
   font-size: 13px;
   line-height: 1.3;
+  animation: scene-hint-pulse 5s ease-in-out infinite;
+}
+#scene-guide .scene-guide-action { white-space: nowrap; }
+#scene-guide .scene-guide-icon {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 4px;
+  vertical-align: -2px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@keyframes scene-hint-pulse {
+  0%, 100% { opacity: 1; }
+  66.6667% { opacity: .3; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #scene-guide .scene-guide-hint { animation: none; opacity: 1; }
 }
 #scene, .boston-river-viewport {
   margin-left: 0;
   width: 100%;
 }
 #axis { left: 0; width: 100%; }
-#photo-field { clip-path: inset(var(--scene-content-top) 0 0); }
-.city-finale:not([hidden]) { inset: max(76px, 7%, var(--scene-content-top)) 5% 14%; }
+#photo-field { clip-path: inset(var(--scene-content-top) 0 var(--scene-caption-space)); }
+.city-finale:not([hidden]) {
+  --finale-top: max(76px, 7dvh, var(--scene-content-top));
+  --finale-bottom: max(14dvh, calc(var(--scene-caption-space) + 1.75rem));
+  --finale-map-height: max(1px, calc((100dvh - var(--finale-top) - var(--finale-bottom)) / 3 - 2rem));
+  inset: var(--finale-top) 5% var(--finale-bottom);
+}
+.city-finale-city { width: min(81%, 41dvh, calc(var(--finale-map-height) * 1.732)); }
+@media (max-width: 650px) {
+  .city-finale-city { width: min(88%, 41dvh, calc(var(--finale-map-height) * 1.732)); }
+}
 @media (max-width: 699px) {
+  :root { --scene-header-gap: 80px; --guide-bottom-space: 56px; }
   .boston-river-map {
     top: calc(var(--scene-content-top) / 2);
     width: min(90%, calc((100dvh - var(--scene-content-top) - 24px) * 1.732));
   }
 }
 @media (min-width: 700px) and (max-height: 600px) {
+  :root { --scene-header-gap: 38px; }
   #scene-guide { font-size: 13px; line-height: 1.4; }
   #scene-guide .scene-guide-hint { font-size: 12px; }
 }

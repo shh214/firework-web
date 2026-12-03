@@ -54,7 +54,8 @@
       const columns = Math.max(1, Math.ceil(groups.length / rows));
       const pitch = contentWidth / columns;
       const chartTop = axisHeight + (height - axisHeight) * (rows === 1 ? .14 : .045);
-      const chartBottom = height * (rows === 1 ? .76 : .94);
+      const captionSpace = parseFloat(getComputedStyle(labels).getPropertyValue("--scene-caption-space")) || 0;
+      const chartBottom = Math.min(height * (rows === 1 ? .76 : .94), height - captionSpace - 8);
       const rowHeight = (chartBottom - chartTop) / rows;
       const plotHeight = Math.max(1, rowHeight - 24);
       const dotRadii = new Map(records.map(([id]) => [id, getFireworkDot(id)[2]]));

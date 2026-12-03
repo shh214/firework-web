@@ -105,29 +105,14 @@
     const nextAct = document.getElementById("next-act");
     const nextActTitle = document.getElementById("next-act-title");
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-    const sceneGuide = window.createSceneGuide(document.getElementById("scene-guide"), reducedMotion);
     const siteHeader = document.getElementById("site-header");
-    let titleRevealed = false, titleReady = true;
-    function revealTitle(immediate) {
-      if (titleRevealed) return;
-      titleRevealed = true;
-      titleReady = false;
-      siteHeader.removeAttribute("data-intro-hidden");
-      const duration = immediate || reducedMotion.matches ? 0 : 1;
-      sceneGuide.reveal(duration);
-      gsap.fromTo(siteHeader, { autoAlpha: 0 }, { autoAlpha: 1, duration, ease: "sine.inOut",
-        clearProps: "opacity,visibility", onComplete() {
-          siteHeader.inert = false;
-          titleReady = true;
-          requestDraw();
-        } });
-    }
+    const guidePanel = document.getElementById("scene-guide");
+    const sceneGuide = window.createSceneGuide(guidePanel, reducedMotion);
     const cityBurst = window.createCityBurst(document.getElementById("city-burst-trails"), circles, reducedMotion, requestDraw);
     const colorExplanation = window.createColorExplanation(
       document.getElementById("color-explanation"), circles, photoIndex, smooth, reducedMotion, requestDraw,
       { handlesScroll: handlesCityScroll, canAdvance: canAdvanceCity, advance: advanceCity, syncScroll: syncCityScroll },
       readingTime,
-      () => titleReady,
     );
     const explanationIndices = new Set(colorExplanation.slots.map(({ index }) => index));
     const explanationOrder = circleOrder.filter(index => explanationIndices.has(index));
@@ -530,13 +515,14 @@
         axisElement("line", {class:"axis-tick", x1:x, x2:x, y1:y, y2:y+tickLength, "stroke-width":strokeWidth});
       });
       mainStoryFrames = [];
+      const chartHeight = Math.max(axisHeight + 1, sceneGuide.top - 24);
       if (yearLayout) {
         const positions = new Float32Array(count * 2);
         for (const index of circleOrder) {
           positions[index * 2] = endFrame[index * 6];
           positions[index * 2 + 1] = endFrame[index * 6 + 1];
         }
-        yearLayout(positions, { width, height, axisHeight, field, axisMetrics });
+        yearLayout(positions, { width, height: chartHeight, axisHeight, field, axisMetrics });
         const years = endFrame.slice();
         for (const index of circleOrder) {
           years[index * 6] = positions[index * 2];
@@ -545,7 +531,7 @@
         mainStoryFrames[yearStep - 1] = years;
       }
       const colors = endFrame.slice();
-      colorLayout.fit(colors, { height, axisHeight, field, axisMetrics });
+      colorLayout.fit(colors, { height: chartHeight, axisHeight, field, axisMetrics });
       mainStoryFrames[colorStep - 1] = colors;
       if (selectedCity >= 0) fitFirework();
     }
@@ -608,12 +594,14 @@
     function fitMatrix() {
       const margin = width * sideMarginRatio;
       const contentWidth = matrix.width - 2 * matrixInset;
-      const scale = Math.min((width - 2 * margin) / contentWidth, (height - contentTop) / matrix.height);
+      const plotTop = Math.max(contentTop, document.getElementById("site-header").getBoundingClientRect().bottom + 16);
+      const plotHeight = Math.max(1, sceneGuide.top - 24 - plotTop);
+      const scale = Math.min((width - 2 * margin) / contentWidth, plotHeight / matrix.height);
       cellWidth = matrix.columnPitch * scale;
       cellHeight = matrix.rowPitch * scale;
       explorer.setGridPitch(cellWidth, cellHeight);
       const left = (width - matrix.width * scale) / 2;
-      const top = contentTop + (height - contentTop - matrix.height * scale) / 2;
+      const top = plotTop + (plotHeight - matrix.height * scale) / 2;
       for (let i = 0; i < count; i++) {
         const [cx, cy, w, h] = matrix.rects[i], k = i * 6;
         target[k] = left + cx * scale;
@@ -763,11 +751,6 @@
         : ({ "-2": "opening", "-1": "sphere", 0: "matrix", 1: "chemistry" })[colorExplanation.chapter];
       sceneGuide.update({ chapter, city: selectedCity >= 0 ? cityNames[selectedCity] : null,
         waterScene: cityStep === "later" ? waterStory.targetScene : 0, exploring: explorer.active });
-      // Reveal only once the opening has finished forming the globe. Direct
-      // links to later chapters show their navigation without replaying the intro.
-      if (colorExplanation.atSphere || colorExplanation.chapter >= 0) {
-        revealTitle(colorExplanation.chapter >= 0);
-      }
       const nextTop = nextAct.hidden ? Infinity : nextAct.getBoundingClientRect().top;
       waterStory.draw(axisHeight);
       if (cityStep === "later" && cityHasWaterStory() && waterStory.atStart) {
@@ -776,6 +759,8 @@
       }
       startCityReadingWhenShown();
       const { opening, matrixTravel: t, matrixOpacity, galleryOpacity, pointOpacity, cityArrival } = colorExplanation.readFrame();
+      siteHeader.toggleAttribute("inert", chapter === "opening");
+      siteHeader.style.opacity = opening;
       if (!colorExplanation.scroll.atCities) mainStoryReadyAt = Infinity;
       else if (selectedCity < 0 && cityArrival === 1 && mainStoryMotion.position === mainStoryStep
           && mainStoryReadyAt === Infinity) mainStoryReadyAt = performance.now() + readingTime;
@@ -1081,6 +1066,8 @@
 
     document.addEventListener("visibilitychange", syncAutoRotation);
     resize();
+    guidePanel.removeAttribute("data-intro-hidden");
+    guidePanel.inert = false;
     new ResizeObserver(resize).observe(stage);
     reducedMotion.addEventListener("change", requestDraw);
   }

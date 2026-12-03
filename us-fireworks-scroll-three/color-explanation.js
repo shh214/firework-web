@@ -114,7 +114,7 @@
     };
   }
 
-  window.createColorExplanation = function (section, circles, photoIndex, smooth, reducedMotion, requestDraw, cityEntry, readingTime, contentReady = () => true) {
+  window.createColorExplanation = function (section, circles, photoIndex, smooth, reducedMotion, requestDraw, cityEntry, readingTime) {
     const canvas = document.getElementById("cloud");
     const gallery = section.querySelector(".color-gallery");
     const detail = section.querySelector(".color-detail");
@@ -276,7 +276,7 @@
     });
 
     function startReadingWhenShown() {
-      if (!scroll.awaitingScene || !contentReady()) return;
+      if (!scroll.awaitingScene) return;
       const { matrixTravel, matrixOpacity, collapse, cityArrival } = animation;
       const atCities = Number(previousStep > galleryStep);
       if (animation.opening !== Number(previousStep > originStep) || matrixTravel !== Number(previousStep >= 0) || matrixOpacity !== Number(previousStep <= 0)
