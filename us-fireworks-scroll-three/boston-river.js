@@ -117,6 +117,7 @@
     { names, getCity, selectCity }) => {
     const viewport = section.querySelector(".boston-river-viewport");
     const labels = viewport.querySelector(".boston-year-labels");
+    const yearSummary = document.getElementById("city-year-summary");
     const mapFrame = viewport.querySelector(".boston-river-map");
     const mapDetails = mapFrame.querySelector(".boston-river-map-details");
     const credits = viewport.querySelector(".boston-river-map-credits");
@@ -129,7 +130,7 @@
     const context = canvas.getContext("2d");
     const riverOpacity = opacity * .77;
     let city, profile, records, localRecords, years;
-    let nodes, wideLayout, view, pointer, hoveredId;
+    let nodes, wideLayout, view, pointer, hoveredId, focusedYear;
     const viewpoints = window.createCityViewpoints(viewport, mapWidth, mapHeight, () => {
         if (view && position === viewpointScene) renderCircles();
       });
@@ -259,7 +260,8 @@
       animation = null;
       position = destination = readyAt = 0;
       circleProgress = mapProgress = openViewpoints && visible ? 1 : 0;
-      pointer = view = hoveredId = undefined;
+      years?.select(undefined);
+      pointer = view = hoveredId = focusedYear = undefined;
       photo.hide();
       finale.show(0, false);
       viewpoints.show(0, false);
@@ -343,7 +345,7 @@
       localMap.setAttribute("aria-hidden", String(localOpacity === 0));
       overviewMap.setAttribute("aria-hidden", String(localOpacity !== 0));
 
-      years.showLabels(phase(yearProgress, .23, 1) * (1 - phase(time, .02, .30)));
+      years.showLabels(phase(yearProgress, .23, 1) * (1 - phase(time, .02, .30)), position === 1 && !animation);
       if (position <= 1) {
         view = { width, height, axisHeight, split };
         updateHover();
@@ -370,7 +372,11 @@
         const color = palette[family];
         const target = years.position(id);
         if (split === 1) {
-          if (target) paintDot(id, color, ...target, opacity, 1);
+          if (!target) continue;
+          const selected = years.selectedYear;
+          const inYear = selected === window.FIREWORK_PHOTO_CAPTIONS[id]?.[1];
+          const alpha = selected === undefined ? opacity : inYear ? 1 : opacity * .25;
+          paintDot(id, color, ...target, alpha, 1);
         } else {
           const [x, y, radius] = getFireworkDot(id);
           const [targetX, targetY, targetRadius] = target ?? [x, y, 0];
@@ -527,7 +533,20 @@
       if (hit && !animation) photo.show(...hit, view.axisHeight);
       else photo.hide();
       const id = hit?.[0];
-      if (hoveredId === id) return false;
+      let year;
+      if (position === 1 && !animation) {
+        const target = pointer && document.elementFromPoint(pointer.x, pointer.y);
+        const control = target?.closest(".city-year-button");
+        if (yearSummary.contains(target ?? null)) year = years.selectedYear;
+        else if (id) year = window.FIREWORK_PHOTO_CAPTIONS[id]?.[1];
+        else if (control) year = Number(control.dataset.year);
+        else if (pointer && yearSummary.querySelector("a") &&
+            pointer.y >= labels.lastElementChild.getBoundingClientRect().bottom &&
+            pointer.y <= yearSummary.getBoundingClientRect().top) year = years.selectedYear;
+        else year = focusedYear;
+      } else focusedYear = undefined;
+      const yearChanged = years.select(year, city.name);
+      if (hoveredId === id) return yearChanged;
       hoveredId = id;
       return true;
     }
@@ -542,15 +561,63 @@
       else renderCircles();
     }
 
+    function selectControl(event) {
+      const button = event.target.closest(".city-year-button");
+      pointer = undefined;
+      focusedYear = button ? Number(button.dataset.year) : undefined;
+      redrawHover();
+    }
+
+    labels.addEventListener("focusin", selectControl);
+    // Put the author next in keyboard order for the currently selected year.
+    labels.addEventListener("keydown", event => {
+      if (event.key !== "Tab" || event.shiftKey || Number(event.target.dataset.year) !== years.selectedYear) return;
+      const author = yearSummary.querySelector("a");
+      if (author) {
+        event.preventDefault();
+        author.focus();
+      }
+    });
+    yearSummary.addEventListener("keydown", event => {
+      if (event.key !== "Tab") return;
+      const current = labels.querySelector("[data-highlighted]");
+      const next = event.shiftKey ? current : current?.parentElement.nextElementSibling?.querySelector("button");
+      if (next) {
+        event.preventDefault();
+        next.focus();
+      }
+    });
+    yearSummary.addEventListener("focusin", () => {
+      pointer = undefined;
+      focusedYear = years.selectedYear;
+    });
+    function leaveYearControl(event) {
+      if (yearSummary.contains(event.relatedTarget)) return;
+      focusedYear = undefined;
+      redrawHover();
+    }
+    labels.addEventListener("focusout", leaveYearControl);
+    yearSummary.addEventListener("focusout", leaveYearControl);
+    viewport.addEventListener("click", event => {
+      if (position !== 1 || animation || yearSummary.contains(event.target)) return;
+      if (event.pointerType === "mouse") {
+        focusedYear = undefined;
+        pointer = { x: event.clientX, y: event.clientY };
+        redrawHover();
+      } else selectControl(event);
+    });
     viewport.addEventListener("pointermove", event => {
       if (event.pointerType === "touch") return;
+      focusedYear = undefined;
       pointer = { x: event.clientX, y: event.clientY };
       redrawHover();
     });
-    function leaveRiver() {
+    function leaveRiver(event) {
+      if (event.pointerType === "touch" || yearSummary.contains(event.relatedTarget)) return;
       pointer = undefined;
       redrawHover();
     }
+    yearSummary.addEventListener("pointerleave", leaveRiver);
     viewport.addEventListener("pointerleave", leaveRiver);
     viewport.addEventListener("pointercancel", leaveRiver);
 

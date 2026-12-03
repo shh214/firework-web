@@ -330,6 +330,28 @@
   position: absolute;
   transform: translateX(-50%);
 }
+.city-year-button {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: var(--year-cell-width);
+  height: var(--year-cell-height);
+  padding: 0 0 3px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.boston-year-labels[data-selected] .city-year-button { color: #969696; }
+.boston-year-labels .city-year-button[data-highlighted] {
+  color: #fff;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.city-year-button:focus-visible { outline: 1px solid #bbb; outline-offset: -2px; }
 #boston-river {
   width: 100%;
 }

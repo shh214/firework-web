@@ -18,6 +18,19 @@
   font: 400 14px/1.5 var(--font-body);
   pointer-events: none;
 }
+/* The year count and note share the introductory caption's two lines. */
+.scene-guide-text { display: grid; }
+.scene-guide-text > * { grid-area: 1 / 1; }
+.scene-guide-text:has(.city-year-summary:not([hidden])) .scene-guide-copy { visibility: hidden; }
+.city-year-summary:has(a) { pointer-events: auto; }
+.city-year-summary > span { display: block; }
+.city-year-summary a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .16em;
+}
+.city-year-summary a:is(:hover, :focus-visible) { color: #fff; }
+#scene-guide .city-year-summary strong,
 #scene-guide h2 {
   display: block;
   margin: 0 0 2px;
