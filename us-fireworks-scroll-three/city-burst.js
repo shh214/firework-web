@@ -45,6 +45,7 @@
       const burstAt = reduced ? .2 : .56;
       timeline = gsap.timeline({
         paused: waitForArrival,
+        onStart: () => window.fireworkAudio?.playCity(city),
         onUpdate: requestDraw,
         onComplete() {
           active = false;

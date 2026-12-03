@@ -1,0 +1,105 @@
+{
+  "source": "User-supplied local YouTube downloads, retained for this local test preview.",
+  "processing": "80 Hz high-pass, gentle speech-band EQ, soft-knee peak compression, two-pass loudness target -23 LUFS / -4 dBTP, 0.75s fade-in and 1.5s fade-out. No source separation, synthetic crowd, looping, or silence padding.",
+  "recordings": [
+    {
+      "city": "Nashville",
+      "file": "nashville.mp3",
+      "source_video_filename": "2026 Nashville Fireworks and Drone Show #America250 #DisneyCelebratesAmerica.mp4",
+      "source_start_seconds": 0,
+      "duration_seconds": 60.0,
+      "selection_note": "Fireworks appear within the opening 10 seconds; kept all available opening footage.",
+      "integrated_lufs": -23.14,
+      "true_peak_dbtp": -3.99,
+      "sha256": "57b64c462eb74b3ec2fbf85164e2d922e34d38a134a5b6d289e35cc7bdbabd2f"
+    },
+    {
+      "city": "Boston",
+      "file": "boston.mp3",
+      "source_video_filename": "HAPPY 250th USA! July 4th 2026 Fireworks In Boston, MA   Independence Day (4K).mp4",
+      "source_start_seconds": 0,
+      "duration_seconds": 60.0,
+      "selection_note": "The source edits from a brief crowd shot into fireworks within the opening 5 seconds; a full 10-second prelude is unavailable.",
+      "integrated_lufs": -23.13,
+      "true_peak_dbtp": -3.97,
+      "sha256": "f7f7c3f9b5f03abb765e7be89694889564cb1083639bb83620ebe89578aca671"
+    },
+    {
+      "city": "St. Louis",
+      "file": "st-louis.mp3",
+      "source_video_filename": "HAPPY 4TH OF JULY DRONE SHOW AND FIREWORKS FULL SHOW DOWNTOWN ST LOUIS!!.mp4",
+      "source_start_seconds": 554,
+      "duration_seconds": 60.0,
+      "selection_note": "First visible fireworks at approximately 09:24, after the drone show; includes approximately 10 seconds before that.",
+      "integrated_lufs": -23.11,
+      "true_peak_dbtp": -9.96,
+      "sha256": "7b59719c4823dab3f871a9fc717320572bcf3c080bc9bc352ace429a7e14d25f"
+    },
+    {
+      "city": "Philadelphia",
+      "file": "philadelphia.mp3",
+      "source_video_filename": "LIVE July 4th fireworks show in Philadelphia.mp4",
+      "source_start_seconds": 0,
+      "duration_seconds": 60.0,
+      "selection_note": "The source opens with a firework already rising/bursting; pre-show footage is unavailable.",
+      "integrated_lufs": -23.76,
+      "true_peak_dbtp": -3.89,
+      "sha256": "9d9531a7c0e6672ba0432ccee5ade659c7a7ba370eeabf91972fa687cda3c7d1"
+    },
+    {
+      "city": "New York City",
+      "file": "new-york-city.mp3",
+      "source_video_filename": "Macy's 4th of July Fireworks 2026 New York City Brooklyn Bridge Park 4K Biggest Fireworks in USA 250.mp4",
+      "source_start_seconds": 0,
+      "duration_seconds": 60.0,
+      "selection_note": "The opening skyline shot lasts less than 10 seconds before fireworks; kept all available opening footage.",
+      "integrated_lufs": -23.06,
+      "true_peak_dbtp": -3.89,
+      "sha256": "0f077568e57dd1c88954c2f08e4bb3c49eae4a0baf14d48f038fe939576dd36f"
+    },
+    {
+      "city": "San Diego",
+      "file": "san-diego.mp3",
+      "source_video_filename": "San Diego BIG BAY BOOM America 250 July 4th Fireworks.mp4",
+      "source_start_seconds": 9,
+      "duration_seconds": 60.0,
+      "selection_note": "The first prominent audio transient is near 00:19 and the first clear aerial burst near 00:21; selected approximately 10 seconds of lead-in.",
+      "integrated_lufs": -23.05,
+      "true_peak_dbtp": -4.51,
+      "sha256": "bd5cf6cd81f82bfa687f433dcb0b725457b5e0971937d1f2ecfde1e7c94f00db"
+    },
+    {
+      "city": "San Francisco",
+      "file": "san-francisco.mp3",
+      "source_video_filename": "San Francisco 4th of July Fireworks 2026 on Gold Gate Bridge.mp4",
+      "source_start_seconds": 32,
+      "duration_seconds": 60.0,
+      "selection_note": "First fireworks are partly obscured by fog around 00:42-00:44; selected approximately 10 seconds of lead-in after the introductory montage.",
+      "integrated_lufs": -23.11,
+      "true_peak_dbtp": -3.97,
+      "sha256": "155ca663a3e7acdd9e691ba870b4535d20f8ad9c69b60981f67315b06cc7869e"
+    },
+    {
+      "city": "Seattle",
+      "file": "seattle.mp3",
+      "source_video_filename": "Seattle 4th of July Fireworks 2026   Independence Day Celebration   July Fourth.mp4",
+      "source_start_seconds": 0,
+      "duration_seconds": 60.0,
+      "selection_note": "Fireworks are already in progress when the source opens; pre-show footage is unavailable.",
+      "integrated_lufs": -22.91,
+      "true_peak_dbtp": -3.96,
+      "sha256": "8af13e6ff58852fc99d67614aaf4da5d080fe2ac809fea83613a8427de8873a9"
+    },
+    {
+      "city": "Washington, DC",
+      "file": "washington-dc.mp3",
+      "source_video_filename": "Washington, DC July 4th Fireworks 2026   Full National Mall Independence Day Fireworks Show in 4K.mp4",
+      "source_start_seconds": 12,
+      "duration_seconds": 60.0,
+      "selection_note": "First visible launches are around 00:22, followed by aerial bursts around 00:25; includes approximately 10 seconds before the launches.",
+      "integrated_lufs": -23.01,
+      "true_peak_dbtp": -7.03,
+      "sha256": "3d05db764ebe0b9a002759e9d972e6ae8192e4c24938af11ce051537743a84b3"
+    }
+  ]
+}
