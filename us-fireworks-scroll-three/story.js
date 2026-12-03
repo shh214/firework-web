@@ -563,7 +563,8 @@
     let width, height, contentTop = 76;
     let sourceCenters, targetCenters, requested = false;
 
-    const explorer = window.createPhotoExplorer(canvas, cloud.photos, reducedMotion, requestDraw);
+    const photoCities = matrix.groups.map(group => matrix.labels[group].text);
+    const explorer = window.createPhotoExplorer(canvas, cloud.photos, photoCities, reducedMotion, requestDraw);
     const overviewPreview = window.createCityPhotoPreview(stage, "overview-photo",
       (canvas, id) => renderer.drawThumbnail(canvas, photoIndex.get(id)));
     let globeX, globeY, globeRadius;

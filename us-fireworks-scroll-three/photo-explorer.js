@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  window.createPhotoExplorer = function (canvas, photos, reducedMotion, requestDraw) {
+  window.createPhotoExplorer = function (canvas, photos, photoCities, reducedMotion, requestDraw) {
     const field = document.getElementById("photo-field");
     const captions = window.FIREWORK_PHOTO_CAPTIONS;
     const url = i => "assets/original-photos/" + photos[i].id + ".jpg";
@@ -86,7 +86,7 @@
       if (detail.visible || selected < 0) return;
       if (e.key === "Escape") zoomOut();
       if (e.key === "Enter" && e.target === canvas && !returning && camera.detail === 1) {
-        detail.open(photos[selected].id, url(selected));
+        openDetail(selected);
       }
     });
     for (const type of ["touchstart", "touchmove"]) {
@@ -121,13 +121,20 @@
       });
     }
 
+    function openDetail(i) {
+      const id = photos[i].id;
+      const assignedCity = photoCities[i];
+      detail.open(id, url(i), assignedCity === captions[id][0] ? undefined : assignedCity);
+    }
+
     function makeFigure(i) {
       const figure = document.createElement("figure");
       const image = new Image();
       image.src = url(i);
       image.alt = "Fireworks";
       const caption = document.createElement("figcaption");
-      const [city, year] = captions[photos[i].id];
+      const city = photoCities[i];
+      const year = captions[photos[i].id][1];
       caption.append(city, document.createElement("br"), String(year));
       const button = document.createElement("button");
       button.type = "button";
@@ -135,7 +142,7 @@
       button.append(image);
       image.draggable = false;
       button.addEventListener("click", e => {
-        if (!returning && (!draggedButton || e.detail === 0)) detail.open(photos[i].id, url(i));
+        if (!returning && (!draggedButton || e.detail === 0)) openDetail(i);
       });
       figure.append(button, caption);
       field.append(figure);
@@ -172,7 +179,7 @@
         const w = grid ? cellWidth - 10 : frame[k+2];
         const h = grid ? cellHeight - 38 : frame[k+3];
         const left = x - w/2, top = y - h/2;
-        const half = Math.max(w/2, captions[photos[i].id][0].length * 3.2) + 4;
+        const half = Math.max(w/2, photoCities[i].length * 3.2) + 4;
         const box = { l: x-half, r: x+half, t: top-3, b: top+h+36 };
         if (box.r < 0 || box.l > width || box.b < 0 || box.t > height) return;
         if (!grid && occupied.some(b => b.l < box.r && box.l < b.r && b.t < box.b && box.t < b.b)) return;
