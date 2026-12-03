@@ -269,6 +269,7 @@
       pageTween = null;
       gsap.killTweensOf(cityMotion);
       selectedCity = index;
+      window.fireworkAudio?.prepareCity(cityNames[index]);
       cityPlaces.setCity(cityNames[index]);
       cityStep = "firework";
       cityMotion.bloom = 0;
@@ -298,6 +299,7 @@
     const scrollPage = top => window.scrollTo({ top, behavior: "instant" });
 
     function clearCity() {
+      window.fireworkAudio?.stopCity();
       cancelAutomaticPlaces();
       cancelCityReprise();
       cityPlaces.reset();
@@ -359,6 +361,8 @@
     });
 
     function returnToOpening() {
+      window.fireworkAudio?.stopCity();
+      window.fireworkAudio?.stopBurst();
       let dots;
       if (selectedCity >= 0) dots = waterStory.endingDots();
       else {
@@ -377,6 +381,8 @@
       reducedMotion,
       onStart() {
         cityHomePending = true;
+        window.fireworkAudio?.stopCity();
+        window.fireworkAudio?.stopBurst();
         cancelAutomaticPlaces();
         cancelCityReprise();
         endingTransition.cancel();
@@ -394,6 +400,7 @@
     });
 
     function showHome(opening = false) {
+      window.fireworkAudio?.stopCity();
       cancelAutomaticPlaces();
       cancelCityReprise();
       cityPlaces.reset();
@@ -1077,6 +1084,8 @@
         fitFirework();
         nextAct.hidden = false;
         showNextActCity(true);
+        window.fireworkAudio?.prepareCity(cityNames[selectedCity]);
+        window.fireworkAudio?.playCity(cityNames[selectedCity]);
         showAxisSelection();
         scrollPage(nextAct.offsetTop);
       }
@@ -1090,6 +1099,8 @@
         showAxisSelection();
         scrollPage(cityStart + 1);
         showCityPlaces();
+        window.fireworkAudio?.prepareCity(cityNames[selectedCity]);
+        window.fireworkAudio?.playCity(cityNames[selectedCity]);
       }
       if (enterSphere) {
         scrollPage(Math.round(matrixLength / 2));

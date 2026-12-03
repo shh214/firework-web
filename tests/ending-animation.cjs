@@ -135,6 +135,7 @@ const base = process.env.FIREWORK_URL || "http://127.0.0.1:8001/us-fireworks-scr
     await page.setViewportSize({ width: 390, height: 844 });
     await open("viewpoints&city=Boston");
     await page.keyboard.press("PageDown");
+    await page.waitForFunction(() => document.getElementById("city-soundtrack").currentTime > .05);
     await page.waitForFunction(() => !document.getElementById("city-water-finale").inert);
     await wheel(700);
     assert.equal(await page.locator("#ending-transition").isHidden(), true, "The finale gets its reading pause");
@@ -147,6 +148,8 @@ const base = process.env.FIREWORK_URL || "http://127.0.0.1:8001/us-fireworks-scr
     await atOpening();
     await noReverse();
     await screenshot("ending-mobile-opening");
+    assert.equal(await page.locator("#city-soundtrack").evaluate(audio => audio.paused && !audio.getAttribute("src")), true,
+      "Returning to the opening stops and unloads the city recording");
     await automaticBurst();
     checks.push("City finale also automatically replays on mobile with touch and reduced motion");
 

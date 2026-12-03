@@ -3,14 +3,29 @@
 
   const audio = document.getElementById("background-music");
   const effect = document.getElementById("opening-firework-sound");
+  const cityAudio = document.getElementById("city-soundtrack");
   const button = document.getElementById("music-toggle");
   const detail = document.getElementById("photo-detail");
   const header = document.getElementById("site-header");
   const musicVolume = .12;
   let muted = false, burstTimeline, burstSequence = 0;
   let soundContext, burstBuffer, burstSource, burstGain;
+  let musicTween, musicDestination;
   audio.volume = musicVolume;
   audio.muted = effect.muted = false;
+  const citySoundtrack = window.createCitySoundtrack(cityAudio, () => muted, () => {
+    if (!burstSource && effect.paused) restoreMusic();
+    syncButton();
+  });
+  const musicTarget = () => citySoundtrack.active ? musicVolume * .5 : musicVolume;
+
+  function restoreMusic(duration = .4) {
+    const volume = musicTarget();
+    if (musicDestination === volume && (musicTween?.isActive() || Math.abs(audio.volume - volume) < .0001)) return;
+    musicDestination = volume;
+    musicTween?.kill();
+    musicTween = gsap.to(audio, { volume, duration, ease: "sine.inOut" });
+  }
 
   // Decode once while the opening scene loads. A ready buffer avoids media
   // seeking/decoder startup on every scroll-triggered explosion.
@@ -30,12 +45,12 @@
   }
 
   function syncButton() {
-    const playing = !audio.paused && !audio.muted && !audio.error;
+    const playing = !muted && ((!audio.paused && !audio.error) || (!cityAudio.paused && !cityAudio.error));
     button.dataset.playing = String(playing);
     button.dataset.muted = String(muted);
     button.setAttribute("aria-pressed", String(!muted));
-    button.title = muted ? "Unmute music and firework sounds"
-      : playing ? "Mute music and firework sounds" : "Enable music and firework sounds";
+    button.title = muted ? "Unmute music, fireworks, and city recordings"
+      : playing ? "Mute music, fireworks, and city recordings" : "Enable music, fireworks, and city recordings";
   }
 
   function stopBurst() {
@@ -51,7 +66,7 @@
     burstGain = null;
     effect.pause();
     if (effect.currentTime !== 0) effect.currentTime = 0;
-    audio.volume = musicVolume;
+    restoreMusic();
   }
 
   function playBurst(reducedMotion, style = "radial") {
@@ -61,6 +76,8 @@
     const rate = style === "willow" ? .92 : 1;
     const length = reducedMotion ? .55 : Math.min(2.25, 2.05 / rate);
     const fade = reducedMotion ? .2 : .35;
+    const cueVolume = citySoundtrack.active ? .16 : .42;
+    musicTween?.kill();
     warmSound();
     if (burstBuffer && soundContext?.state === "running") {
       const source = soundContext.createBufferSource();
@@ -69,23 +86,23 @@
       source.playbackRate.value = rate;
       source.connect(gain).connect(soundContext.destination);
       const now = soundContext.currentTime;
-      gain.gain.setValueAtTime(.42, now);
-      gain.gain.setValueAtTime(.42, now + length - fade);
+      gain.gain.setValueAtTime(cueVolume, now);
+      gain.gain.setValueAtTime(cueVolume, now + length - fade);
       gain.gain.linearRampToValueAtTime(0, now + length);
       burstSource = source;
       burstGain = gain;
       source.onended = () => {
         source.disconnect();
         gain.disconnect();
-        if (burstSource === source) { burstSource = null; burstGain = null; }
+        if (burstSource === source) { burstSource = null; burstGain = null; restoreMusic(); }
       };
       audio.volume = .04;
       source.start(now, 0, Math.min(burstBuffer.duration, length * rate));
       burstTimeline = gsap.timeline();
-      burstTimeline.to(audio, { volume: musicVolume, duration: .4, ease: "sine.inOut" }, length - .3);
+      burstTimeline.call(() => restoreMusic(), [], length - .3);
       return;
     }
-    effect.volume = .42;
+    effect.volume = cueVolume;
     effect.playbackRate = rate;
     audio.volume = .04;
     // The opening calls this within its accepted input; city bursts call it at
@@ -102,12 +119,14 @@
         effect.pause();
         effect.currentTime = 0;
         burstTimeline = null;
+        restoreMusic();
       } });
       burstTimeline.to(effect, { volume: 0, duration: Math.min(fade, remaining), ease: "sine.in" }, Math.max(0, remaining - fade))
-        .to(audio, { volume: musicVolume, duration: .4, ease: "sine.inOut" }, Math.max(0, remaining - .3));
+        .call(() => restoreMusic(), [], Math.max(0, remaining - .3));
     }).catch(() => { if (sequence === burstSequence) stopBurst(); });
   }
-  window.fireworkAudio = { playBurst, stopBurst };
+  window.fireworkAudio = { playBurst, stopBurst,
+    prepareCity: citySoundtrack.prepare, playCity: citySoundtrack.play, stopCity: citySoundtrack.stop };
 
   let starting = false;
   async function startMusic() {
@@ -128,14 +147,16 @@
     if (!event.isTrusted || event.repeat || event.ctrlKey || event.metaKey || event.altKey
       || button.contains(event.target)) return;
     startMusic();
+    citySoundtrack.resume();
   }
 
   button.addEventListener("click", event => {
     event.stopPropagation();
     // If autoplay was blocked, the first click enables sound instead of muting it.
-    muted = !muted && (!audio.paused || !effect.paused || Boolean(burstSource));
+    muted = !muted && (!audio.paused || !effect.paused || !cityAudio.paused || Boolean(burstSource));
     audio.muted = effect.muted = muted;
     if (muted) stopBurst();
+    citySoundtrack.refresh();
     syncButton();
     if (!muted) startMusic();
   });
@@ -146,7 +167,11 @@
   document.addEventListener("pointerup", onInteraction, true);
   document.addEventListener("keydown", onInteraction, true);
   document.addEventListener("wheel", onInteraction, { capture: true, passive: true });
-  document.addEventListener("visibilitychange", () => { if (document.hidden) stopBurst(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopBurst();
+    citySoundtrack.refresh();
+  });
+  window.addEventListener("pagehide", () => { citySoundtrack.stop(); stopBurst(); });
 
   // A modal makes the rest of the document inert. Keep this same control usable
   // inside the photo dialog without interrupting the persistent audio element.
