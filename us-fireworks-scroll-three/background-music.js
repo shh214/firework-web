@@ -66,6 +66,7 @@
     burstGain = null;
     effect.pause();
     if (effect.currentTime !== 0) effect.currentTime = 0;
+    citySoundtrack.setBurstDucking(false);
     restoreMusic();
   }
 
@@ -76,9 +77,10 @@
     const rate = style === "willow" ? .92 : 1;
     const length = reducedMotion ? .55 : Math.min(2.25, 2.05 / rate);
     const fade = reducedMotion ? .2 : .35;
-    const cueVolume = citySoundtrack.selected ? .08 : .42;
+    const cueVolume = .42;
     musicTween?.kill();
     warmSound();
+    citySoundtrack.setBurstDucking(true);
     if (burstBuffer && soundContext?.state === "running") {
       const source = soundContext.createBufferSource();
       const gain = soundContext.createGain();
@@ -94,7 +96,12 @@
       source.onended = () => {
         source.disconnect();
         gain.disconnect();
-        if (burstSource === source) { burstSource = null; burstGain = null; restoreMusic(); }
+        if (burstSource === source) {
+          burstSource = null;
+          burstGain = null;
+          citySoundtrack.setBurstDucking(false);
+          restoreMusic();
+        }
       };
       audio.volume = Math.min(.04, musicTarget());
       source.start(now, 0, Math.min(burstBuffer.duration, length * rate));
@@ -119,6 +126,7 @@
         effect.pause();
         effect.currentTime = 0;
         burstTimeline = null;
+        citySoundtrack.setBurstDucking(false);
         restoreMusic();
       } });
       burstTimeline.to(effect, { volume: 0, duration: Math.min(fade, remaining), ease: "sine.in" }, Math.max(0, remaining - fade))

@@ -15,19 +15,32 @@
 
   window.createCitySoundtrack = function (audio, isMuted, onChange) {
     let city = null, started = false, finished = false, pending = false, revision = 0;
-    const volumes = Object.freeze({ firework: .85, places: .4, analysis: .1 });
-    let scene = "firework", volumeTween;
+    const volumes = Object.freeze({ firework: .85, places: .4, analysis: .2 });
+    let scene = "firework", burstDucked = false, volumeTween;
     audio.volume = volumes.firework;
     audio.loop = false;
 
-    function setScene(value) {
-      const volume = volumes[value];
-      if (!city || scene === value || typeof volume !== "number") return;
-      scene = value;
+    function updateVolume(duration) {
+      const volume = burstDucked ? Math.min(volumes[scene], .12) : volumes[scene];
       volumeTween?.kill();
       if (!started) audio.volume = volume;
-      else volumeTween = gsap.to(audio, { volume, duration: .9, ease: "sine.inOut" });
+      else volumeTween = gsap.to(audio, { volume, duration, ease: "sine.inOut" });
+    }
+
+    function setScene(value) {
+      if (!city || scene === value || typeof volumes[value] !== "number") return;
+      scene = value;
+      // A scene change must not cover the explosion. Releasing the cue will
+      // restore this latest scene's level, without seeking or replaying.
+      if (!burstDucked) updateVolume(.9);
       onChange();
+    }
+
+    function setBurstDucking(value) {
+      value = Boolean(value);
+      if (!city || burstDucked === value) return;
+      burstDucked = value;
+      updateVolume(value ? .08 : .6);
     }
 
     function stop() {
@@ -38,6 +51,7 @@
       volumeTween?.kill();
       volumeTween = null;
       scene = "firework";
+      burstDucked = false;
       audio.volume = volumes.firework;
       audio.removeAttribute("src");
       // Abort an outstanding play/load as well as resetting the playhead. An
@@ -103,9 +117,8 @@
     });
     for (const event of ["playing", "pause"]) audio.addEventListener(event, onChange);
 
-    return { prepare, play, stop, resume, refresh, setScene,
+    return { prepare, play, stop, resume, refresh, setScene, setBurstDucking,
       get active() { return Boolean(city && started && !finished); },
-      get selected() { return city !== null; },
       get analysis() { return scene === "analysis"; },
     };
   };

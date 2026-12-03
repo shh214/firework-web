@@ -73,7 +73,7 @@ const cities = { 'San Diego': 'san-diego', 'St. Louis': 'st-louis', 'San Francis
       const clip = document.getElementById('city-soundtrack');
       const interrupt = () => {
         if (document.getElementById('scene').dataset.cityStep !== 'later'
-          || clip.volume >= .38 || clip.volume <= .12) return;
+          || clip.volume >= .38 || clip.volume <= .22) return;
         clip.removeEventListener('volumechange', interrupt);
         window.cityFadeInterruption = { city: clip.dataset.city, volume: clip.volume };
         const target = city ? Array.from(document.querySelectorAll('#axis .city-axis-city'))
@@ -108,8 +108,8 @@ const cities = { 'San Diego': 'san-diego', 'St. Louis': 'st-louis', 'San Francis
     const placesFade = await page.evaluate(() => cityRecordingVolumes);
     assert.ok(placesFade.some(sample => sample.step === 'places' && sample.volume > .41 && sample.volume < .84),
       'Entering Places gradually lowers the initial recording from 85% to 40%');
-    assert.ok(placesFade.every(sample => sample.city === 'Boston' && sample.volume >= .399 && sample.volume <= .851),
-      'The initial Places fade stays within the intended volume range');
+    assert.ok(placesFade.every(sample => sample.city === 'Boston' && sample.volume >= .119 && sample.volume <= .851),
+      'The initial Places fade allows the brief 12% explosion duck without exceeding the scene level');
     assert.equal(await page.evaluate(() => cityRecordingPlays.length), placesPlayCount);
     assert.ok((await state(page)).time > beforePlaces);
     checks.push('Entering Places smoothly fades the initial 85% recording to 40% without restarting it');
@@ -121,15 +121,18 @@ const cities = { 'San Diego': 'san-diego', 'St. Louis': 'st-louis', 'San Francis
     await page.waitForFunction(() => document.getElementById('scene').dataset.cityStep === 'reprise');
     await mix(page, .4, .03);
     await page.waitForFunction(() => document.getElementById('scene').dataset.cityStep === 'later');
-    await mix(page, .1, .02);
+    await mix(page, .2, .02);
     const fadeVolumes = await page.evaluate(() => cityRecordingVolumes);
-    assert.ok(fadeVolumes.some(sample => sample.volume > .11 && sample.volume < .39),
+    const analysisFade = fadeVolumes.filter(sample => sample.step === 'later');
+    assert.ok(analysisFade.some(sample => sample.volume > .21 && sample.volume < .39),
       'Entering analysis fades through intermediate recording levels instead of jumping');
-    assert.ok(fadeVolumes.every(sample => sample.city === 'Boston' && sample.volume >= .099 && sample.volume <= .401),
+    assert.ok(analysisFade.every(sample => sample.volume >= .199 && sample.volume <= .401),
+      'The analysis fade stays between 40% and 20%, independently of the reprise explosion duck');
+    assert.ok(fadeVolumes.every(sample => sample.city === 'Boston' && sample.volume >= .119 && sample.volume <= .401),
       'The reprise never raises the recording back to 85% before the analysis fade');
     assert.equal(await page.evaluate(() => cityRecordingPlays.length), startCount, 'A same-city replay does not restart the recording');
     assert.ok((await state(page)).time > beforeReprise);
-    checks.push('Places/reprise keep recording at 40% and music at 3%; analysis smoothly lowers them to 10% and 2% without restarting');
+    checks.push('Places/reprise restore recording to 40% after the explosion duck; analysis smoothly lowers it to 20%, with 2% music, without restarting');
 
     const sound = page.getByRole('button', { name: 'Website sound', exact: true });
     await sound.click();
@@ -142,7 +145,7 @@ const cities = { 'San Diego': 'san-diego', 'St. Louis': 'st-louis', 'San Francis
     assert.equal((await state(page)).time, pausedAt);
     await sound.click();
     await page.waitForFunction(time => document.getElementById('city-soundtrack').currentTime > time, pausedAt);
-    await mix(page, .1, .02);
+    await mix(page, .2, .02);
     checks.push('Global mute pauses city audio and unmute resumes the same playhead at the quiet analysis level');
 
     await page.waitForFunction(() => document.querySelector('.boston-year-labels').style.opacity === '1');
@@ -206,16 +209,16 @@ const cities = { 'San Diego': 'san-diego', 'St. Louis': 'st-louis', 'San Francis
     const beforeInteraction = await state(viewpoints);
     assert.equal(beforeInteraction.city, 'Boston');
     assert.equal(beforeInteraction.paused, true, 'A direct link waits for a trusted interaction before playback');
-    assert.ok(Math.abs(beforeInteraction.volume - .1) < .001, 'Direct viewpoints prepare the quiet level before playback');
+    assert.ok(Math.abs(beforeInteraction.volume - .2) < .001, 'Direct viewpoints prepare the quiet level before playback');
     assert.equal(await viewpoints.evaluate(() => cityRecordingPlays.length), 0);
     await viewpoints.getByRole('button', { name: 'Website sound', exact: true }).click();
     await viewpoints.waitForFunction(() => document.getElementById('city-soundtrack').currentTime > .08);
-    await mix(viewpoints, .1, .02);
-    assert.ok(Math.abs(await viewpoints.evaluate(() => cityRecordingPlays[0].volume) - .1) < .001,
+    await mix(viewpoints, .2, .02);
+    assert.ok(Math.abs(await viewpoints.evaluate(() => cityRecordingPlays[0].volume) - .2) < .001,
       'The first audible direct-link frame is already at the analysis volume');
     await viewpoints.locator('#site-home').click();
     await stopped(viewpoints);
-    checks.push('Direct-linked viewing locations prepare and begin playback at 10%, with no louder startup frame');
+    checks.push('Direct-linked viewing locations prepare and begin playback at 20%, with no louder startup frame');
     await viewpoints.close();
 
     const switching = await open();
@@ -240,8 +243,8 @@ const cities = { 'San Diego': 'san-diego', 'St. Louis': 'st-louis', 'San Francis
       'A newly selected city starts at 85% after interrupting the previous fade');
     await switching.waitForTimeout(1200);
     assert.equal((await state(switching)).city, 'Boston');
-    assert.ok((await state(switching)).volume >= .399,
-      'The previous city fade cannot lower the newly selected recording');
+    assert.ok((await state(switching)).volume >= .119,
+      'The new recording remains audible through its own explosion duck');
     await switching.waitForFunction(() => document.getElementById('city-places').dataset.state === 'visible');
     await mix(switching, .4, .03);
     // Reproduce a queued animation callback after selection has been cleared.
