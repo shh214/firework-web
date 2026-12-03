@@ -88,7 +88,13 @@ const base = process.env.FIREWORK_URL || "http://127.0.0.1:8001/us-fireworks-scr
     const before = await page.evaluate(() => window.cityBurstPlayCalls.length);
     await page.evaluate(() => {
       const probe = window.repriseChrome = { samples: 0, burstFrames: 0, visiblePlacesFrames: 0, orderViolations: [], violations: [] };
+      const guide = document.getElementById('scene-guide');
+      probe.captionScenes = [];
+      probe.minCaptionOpacity = 1;
       function inspect() {
+        const caption = guide.dataset.scene;
+        if (probe.captionScenes.at(-1) !== caption) probe.captionScenes.push(caption);
+        probe.minCaptionOpacity = Math.min(probe.minCaptionOpacity, Number(getComputedStyle(guide).opacity));
         const step = document.getElementById('scene').dataset.cityStep;
         if (step === 'reprise') {
           probe.samples++;
@@ -124,6 +130,8 @@ const base = process.env.FIREWORK_URL || "http://127.0.0.1:8001/us-fireworks-scr
     assert.equal(after.step, 'later', 'The replay automatically reaches research and does not loop back');
     assert.equal(after.yearsOpacity, '1', 'Research remains settled without a second gesture');
     const chrome = await page.evaluate(() => window.repriseChrome);
+    assert.deepEqual(chrome.captionScenes, [city + ':places', city + ':years'], 'The replay keeps the Places caption until Years');
+    assert.equal(chrome.minCaptionOpacity, 1, 'The caption stays visible throughout the hand-off');
     assert.ok(chrome.samples > 0 && chrome.burstFrames > 0, 'The replay is observed during its firework gather/burst');
     assert.deepEqual(chrome.violations, [], 'Main vertical axes and finale stay hidden throughout the replay');
     assert.ok(chrome.visiblePlacesFrames >= chrome.burstFrames, 'Skyline and all photos remain visible while the second firework plays');

@@ -3,7 +3,7 @@
   z-index: 4;
   top: calc(var(--scene-content-top, 140px) + 20px);
   right: clamp(18px, 4vw, 70px);
-  bottom: max(25px, env(safe-area-inset-bottom));
+  bottom: var(--scene-caption-space);
   left: clamp(18px, 4vw, 70px);
   color: #fff;
   font-family: var(--font-body, 'Barlow', sans-serif);
@@ -114,7 +114,7 @@
 .city-place-detail-significance, .city-place-detail-note, .city-place-detail-changes { margin: 8px 0; }
 .city-place-detail a:focus-visible, .city-place-detail summary:focus-visible { outline: 1px solid #aaa; outline-offset: 4px; }
 @media (max-width: 700px) {
-  .city-places { right: 18px; left: 18px; bottom: max(24px, env(safe-area-inset-bottom)); }
+  .city-places { right: 18px; left: 18px; }
   .city-place-card { max-width: 118px; }
   .city-place-card-photo img { height: 76px; }
   .city-place-card-name { margin-top: 5px; font-size: 11px; line-height: 1.2; }

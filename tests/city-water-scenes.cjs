@@ -213,6 +213,14 @@ async function checkCity(browser, city) {
     assert.ok(await local.evaluate(img => img.complete && img.naturalWidth > 0));
     await checkAxis("the local map");
     await checkHoverPhoto(page, await pointOnCircle(page, city.slug, false));
+    if (city.slug === "seattle") {
+      await page.keyboard.press("PageUp");
+      await page.waitForFunction(() => document.querySelector(".boston-year-labels").style.opacity === "1");
+      await page.waitForTimeout(600);
+      assert.equal(await years.evaluate(el => el.style.opacity), "1", "One upward input returns to the years and stays there");
+      await page.keyboard.press("PageDown");
+      await page.waitForFunction(() => document.querySelector(".boston-river-map-details").style.opacity === "1");
+    }
     await page.waitForTimeout(650);
     await page.keyboard.press("PageDown");
     await page.waitForFunction(() => document.querySelector(".boston-river-overview").getAttribute("aria-hidden") === "false");
@@ -247,7 +255,7 @@ async function checkCity(browser, city) {
       await page.setViewportSize(viewport);
     }
 
-    // An upward wheel burst crosses the overview, local map, circles, and years in order.
+    // An upward wheel burst crosses the overview and local map, then goes straight to the years.
     const visited = await page.evaluate(async () => {
       const act = document.getElementById("next-act");
       const map = document.querySelector(".boston-river-map-details");
@@ -265,7 +273,7 @@ async function checkCity(browser, city) {
       if (act.hidden) seen.add("firework");
       return [...seen];
     });
-    assert.deepEqual(visited, ["local", "circles", "years", "firework"]);
+    assert.deepEqual(visited, ["local", "years", "firework"]);
 
     // Together the eight cities exercise real city changes from each water-story scene.
     const sceneIndex = window.FIREWORK_CITY_WATER_MAPS.indexOf(city) % 4;

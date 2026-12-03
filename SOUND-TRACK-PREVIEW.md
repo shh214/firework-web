@@ -1,6 +1,6 @@
 # Local sound-track preview
 
-Branch: `feat/sound-track`, based on the city skylines and places page in `feat/page-edit`.
+Branch: `feat/sound-track`, integrated with `main` at `b3151c1` (the merged city skylines and places page, current captions and typography, photo labels, and water-map timing).
 
 From the repository directory, run:
 

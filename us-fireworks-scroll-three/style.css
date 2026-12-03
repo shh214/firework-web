@@ -1,7 +1,7 @@
 :root, #scene {
   background: #000;
 }
-[data-intro-hidden] { opacity: 0; visibility: hidden; }
+[data-intro-hidden], #site-header[inert] { opacity: 0; visibility: hidden; }
 #site-header {
   position: fixed;
   inset: 0 0 auto;
@@ -12,7 +12,7 @@
 }
 #site-home {
   position: absolute;
-  top: max(10px, env(safe-area-inset-top));
+  top: max(clamp(16px, 2.2vw, 32px), env(safe-area-inset-top));
   left: max(clamp(16px, 2.2vw, 32px), env(safe-area-inset-left));
   display: flex;
   align-items: center;
@@ -20,7 +20,7 @@
   max-width: calc(100% - 88px);
   box-sizing: border-box;
   color: #fff;
-  font: 600 clamp(18px, 1.8vw, 28px)/1.15 var(--font-display);
+  font: 600 clamp(23.4px, 2.34vw, 36.4px)/1.15 var(--font-display);
   letter-spacing: .025em;
   text-decoration: none;
   transition: opacity 160ms ease;
@@ -51,8 +51,8 @@
 #ending-transition[hidden] { display: none; }
 #music-toggle {
   position: fixed;
-  top: max(12px, env(safe-area-inset-top));
-  right: max(12px, env(safe-area-inset-right));
+  top: calc(max(clamp(16px, 2.2vw, 32px), env(safe-area-inset-top)) + 2px);
+  right: max(clamp(16px, 2.2vw, 32px), env(safe-area-inset-right));
   z-index: 10;
   display: grid;
   place-items: center;
