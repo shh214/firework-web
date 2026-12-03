@@ -7,7 +7,8 @@ const { chromium } = require("playwright");
 async function openYears(page, city) {
   await page.locator("#axis").getByRole("button", { name: city, exact: true }).click();
   await page.locator("#city-burst-trails").waitFor({ state: "hidden" });
-  await page.waitForTimeout(850);
+  await page.locator('#city-places[data-state="visible"]').waitFor();
+  await page.waitForTimeout(550);
   await page.keyboard.press("PageDown");
   await page.locator(".boston-year-labels:not([hidden]):not([inert])").waitFor();
 }
