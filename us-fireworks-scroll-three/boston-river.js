@@ -5,6 +5,7 @@
   const mapHeight = 858;
   const sceneDurations = [1100, 1500, 850, 2100, 520, 1100];
   const localCirclesScene = 2;
+  const circleHoldMs = 350;
   const overviewScene = 4;
   const viewpointScene = overviewScene + 1;
   const viewpointBaseOpacity = .13;
@@ -189,7 +190,7 @@
       wideLayout = overviewLayoutFor(city);
     }
     let position = 0, destination = 0, animation, readyAt = 0;
-    let mapRevealTimer;
+    let circleProgress = 0, mapProgress = 0, mapRevealTimer;
     let lastPosition, lastWidth, lastHeight, lastRatio, lastReduced, lastAxisHeight;
 
     const getFinaleProgress = () => smooth(clamp(position - viewpointScene));
@@ -217,14 +218,18 @@
 
     function advance(direction) {
       if (!ready(direction)) return;
-      const next = Math.max(0, Math.min(sceneDurations.length, destination + direction));
+      const returnToYears = direction < 0 && destination === localCirclesScene + 1;
+      const next = returnToYears ? localCirclesScene - 1 : Math.max(0, Math.min(finaleScene, destination + direction));
       if (next === destination) return;
       cancelMapReveal();
       if (next === finaleScene) {
         finale.setMaps(index => profileFor(getCity(index)));
         finaleLayouts ??= names.map((_, index) => overviewLayoutFor(getCity(index)));
       }
-      animation = { from: position, start: performance.now(), duration: sceneDurations[Math.min(destination, next)] };
+      animation = {
+        from: position, circlesFrom: circleProgress, mapFrom: mapProgress,
+        start: performance.now(), duration: sceneDurations[Math.min(destination, next)],
+      };
       destination = next;
       requestDraw();
     }
@@ -253,6 +258,7 @@
       lastPosition = undefined;
       animation = null;
       position = destination = readyAt = 0;
+      circleProgress = mapProgress = openViewpoints && visible ? 1 : 0;
       pointer = view = hoveredId = undefined;
       photo.hide();
       finale.show(0, false);
@@ -282,16 +288,19 @@
         const now = performance.now();
         const t = reducedMotion.matches ? 1 : clamp((now - animation.start) / animation.duration);
         position = mix(animation.from, destination, t);
+        // On the direct return, move the circles and fade the basemap on the same frames.
+        circleProgress = mix(animation.circlesFrom, clamp(destination - 1), t);
+        mapProgress = mix(animation.mapFrom, clamp(destination - localCirclesScene), t);
         if (t === 1) {
-          readyAt = now + readingTime;
-          if (destination === localCirclesScene && animation.from < localCirclesScene) {
-            mapRevealTimer = setTimeout(revealLocalMap, readingTime);
+          readyAt = now + (destination === localCirclesScene ? circleHoldMs : readingTime);
+          if (destination === localCirclesScene) {
+            mapRevealTimer = setTimeout(revealLocalMap, circleHoldMs);
           }
           animation = null;
         } else requestDraw();
       }
       const yearProgress = clamp(position);
-      const time = clamp(position - 1);
+      const time = circleProgress;
       const split = smooth(yearProgress);
       const ratio = Math.min(devicePixelRatio || 1, 2);
       const reduced = reducedMotion.matches;
@@ -313,7 +322,7 @@
       const viewpointAmount = smooth(clamp(position - overviewScene)) * (1 - finaleProgress);
       viewpoints.show(viewpointAmount, position === viewpointScene && !animation);
       finale.show(finaleProgress, destination === finaleScene && !animation, pointer);
-      const mapOpacity = smooth(clamp(position - 2)) * (1 - finaleProgress);
+      const mapOpacity = smooth(mapProgress) * (1 - finaleProgress);
       mapDetails.style.opacity = mapOpacity * mix(1, .30, viewpointAmount);
       mapDetails.setAttribute("aria-hidden", String(mapOpacity === 0));
       updateCredits(mapOpacity);

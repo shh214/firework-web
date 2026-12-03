@@ -326,13 +326,14 @@ async function checkMainFinale(page, url) {
         window.dispatchEvent(new WheelEvent("wheel", { deltaY: -200, cancelable: true }));
       }
     };
+    const settledDots = await dots.evaluate(canvas => canvas.toDataURL());
     await page.evaluate(returnOnce);
-    await page.waitForFunction(() => document.querySelector(".boston-river-map-details").style.opacity === "0");
-    assert.deepEqual(await recordLocalCircles(page, dots), localCircles, "Hiding the map should keep the circle layout");
-    assert.equal(await years.evaluate(el => el.style.opacity), "0");
-    await page.evaluate(returnOnce);
-    await page.waitForFunction(() => document.querySelector(".boston-year-labels").style.opacity === "1");
-    assert.equal(await map.evaluate(el => el.style.opacity), "0");
+    await page.waitForFunction(snapshot => {
+      const alpha = Number(document.querySelector(".boston-river-map-details").style.opacity);
+      return alpha > .7 && alpha < .95 && document.querySelector(".boston-river-circles").toDataURL() !== snapshot;
+    }, settledDots, { timeout: 2500 });
+    await page.waitForFunction(() => document.querySelector(".boston-year-labels").style.opacity === "1"
+      && document.querySelector(".boston-river-map-details").style.opacity === "0");
     await page.keyboard.press("PageDown");
     // New wheel input can start during the hold, but only movement after it counts.
     const stayedOnYears = await page.evaluate(async () => {
