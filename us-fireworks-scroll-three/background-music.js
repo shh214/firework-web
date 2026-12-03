@@ -17,7 +17,7 @@
     if (!burstSource && effect.paused) restoreMusic();
     syncButton();
   });
-  const musicTarget = () => citySoundtrack.active ? musicVolume * .5 : musicVolume;
+  const musicTarget = () => citySoundtrack.active ? (citySoundtrack.analysis ? .02 : .03) : musicVolume;
 
   function restoreMusic(duration = .4) {
     const volume = musicTarget();
@@ -66,6 +66,7 @@
     burstGain = null;
     effect.pause();
     if (effect.currentTime !== 0) effect.currentTime = 0;
+    citySoundtrack.setBurstDucking(false);
     restoreMusic();
   }
 
@@ -76,9 +77,10 @@
     const rate = style === "willow" ? .92 : 1;
     const length = reducedMotion ? .55 : Math.min(2.25, 2.05 / rate);
     const fade = reducedMotion ? .2 : .35;
-    const cueVolume = citySoundtrack.active ? .16 : .42;
+    const cueVolume = .42;
     musicTween?.kill();
     warmSound();
+    citySoundtrack.setBurstDucking(true);
     if (burstBuffer && soundContext?.state === "running") {
       const source = soundContext.createBufferSource();
       const gain = soundContext.createGain();
@@ -94,9 +96,14 @@
       source.onended = () => {
         source.disconnect();
         gain.disconnect();
-        if (burstSource === source) { burstSource = null; burstGain = null; restoreMusic(); }
+        if (burstSource === source) {
+          burstSource = null;
+          burstGain = null;
+          citySoundtrack.setBurstDucking(false);
+          restoreMusic();
+        }
       };
-      audio.volume = .04;
+      audio.volume = Math.min(.04, musicTarget());
       source.start(now, 0, Math.min(burstBuffer.duration, length * rate));
       burstTimeline = gsap.timeline();
       burstTimeline.call(() => restoreMusic(), [], length - .3);
@@ -104,7 +111,7 @@
     }
     effect.volume = cueVolume;
     effect.playbackRate = rate;
-    audio.volume = .04;
+    audio.volume = Math.min(.04, musicTarget());
     // The opening calls this within its accepted input; city bursts call it at
     // the end of gathering, after the click has warmed the audio context.
     // Allow a short media startup, but discard playback that misses the burst.
@@ -119,6 +126,7 @@
         effect.pause();
         effect.currentTime = 0;
         burstTimeline = null;
+        citySoundtrack.setBurstDucking(false);
         restoreMusic();
       } });
       burstTimeline.to(effect, { volume: 0, duration: Math.min(fade, remaining), ease: "sine.in" }, Math.max(0, remaining - fade))
@@ -126,7 +134,8 @@
     }).catch(() => { if (sequence === burstSequence) stopBurst(); });
   }
   window.fireworkAudio = { playBurst, stopBurst,
-    prepareCity: citySoundtrack.prepare, playCity: citySoundtrack.play, stopCity: citySoundtrack.stop };
+    prepareCity: citySoundtrack.prepare, playCity: citySoundtrack.play, stopCity: citySoundtrack.stop,
+    setCityScene: citySoundtrack.setScene };
 
   let starting = false;
   async function startMusic() {

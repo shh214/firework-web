@@ -15,14 +15,44 @@
 
   window.createCitySoundtrack = function (audio, isMuted, onChange) {
     let city = null, started = false, finished = false, pending = false, revision = 0;
-    audio.volume = .85;
+    const volumes = Object.freeze({ firework: .85, places: .4, analysis: .2 });
+    let scene = "firework", burstDucked = false, volumeTween;
+    audio.volume = volumes.firework;
     audio.loop = false;
+
+    function updateVolume(duration) {
+      const volume = burstDucked ? Math.min(volumes[scene], .12) : volumes[scene];
+      volumeTween?.kill();
+      if (!started) audio.volume = volume;
+      else volumeTween = gsap.to(audio, { volume, duration, ease: "sine.inOut" });
+    }
+
+    function setScene(value) {
+      if (!city || scene === value || typeof volumes[value] !== "number") return;
+      scene = value;
+      // A scene change must not cover the explosion. Releasing the cue will
+      // restore this latest scene's level, without seeking or replaying.
+      if (!burstDucked) updateVolume(.9);
+      onChange();
+    }
+
+    function setBurstDucking(value) {
+      value = Boolean(value);
+      if (!city || burstDucked === value) return;
+      burstDucked = value;
+      updateVolume(value ? .08 : .6);
+    }
 
     function stop() {
       revision++;
       city = null;
       started = finished = pending = false;
       audio.pause();
+      volumeTween?.kill();
+      volumeTween = null;
+      scene = "firework";
+      burstDucked = false;
+      audio.volume = volumes.firework;
       audio.removeAttribute("src");
       // Abort an outstanding play/load as well as resetting the playhead. An
       // old city's slow response must never start after Home or a city switch.
@@ -31,11 +61,12 @@
       onChange();
     }
 
-    function prepare(name) {
+    function prepare(name, initialScene = "firework") {
       stop();
       const slug = recordings[name];
       if (!slug) return;
       city = name;
+      setScene(initialScene);
       audio.dataset.city = name;
       audio.muted = isMuted();
       audio.src = `assets/audio/cities/${slug}.mp3`;
@@ -86,8 +117,9 @@
     });
     for (const event of ["playing", "pause"]) audio.addEventListener(event, onChange);
 
-    return { prepare, play, stop, resume, refresh,
+    return { prepare, play, stop, resume, refresh, setScene, setBurstDucking,
       get active() { return Boolean(city && started && !finished); },
+      get analysis() { return scene === "analysis"; },
     };
   };
 })();
