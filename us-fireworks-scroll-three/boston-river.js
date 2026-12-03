@@ -548,6 +548,26 @@
     return {
       draw, setVisible, advance, ready,
       mapWidth, mapHeight,
+      endingDots() {
+        const bounds = viewport.getBoundingClientRect();
+        const dots = [];
+        // Use the same layouts, clipping and opacity as the visible finale.
+        context.save();
+        context.resetTransform();
+        finale.frames().forEach((frame, index) => {
+          const { points, mask } = finaleLayouts[index];
+          for (const node of points) {
+            if (node.x < 0 || node.x > mapWidth || node.y < 0 || node.y > mapHeight
+                || mask && !context.isPointInPath(mask, node.x, node.y, "evenodd")) continue;
+            dots.push({ x: bounds.left + frame.x + node.x * frame.scale,
+              y: bounds.top + frame.y + node.y * frame.scale, radius: node.r * frame.scale,
+              color: node.color, alpha: opacity * (index === finale.highlighted ? 1 : .45) });
+          }
+        });
+        context.restore();
+        return dots;
+      },
+      get readyForEnding() { return destination === finaleScene && !animation && performance.now() >= readyAt; },
       overviewFor(index) {
         const city = getCity(index);
         return { profile: profileFor(city), ...overviewLayoutFor(city) };

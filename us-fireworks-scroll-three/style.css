@@ -40,6 +40,15 @@
   touch-action: none;
 }
 #home-fade[hidden] { display: none; }
+#ending-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+#ending-transition[hidden] { display: none; }
 #music-toggle {
   position: fixed;
   top: max(12px, env(safe-area-inset-top));
@@ -141,10 +150,10 @@
   transition: opacity 200ms ease-out;
   transform:
     translate(calc(var(--grid-x) * var(--grid-mix)), calc(var(--grid-y) * var(--grid-mix)))
-    scale(calc((1 + (var(--grid-scale) - 1) * var(--grid-mix)) * var(--burst-scale, 1)));
+    scale(calc((1 + (var(--grid-scale) - 1) * var(--grid-scale-mix, var(--grid-mix))) * var(--burst-scale, 1)));
   pointer-events: none;
 }
-#color-explanation[data-mode="explore"] .color-slot[aria-pressed="false"] .color-burst {
+#color-explanation[data-mode="explore"] .color-gallery:not([inert]) .color-slot[aria-pressed="false"] .color-burst {
   opacity: .46;
 }
 @media (prefers-reduced-motion: reduce) {
