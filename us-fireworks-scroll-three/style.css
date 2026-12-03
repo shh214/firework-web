@@ -1,7 +1,7 @@
 :root, #scene {
   background: #000;
 }
-[data-intro-hidden] { opacity: 0; visibility: hidden; }
+[data-intro-hidden], #site-header[inert] { opacity: 0; visibility: hidden; }
 #site-header {
   position: fixed;
   inset: 0 0 auto;

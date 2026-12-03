@@ -27,7 +27,7 @@
     const heading = panel.querySelector("h2");
     const description = panel.querySelector(".scene-guide-description");
     const hint = panel.querySelector(".scene-guide-hint");
-    let currentKey, fade, revealed = false, captionBottom = 0, captionTop = 0;
+    let currentKey, fade, captionBottom = 0, captionTop = 0;
 
     function chapterFor({ chapter, city, waterScene, exploring }) {
       if (exploring) return ["photos", chapters.photos];
@@ -90,8 +90,6 @@
       fade?.kill();
       write(copy);
       panel.dataset.scene = key;
-      if (!revealed) return;
-      panel.style.removeProperty("visibility");
       if (!first && !reducedMotion.matches) {
         fade = gsap.fromTo(panel, { opacity: .2 }, { opacity: 1, duration: .28, ease: "power1.out" });
       } else gsap.set(panel, { opacity: 1 });
@@ -121,15 +119,6 @@
       return Math.ceil(top);
     }
 
-    function reveal(duration) {
-      if (revealed) return;
-      revealed = true;
-      panel.removeAttribute("data-intro-hidden");
-      panel.inert = false;
-      fade = gsap.fromTo(panel, { autoAlpha: 0 }, { autoAlpha: 1, duration, ease: "sine.inOut",
-        clearProps: "opacity,visibility" });
-    }
-
-    return { update, resize, reveal, get bottom() { return captionBottom; }, get top() { return captionTop; } };
+    return { update, resize, get bottom() { return captionBottom; }, get top() { return captionTop; } };
   };
 })();

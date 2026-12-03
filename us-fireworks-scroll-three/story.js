@@ -105,29 +105,14 @@
     const nextAct = document.getElementById("next-act");
     const nextActTitle = document.getElementById("next-act-title");
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-    const sceneGuide = window.createSceneGuide(document.getElementById("scene-guide"), reducedMotion);
     const siteHeader = document.getElementById("site-header");
-    let titleRevealed = false, titleReady = true;
-    function revealTitle(immediate) {
-      if (titleRevealed) return;
-      titleRevealed = true;
-      titleReady = false;
-      siteHeader.removeAttribute("data-intro-hidden");
-      const duration = immediate || reducedMotion.matches ? 0 : 1;
-      sceneGuide.reveal(duration);
-      gsap.fromTo(siteHeader, { autoAlpha: 0 }, { autoAlpha: 1, duration, ease: "sine.inOut",
-        clearProps: "opacity,visibility", onComplete() {
-          siteHeader.inert = false;
-          titleReady = true;
-          requestDraw();
-        } });
-    }
+    const guidePanel = document.getElementById("scene-guide");
+    const sceneGuide = window.createSceneGuide(guidePanel, reducedMotion);
     const cityBurst = window.createCityBurst(document.getElementById("city-burst-trails"), circles, reducedMotion, requestDraw);
     const colorExplanation = window.createColorExplanation(
       document.getElementById("color-explanation"), circles, photoIndex, smooth, reducedMotion, requestDraw,
       { handlesScroll: handlesCityScroll, canAdvance: canAdvanceCity, advance: advanceCity, syncScroll: syncCityScroll },
       readingTime,
-      () => titleReady,
     );
     const explanationIndices = new Set(colorExplanation.slots.map(({ index }) => index));
     const explanationOrder = circleOrder.filter(index => explanationIndices.has(index));
@@ -766,11 +751,6 @@
         : ({ "-2": "opening", "-1": "sphere", 0: "matrix", 1: "chemistry" })[colorExplanation.chapter];
       sceneGuide.update({ chapter, city: selectedCity >= 0 ? cityNames[selectedCity] : null,
         waterScene: cityStep === "later" ? waterStory.targetScene : 0, exploring: explorer.active });
-      // Reveal only once the opening has finished forming the globe. Direct
-      // links to later chapters show their navigation without replaying the intro.
-      if (colorExplanation.atSphere || colorExplanation.chapter >= 0) {
-        revealTitle(colorExplanation.chapter >= 0);
-      }
       const nextTop = nextAct.hidden ? Infinity : nextAct.getBoundingClientRect().top;
       waterStory.draw(axisHeight);
       if (cityStep === "later" && cityHasWaterStory() && waterStory.atStart) {
@@ -779,6 +759,8 @@
       }
       startCityReadingWhenShown();
       const { opening, matrixTravel: t, matrixOpacity, galleryOpacity, pointOpacity, cityArrival } = colorExplanation.readFrame();
+      siteHeader.toggleAttribute("inert", chapter === "opening");
+      siteHeader.style.opacity = opening;
       if (!colorExplanation.scroll.atCities) mainStoryReadyAt = Infinity;
       else if (selectedCity < 0 && cityArrival === 1 && mainStoryMotion.position === mainStoryStep
           && mainStoryReadyAt === Infinity) mainStoryReadyAt = performance.now() + readingTime;
@@ -1084,6 +1066,8 @@
 
     document.addEventListener("visibilitychange", syncAutoRotation);
     resize();
+    guidePanel.removeAttribute("data-intro-hidden");
+    guidePanel.inert = false;
     new ResizeObserver(resize).observe(stage);
     reducedMotion.addEventListener("change", requestDraw);
   }
