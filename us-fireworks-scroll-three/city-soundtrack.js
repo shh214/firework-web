@@ -15,14 +15,30 @@
 
   window.createCitySoundtrack = function (audio, isMuted, onChange) {
     let city = null, started = false, finished = false, pending = false, revision = 0;
-    audio.volume = .85;
+    const volumes = Object.freeze({ firework: .85, places: .4, analysis: .1 });
+    let scene = "firework", volumeTween;
+    audio.volume = volumes.firework;
     audio.loop = false;
+
+    function setScene(value) {
+      const volume = volumes[value];
+      if (!city || scene === value || typeof volume !== "number") return;
+      scene = value;
+      volumeTween?.kill();
+      if (!started) audio.volume = volume;
+      else volumeTween = gsap.to(audio, { volume, duration: .9, ease: "sine.inOut" });
+      onChange();
+    }
 
     function stop() {
       revision++;
       city = null;
       started = finished = pending = false;
       audio.pause();
+      volumeTween?.kill();
+      volumeTween = null;
+      scene = "firework";
+      audio.volume = volumes.firework;
       audio.removeAttribute("src");
       // Abort an outstanding play/load as well as resetting the playhead. An
       // old city's slow response must never start after Home or a city switch.
@@ -31,11 +47,12 @@
       onChange();
     }
 
-    function prepare(name) {
+    function prepare(name, initialScene = "firework") {
       stop();
       const slug = recordings[name];
       if (!slug) return;
       city = name;
+      setScene(initialScene);
       audio.dataset.city = name;
       audio.muted = isMuted();
       audio.src = `assets/audio/cities/${slug}.mp3`;
@@ -86,8 +103,10 @@
     });
     for (const event of ["playing", "pause"]) audio.addEventListener(event, onChange);
 
-    return { prepare, play, stop, resume, refresh,
+    return { prepare, play, stop, resume, refresh, setScene,
       get active() { return Boolean(city && started && !finished); },
+      get selected() { return city !== null; },
+      get analysis() { return scene === "analysis"; },
     };
   };
 })();

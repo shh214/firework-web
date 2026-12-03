@@ -17,7 +17,7 @@
     if (!burstSource && effect.paused) restoreMusic();
     syncButton();
   });
-  const musicTarget = () => citySoundtrack.active ? musicVolume * .5 : musicVolume;
+  const musicTarget = () => citySoundtrack.active ? (citySoundtrack.analysis ? .02 : .03) : musicVolume;
 
   function restoreMusic(duration = .4) {
     const volume = musicTarget();
@@ -76,7 +76,7 @@
     const rate = style === "willow" ? .92 : 1;
     const length = reducedMotion ? .55 : Math.min(2.25, 2.05 / rate);
     const fade = reducedMotion ? .2 : .35;
-    const cueVolume = citySoundtrack.active ? .16 : .42;
+    const cueVolume = citySoundtrack.selected ? .08 : .42;
     musicTween?.kill();
     warmSound();
     if (burstBuffer && soundContext?.state === "running") {
@@ -96,7 +96,7 @@
         gain.disconnect();
         if (burstSource === source) { burstSource = null; burstGain = null; restoreMusic(); }
       };
-      audio.volume = .04;
+      audio.volume = Math.min(.04, musicTarget());
       source.start(now, 0, Math.min(burstBuffer.duration, length * rate));
       burstTimeline = gsap.timeline();
       burstTimeline.call(() => restoreMusic(), [], length - .3);
@@ -104,7 +104,7 @@
     }
     effect.volume = cueVolume;
     effect.playbackRate = rate;
-    audio.volume = .04;
+    audio.volume = Math.min(.04, musicTarget());
     // The opening calls this within its accepted input; city bursts call it at
     // the end of gathering, after the click has warmed the audio context.
     // Allow a short media startup, but discard playback that misses the burst.
@@ -126,7 +126,8 @@
     }).catch(() => { if (sequence === burstSequence) stopBurst(); });
   }
   window.fireworkAudio = { playBurst, stopBurst,
-    prepareCity: citySoundtrack.prepare, playCity: citySoundtrack.play, stopCity: citySoundtrack.stop };
+    prepareCity: citySoundtrack.prepare, playCity: citySoundtrack.play, stopCity: citySoundtrack.stop,
+    setCityScene: citySoundtrack.setScene };
 
   let starting = false;
   async function startMusic() {

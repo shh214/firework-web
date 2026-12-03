@@ -956,6 +956,8 @@
         waterScene: cityStep === "later" ? waterStory.targetScene : 0,
         places: cityStep === "places" || cityStep === "reprise", exploring: explorer.active });
       stage.dataset.cityStep = cityStep;
+      window.fireworkAudio?.setCityScene(cityStep === "later" ? "analysis"
+        : cityStep === "places" || cityStep === "reprise" ? "places" : "firework");
       stage.dataset.reprisePhase = cityStep === "reprise" ? cityReprisePhase : "";
       const nextTop = nextAct.hidden ? Infinity : nextAct.getBoundingClientRect().top;
       waterStory.draw(axisHeight);
@@ -1084,7 +1086,7 @@
         fitFirework();
         nextAct.hidden = false;
         showNextActCity(true);
-        window.fireworkAudio?.prepareCity(cityNames[selectedCity]);
+        window.fireworkAudio?.prepareCity(cityNames[selectedCity], "analysis");
         window.fireworkAudio?.playCity(cityNames[selectedCity]);
         showAxisSelection();
         scrollPage(nextAct.offsetTop);
@@ -1099,7 +1101,7 @@
         showAxisSelection();
         scrollPage(cityStart + 1);
         showCityPlaces();
-        window.fireworkAudio?.prepareCity(cityNames[selectedCity]);
+        window.fireworkAudio?.prepareCity(cityNames[selectedCity], "places");
         window.fireworkAudio?.playCity(cityNames[selectedCity]);
       }
       if (enterSphere) {
