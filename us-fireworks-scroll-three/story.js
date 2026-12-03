@@ -828,7 +828,7 @@
         return;
       }
       startCityReadingWhenShown();
-      const { opening, matrixTravel: t, matrixOpacity, galleryOpacity, pointOpacity, cityArrival } = colorExplanation.readFrame();
+      const { opening, matrixTravel: t, matrixOpacity, gridOpacity, selectionOpacity, pointOpacity, cityArrival } = colorExplanation.readFrame();
       if (!colorExplanation.scroll.atCities) mainStoryReadyAt = Infinity;
       else if (selectedCity < 0 && cityArrival === 1 && mainStoryMotion.position === mainStoryStep
           && mainStoryReadyAt === Infinity) mainStoryReadyAt = performance.now() + readingTime;
@@ -884,8 +884,8 @@
           if (matrixOpacity === 1) renderer.draw(target, order);
           else {
             frame.set(target);
-            for (let i = 0; i < count; i++) frame[i * 6 + 5] = matrixOpacity;
-            for (const index of explanationIndices) frame[index * 6 + 5] = 1 - galleryOpacity;
+            for (let i = 0; i < count; i++) frame[i * 6 + 5] = gridOpacity;
+            for (const index of explanationIndices) frame[index * 6 + 5] = 1 - selectionOpacity;
             renderer.draw(frame, order);
           }
         } else if (pointOpacity > 0) {

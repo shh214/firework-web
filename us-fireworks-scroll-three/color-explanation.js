@@ -20,6 +20,8 @@
   const galleryStep = 1;
   const wheelThreshold = 140;
   const cityWheelThreshold = 48;
+  const selectionStop = .85;
+  const selectionHold = 2;
 
   function createChapterScroll(showStep, cityEntry, readingTime) {
     let start, end;
@@ -162,7 +164,7 @@
     const animation = { opening: 0, matrixTravel: 0, matrixOpacity: 1, collapse: 0, cityArrival: 0 };
     const spark = document.querySelector(".origin-glow");
     const showGlow = window.createOriginGlow(spark, reducedMotion);
-    let previousStep = originStep, activeColor = -1, cityTransition;
+    let previousStep = originStep, activeColor = -1, cityTransition, galleryTransition;
     const scroll = createChapterScroll(showStep, cityEntry, readingTime);
 
     function positionDetail() {
@@ -223,6 +225,28 @@
       }
     }
 
+    function playGalleryTransition(entering, immediate) {
+      galleryTransition?.kill();
+      const target = Number(!entering);
+      if (immediate) {
+        animation.matrixOpacity = target;
+        return;
+      }
+      const reduced = reducedMotion.matches;
+      galleryTransition = gsap.timeline({ onUpdate: requestDraw });
+      if (entering && animation.matrixOpacity > selectionStop) {
+        // Reveal the selected photographs at their source positions, then give
+        // the reader two full seconds to locate them before the flight starts.
+        galleryTransition.to(animation, { matrixOpacity: selectionStop,
+          duration: reduced ? .15 : .3, ease: "power2.out" });
+        galleryTransition.to(animation, { matrixOpacity: 0,
+          duration: reduced ? .3 : 1.12, ease: "power2.inOut" }, "+=" + selectionHold);
+      } else {
+        galleryTransition.to(animation, { matrixOpacity: target,
+          duration: reduced ? .3 : 1.12, ease: "power2.inOut" });
+      }
+    }
+
     function playCityTransition(entering, immediate) {
       cityTransition?.kill();
       if (immediate) {
@@ -268,7 +292,7 @@
         setAnimation("matrixTravel", Number(step >= 0), step >= 0 ? 1.35 : .85, "none", immediate);
       }
       if (immediate || (step <= 0) !== (previousStep <= 0)) {
-        setAnimation("matrixOpacity", Number(step <= 0), 1.12, "power2.inOut", immediate);
+        playGalleryTransition(step > 0, immediate);
       }
       if (immediate || enteringCities !== (previousStep > galleryStep)) {
         playCityTransition(enteringCities, immediate);
@@ -297,15 +321,21 @@
 
     function readFrame() {
       const { matrixTravel, matrixOpacity, collapse, cityArrival } = animation;
-      // Crossfade each grid photo into its moving cutout near the grid end of the flight.
-      const galleryOpacity = reducedMotion.matches ? 1 - matrixOpacity : smooth((1 - matrixOpacity) / .15);
+      // Position stays at the original grid cell throughout the selection hold.
+      // Reduced motion keeps that same hold, then crossfades between positions.
+      const selection = smooth((1 - matrixOpacity) / (1 - selectionStop));
+      const travel = Math.max(0, 1 - matrixOpacity / selectionStop);
+      const galleryOpacity = reducedMotion.matches && travel > 0 ? smooth(Math.abs(2 * travel - 1)) : selection;
+      const gridMix = reducedMotion.matches ? Number(travel < .5) : 1 - travel;
+      const gridOpacity = matrixOpacity * (1 - .7 * selection);
       gallery.style.setProperty("--gallery-opacity", String(galleryOpacity));
-      gallery.style.setProperty("--grid-mix", reducedMotion.matches ? "0" : String(matrixOpacity));
+      gallery.style.setProperty("--grid-mix", String(gridMix));
+      gallery.style.setProperty("--grid-scale-mix", String(gridMix * (reducedMotion.matches ? .3 : 1 - .7 * selection)));
       section.style.setProperty("--caption-opacity", String(smooth((.30 - matrixOpacity) / .30) * (1 - collapse)));
       gallery.style.setProperty("--burst-scale", reducedMotion.matches ? "1" : String(1 - .82 * collapse));
       gallery.style.setProperty("--burst-visibility", String(1 - collapse));
       startReadingWhenShown();
-      return { opening: animation.opening, matrixTravel, matrixOpacity, galleryOpacity, cityArrival, pointOpacity: smooth((collapse - .22) / .78) };
+      return { opening: animation.opening, matrixTravel, matrixOpacity, gridOpacity, selectionOpacity: selection, cityArrival, pointOpacity: smooth((collapse - .22) / .78) };
     }
 
     return { slots, scroll, resize, readFrame,
