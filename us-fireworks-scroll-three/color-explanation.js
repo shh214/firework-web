@@ -21,7 +21,8 @@
   const wheelThreshold = 140;
   const cityWheelThreshold = 48;
   const selectionStop = .85;
-  const selectionHold = 1;
+  const selectionZoomDuration = .5;
+  const selectionMoveDuration = .5;
 
   function createChapterScroll(showStep, cityEntry, readingTime) {
     let start, end;
@@ -235,12 +236,12 @@
       const reduced = reducedMotion.matches;
       galleryTransition = gsap.timeline({ onUpdate: requestDraw });
       if (entering && animation.matrixOpacity > selectionStop) {
-        // Reveal the selected photographs at their source positions, then give
-        // the reader one full second to locate them before the flight starts.
+        // Enlarge the selection in place for half a second, then immediately
+        // move it into the color row over the next half second.
         galleryTransition.to(animation, { matrixOpacity: selectionStop,
-          duration: reduced ? .15 : .3, ease: "power2.out" });
+          duration: selectionZoomDuration, ease: "none" });
         galleryTransition.to(animation, { matrixOpacity: 0,
-          duration: reduced ? .3 : 1.12, ease: "power2.inOut" }, "+=" + selectionHold);
+          duration: selectionMoveDuration, ease: "power2.inOut" });
       } else {
         galleryTransition.to(animation, { matrixOpacity: target,
           duration: reduced ? .3 : 1.12, ease: "power2.inOut" });
@@ -321,8 +322,8 @@
 
     function readFrame() {
       const { matrixTravel, matrixOpacity, collapse, cityArrival } = animation;
-      // Position stays at the original grid cell throughout the selection hold.
-      // Reduced motion keeps that same hold, then crossfades between positions.
+      // Smoothly enlarge at the original grid cell before starting the flight.
+      // Reduced motion uses stationary fades with the same half-second phases.
       const selection = smooth((1 - matrixOpacity) / (1 - selectionStop));
       const travel = Math.max(0, 1 - matrixOpacity / selectionStop);
       const galleryOpacity = reducedMotion.matches && travel > 0 ? smooth(Math.abs(2 * travel - 1)) : selection;
