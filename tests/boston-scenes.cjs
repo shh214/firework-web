@@ -133,9 +133,15 @@ async function checkMainFinale(page, url) {
   const nextAct = page.locator("#next-act");
   const yearAxisShown = () => document.getElementById("main-story-year-axis").getAttribute("aria-hidden") === "false";
   const colorAxisShown = () => document.getElementById("main-story-color-axis").getAttribute("aria-hidden") === "false";
-  async function checkCityYears(city, waitBeforeScroll = 550) {
+  async function checkCityYears(city, waitBeforeScroll = 550, returningToPlaces = false) {
     await page.locator('#city-burst-trails').waitFor({ state: 'hidden' });
     await page.waitForTimeout(waitBeforeScroll);
+    // A fresh city selection reveals its places automatically. A deliberate
+    // return to its firework stays there until the reader advances again.
+    if (returningToPlaces) await page.keyboard.press("PageDown");
+    await page.waitForFunction(() => document.getElementById("city-places").dataset.state === "visible");
+    assert.equal(await nextAct.isVisible(), false, "Places appears before the city years");
+    await page.waitForTimeout(550);
     await page.keyboard.press("PageDown");
     await nextAct.waitFor({ state: "visible" });
     await page.waitForFunction(() => {
@@ -150,6 +156,25 @@ async function checkMainFinale(page, url) {
       const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
       return data.some((value, index) => index % 4 === 3 && value > 0);
     }), `${city} year dots should be painted on every visit`);
+  }
+  async function returnToCityFirework(city) {
+    await page.keyboard.press("PageUp");
+    await nextAct.waitFor({ state: "hidden" });
+    await page.waitForFunction(() => document.getElementById("city-places").dataset.state === "visible");
+    // The reverse path visits places, and upward input bypasses its reading hold.
+    await page.evaluate(() => {
+      for (const deltaY of [-80, -80, -80, -80, -80, -39]) {
+        window.dispatchEvent(new WheelEvent("wheel", { deltaY, cancelable: true }));
+      }
+      const places = document.getElementById("city-places");
+      if (places.dataset.state !== "visible" || Number(places.dataset.progress) !== 1) {
+        throw new Error("439 pixels should keep the places scene fully visible");
+      }
+      window.dispatchEvent(new WheelEvent("wheel", { deltaY: -1, cancelable: true }));
+    });
+    await page.waitForFunction(city => document.getElementById("scene-guide").dataset.scene === `${city}:firework`
+      && Number(document.getElementById("city-places").dataset.progress) === 0, city);
+    assert.equal(await nextAct.isVisible(), false, "Returning from places restores the city firework");
   }
   await page.waitForFunction(yearAxisShown);
   assert.deepEqual(await years.locator("text").allTextContents(), ["2026", "2004"]);
@@ -171,16 +196,21 @@ async function checkMainFinale(page, url) {
   await finale.getByRole("button", { name: "Boston", exact: true }).click();
   await finale.waitFor({ state: "hidden" });
   await checkCityYears("Boston");
-  await page.keyboard.press("PageUp");
-  await nextAct.waitFor({ state: "hidden" });
-  await checkCityYears("Boston");
+  await returnToCityFirework("Boston");
+  await page.waitForTimeout(2500);
+  assert.equal(await page.locator('#city-places').evaluate(el => el.hidden), true,
+    'Returning upward to the firework must not loop back automatically');
+  await checkCityYears("Boston", 550, true);
   await page.locator("#axis").getByRole("button", { name: "Seattle", exact: true }).click();
   await nextAct.waitFor({ state: "hidden" });
   // Switching cities keeps blending briefly after the page has scrolled back.
   await checkCityYears("Seattle", 800);
-  await page.keyboard.press("PageUp");
-  await nextAct.waitFor({ state: "hidden" });
-  await page.keyboard.press("PageUp");
+  await returnToCityFirework("Seattle");
+  await page.evaluate(() => {
+    for (const deltaY of [-80, -80, -80, -80, -80, -40]) {
+      window.dispatchEvent(new WheelEvent("wheel", { deltaY, cancelable: true }));
+    }
+  });
   await page.waitForFunction(() => !document.getElementById("main-story-finale").inert);
   await page.keyboard.press("PageUp");
   await page.waitForFunction(colorAxisShown);
@@ -213,14 +243,17 @@ async function checkMainFinale(page, url) {
     const credits = page.locator("#boston-river .boston-river-map-credits");
     const dots = page.locator(".boston-river-circles");
     await page.mouse.move(0, 0);
-    // Keep scrolling from the city firework through the years and into the river.
+    // Continuous scrolling must fully display both places and years before the river.
     const visibleFor = await years.evaluate(async el => {
-      const deadline = performance.now() + 4000;
-      let shownAt, lastWheel = -Infinity;
+      const places = document.getElementById("city-places");
+      const deadline = performance.now() + 11000;
+      let shownAt, placesShownAt, placesVisibleFor, lastWheel = -Infinity;
       while (performance.now() < deadline) {
         const now = await new Promise(requestAnimationFrame);
+        if (places.dataset.state === "visible") placesShownAt ??= now;
+        else if (placesShownAt !== undefined) placesVisibleFor ??= now - placesShownAt;
         if (el.style.opacity === "1") shownAt ??= now;
-        else if (shownAt !== undefined) return now - shownAt;
+        else if (shownAt !== undefined) return { years: now - shownAt, places: placesVisibleFor };
         if (now - lastWheel >= 70) {
           window.dispatchEvent(new WheelEvent("wheel", { deltaY: 180, cancelable: true }));
           lastWheel = now;
@@ -229,7 +262,8 @@ async function checkMainFinale(page, url) {
       return null;
     });
     assert.notEqual(visibleFor, null, "Continuous scrolling should advance past the years");
-    assert.ok(visibleFor >= 480, `The years were fully visible for only ${visibleFor} ms`);
+    assert.ok(visibleFor.places >= 480, `Places were fully visible for only ${visibleFor.places} ms`);
+    assert.ok(visibleFor.years >= 480, `The years were fully visible for only ${visibleFor.years} ms`);
     await page.waitForTimeout(1500);
     assert.equal(await map.evaluate(el => el.style.opacity), "0");
     assert.equal(await map.getAttribute("aria-hidden"), "true");
@@ -379,15 +413,20 @@ async function checkMainFinale(page, url) {
       localTransform);
     assert.deepEqual(await recordLocalCircles(page, dots), localCircles, "Returning from the overview should restore the local dots");
 
-    // A single continuous upward scroll must return through the years to the city firework.
-    const sawYearsOnReturn = await years.evaluate(async el => {
+    // Continuous upward scrolling visits years and places before the city firework.
+    const returnScenes = await years.evaluate(async el => {
       const nextAct = document.querySelector("#next-act");
+      const places = document.getElementById("city-places");
       const deadline = performance.now() + 6500;
-      let sawYears = false, lastWheel = -Infinity;
+      let sawYears = false, sawPlaces = false, lastWheel = -Infinity;
       while (performance.now() < deadline) {
         const now = await new Promise(requestAnimationFrame);
         if (el.style.opacity === "1") sawYears = true;
-        if (nextAct.hidden) return sawYears;
+        if (places.dataset.state === "visible") sawPlaces = true;
+        if (nextAct.hidden && sawPlaces && Number(places.dataset.progress) === 0
+          && document.getElementById("scene-guide").dataset.scene === "Boston:firework") {
+          return { sawYears, sawPlaces };
+        }
         if (now - lastWheel >= 70) {
           window.dispatchEvent(new WheelEvent("wheel", { deltaY: -200, cancelable: true }));
           lastWheel = now;
@@ -395,10 +434,12 @@ async function checkMainFinale(page, url) {
       }
       return null;
     });
-    assert.notEqual(sawYearsOnReturn, null, "Continuous upward scrolling should reach the city firework");
-    assert.equal(sawYearsOnReturn, true, "The years should fully display during the return");
+    assert.notEqual(returnScenes, null, "Continuous upward scrolling should reach the city firework");
+    assert.equal(returnScenes.sawYears, true, "The years should fully display during the return");
+    assert.equal(returnScenes.sawPlaces, true, "Places should fully display during the return");
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await checkMainFinale(page, url);
-    console.log("Boston scenes, continuous return, and both routes to the nine-city finale passed");
+    console.log("Boston scenes, places reading and reverse thresholds, continuous return, and both routes to the nine-city finale passed");
   } finally {
     await browser.close();
   }

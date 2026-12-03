@@ -96,6 +96,7 @@
     let enterSphere = entry === "sphere";
     let entryStep = { cities: 0, years: yearStep, colors: colorStep, finale: finaleStep }[entry];
     let openViewpoints = entry === "viewpoints";
+    let openPlaces = entry === "places";
     const axis = document.getElementById("axis");
     const axisTicks = axis.querySelector(".city-axis-ticks");
     const entries = document.getElementById("city-entries");
@@ -114,6 +115,38 @@
       { handlesScroll: handlesCityScroll, canAdvance: canAdvanceCity, advance: advanceCity, syncScroll: syncCityScroll },
       readingTime,
     );
+    const placesElement = document.getElementById("city-places");
+    const cityPlaces = window.createCityPlaces({
+      root: placesElement, reducedMotion, requestDraw, readingTime,
+      onDialogChange(open) {
+        colorExplanation.scroll.suspend(open);
+        requestDraw();
+      },
+    });
+    let leavingPlaces = false;
+    let cityAutoReveal = null;
+    let cityHomePending = false;
+    let cityRepriseHold = null, cityReprisePhase = "idle", cityRepriseVersion = 0;
+    function cancelCityReprise() {
+      cityRepriseVersion += 1;
+      cityRepriseHold?.kill();
+      cityRepriseHold = null;
+      cityReprisePhase = "idle";
+    }
+    function cancelAutomaticPlaces() {
+      cityAutoReveal?.kill();
+      cityAutoReveal = null;
+    }
+    function queueAutomaticPlaces(index) {
+      cancelAutomaticPlaces();
+      if (cityHomePending) return;
+      // The completed burst holds for two seconds, then the skyline begins.
+      // The dots stay visible until the skyline has finished drawing.
+      cityAutoReveal = gsap.delayedCall(2, () => {
+        cityAutoReveal = null;
+        if (selectedCity === index && cityStep === "firework") showCityPlaces();
+      });
+    }
     const explanationIndices = new Set(colorExplanation.slots.map(({ index }) => index));
     const explanationOrder = circleOrder.filter(index => explanationIndices.has(index));
     const remainingCircles = circleOrder.filter(index => !explanationIndices.has(index));
@@ -226,12 +259,17 @@
       if (selectedCity >= 0) composeCityFrame();
       else composeMainStoryFrame();
       burstFrom.set(frame);
+      cancelAutomaticPlaces();
+      cancelCityReprise();
+      cityPlaces.reset();
+      leavingPlaces = false;
       cityBurst.cancel();
       window.fireworkAudio?.stopBurst();
       pageTween?.kill();
       pageTween = null;
       gsap.killTweensOf(cityMotion);
       selectedCity = index;
+      cityPlaces.setCity(cityNames[index]);
       cityStep = "firework";
       cityMotion.bloom = 0;
       cityReadyAt = Infinity;
@@ -239,6 +277,7 @@
       showAxisSelection();
       cityBurst.play(burstFrom, circlesByCity[index], width, height, cityNames[index], () => {
         cityMotion.bloom = 1;
+        queueAutomaticPlaces(index);
         if (fromMainFinale) {
           axis.inert = false;
           axis.focus({ preventScroll: true });
@@ -259,6 +298,10 @@
     const scrollPage = top => window.scrollTo({ top, behavior: "instant" });
 
     function clearCity() {
+      cancelAutomaticPlaces();
+      cancelCityReprise();
+      cityPlaces.reset();
+      leavingPlaces = false;
       cityBurst.cancel();
       window.fireworkAudio?.stopBurst();
       cityStep = "clearing";
@@ -293,18 +336,68 @@
       waterStory.setVisible(false);
     }
 
+    let openingReplay;
+    const endingTransition = window.createEndingTransition({
+      reducedMotion,
+      getTarget: () => ({ x: width / 2, y: (height + contentTop) / 2 }),
+      onStart() { colorExplanation.scroll.suspend(true); },
+      onReset() { showHome(true); },
+      onComplete(completed) {
+        if (completed) {
+          // Keep scroll input suspended for one second after the spark is fully
+          // visible, then replay the existing opening burst without another gesture.
+          openingReplay = gsap.delayedCall(1, () => {
+            openingReplay = null;
+            colorExplanation.scroll.suspend(false);
+            colorExplanation.scroll.playOpening();
+            requestDraw();
+          });
+        } else colorExplanation.scroll.suspend(false);
+        if (document.activeElement !== document.getElementById("music-toggle")) canvas.focus({ preventScroll: true });
+        requestDraw();
+      },
+    });
+
+    function returnToOpening() {
+      let dots;
+      if (selectedCity >= 0) dots = waterStory.endingDots();
+      else {
+        composeMainStoryFrame();
+        const bounds = stage.getBoundingClientRect();
+        dots = circleOrder.filter(index => frame[index * 6 + 2] > 0 && frame[index * 6 + 5] > 0).map(index => {
+          const k = index * 6;
+          return { x: bounds.left + frame[k], y: bounds.top + frame[k + 1], radius: frame[k + 2] / 2,
+            color: circles[index].color, alpha: frame[k + 5] * bubbles.alpha };
+        });
+      }
+      endingTransition.start(dots);
+    }
+
     window.createHomeTransition(document.getElementById("site-home"), {
       reducedMotion,
-      onStart() { colorExplanation.scroll.suspend(true); },
+      onStart() {
+        cityHomePending = true;
+        cancelAutomaticPlaces();
+        cancelCityReprise();
+        endingTransition.cancel();
+        openingReplay?.kill();
+        openingReplay = null;
+        colorExplanation.scroll.suspend(true);
+      },
       onBlack: showHome,
       onComplete() {
+        cityHomePending = false;
         colorExplanation.scroll.suspend(false);
         if (document.activeElement !== document.getElementById("music-toggle")) canvas.focus({ preventScroll: true });
         requestDraw();
       },
     });
 
-    function showHome() {
+    function showHome(opening = false) {
+      cancelAutomaticPlaces();
+      cancelCityReprise();
+      cityPlaces.reset();
+      leavingPlaces = false;
       pageTween?.kill();
       pageTween = null;
       cityBurst.cancel();
@@ -330,19 +423,85 @@
       fireworkHighlight.hidden = true;
       for (const column of cityColumns) column.classList.remove("is-previewed");
       showAxisSelection();
-      colorExplanation.scroll.showSphere();
+      if (opening) colorExplanation.scroll.showOrigin();
+      else colorExplanation.scroll.showSphere();
       const url = new URL(location.href);
-      url.searchParams.set("scene", "sphere");
+      if (opening) url.searchParams.delete("scene");
+      else url.searchParams.set("scene", "sphere");
+      if (opening) url.searchParams.delete("city");
       url.searchParams.delete("effects");
       url.searchParams.delete("burst");
       history.replaceState(history.state, "", url);
       requestDraw();
     }
 
+    function showCityPlaces(settled = false) {
+      cancelAutomaticPlaces();
+      cancelCityReprise();
+      cityStep = "places";
+      cityPlaces.setSuspended(false);
+      leavingPlaces = false;
+      cityReadyAt = Infinity;
+      cityPlaces.setCity(cityNames[selectedCity]);
+      if (settled) cityPlaces.showSettled();
+      else cityPlaces.reveal();
+      requestDraw();
+    }
+
+    function replayCityIntoYears() {
+      cancelAutomaticPlaces();
+      cancelCityReprise();
+      if (placesElement.contains(document.activeElement)) axis.focus({ preventScroll: true });
+      cityStep = "reprise";
+      cityReadyAt = Infinity;
+      leavingPlaces = false;
+      cityPlaces.setSuspended(true);
+      startCityReprise();
+      requestDraw();
+    }
+
+    function startCityReprise() {
+      cityReprisePhase = "burst";
+      stage.dataset.reprisePhase = "burst";
+      const index = selectedCity, version = cityRepriseVersion;
+      // Replay against the still-visible panorama. Its cards and line drawing
+      // only leave after this burst has finished.
+      burstFrom.set(frame);
+      for (let k = 5; k < burstFrom.length; k += 6) burstFrom[k] = 0;
+      cityMotion.bloom = 0;
+      fitFirework();
+      cityBurst.play(burstFrom, circlesByCity[index], width, height, cityNames[index], () => {
+        if (version !== cityRepriseVersion || selectedCity !== index || cityStep !== "reprise") {
+          // Home cancels the hand-off immediately while its cover is still fading.
+          // If this same burst finishes underneath it, keep its settled dot frame.
+          if (cityHomePending && selectedCity === index && cityStep === "reprise") cityMotion.bloom = 1;
+          return;
+        }
+        cityMotion.bloom = 1;
+        cityReprisePhase = "hold";
+        stage.dataset.reprisePhase = "hold";
+        // Give the complete firework its normal reading interval before the
+        // automatic hand-off; downward input during the sequence is discarded.
+        cityRepriseHold = gsap.delayedCall(readingTime / 1000, () => {
+          cityRepriseHold = null;
+          if (version === cityRepriseVersion && selectedCity === index && cityStep === "reprise") {
+            cityReprisePhase = "exit";
+            stage.dataset.reprisePhase = "exit";
+            cityPlaces.conceal();
+            requestDraw();
+          }
+        });
+        requestDraw();
+      });
+    }
+
     function moveBetweenActs(enter) {
       const continuous = cityHasWaterStory();
       cityReadyAt = Infinity;
       if (enter) {
+        if (placesElement.contains(document.activeElement)) axis.focus({ preventScroll: true });
+        cityPlaces.reset();
+        leavingPlaces = false;
         cityStep = "later";
         showNextActCity();
         nextAct.hidden = false;
@@ -352,8 +511,8 @@
         if (enter) {
           nextActTitle.focus({ preventScroll: true });
         } else {
-          cityStep = "firework";
           hideNextAct();
+          showCityPlaces(true);
           axis.focus({ preventScroll: true });
         }
       }, continuous);
@@ -388,10 +547,18 @@
     }
 
     function canAdvanceCity(direction, continuingReturn) {
+      if (cityHomePending || endingTransition.active || cityPlaces.dialogOpen) return false;
+      // Fresh downward input cannot skip the automatically choreographed reveal.
+      if (direction > 0 && cityAutoReveal) return false;
+      if (cityStep === "reprise") return direction < 0 && cityReprisePhase === "hold" && !cityBurst.active && cityMotion.bloom === 1;
+      if (cityStep === "places") return !pageTween && !leavingPlaces && cityPlaces.ready(direction);
       if (selectedCity < 0) {
         const next = mainStoryStep + direction;
-        return mainStoryMotion.position === mainStoryStep && next >= 0 && next <= finaleStep
+        return mainStoryMotion.position === mainStoryStep && next >= 0 && next <= finaleStep + 1
           && (direction < 0 || performance.now() >= mainStoryReadyAt);
+      }
+      if (direction > 0 && cityStep === "later" && waterStory.atFinale) {
+        return !pageTween && waterStory.readyForEnding;
       }
       const sceneReady = direction < 0 ? !continuingReturn || cityReadyAt !== Infinity
         : performance.now() >= cityReadyAt;
@@ -402,6 +569,10 @@
 
     function advanceCity(direction) {
       if (!canAdvanceCity(direction)) return;
+      if (direction > 0 && (selectedCity < 0 ? mainStoryStep === finaleStep : cityStep === "later" && waterStory.atFinale)) {
+        returnToOpening();
+        return;
+      }
       if (selectedCity < 0) {
         const previous = mainStoryStep;
         mainStoryStep += direction;
@@ -419,11 +590,24 @@
         requestDraw();
         return;
       }
-      if (cityStep === "later") {
+      if (cityStep === "reprise") {
+        // Returning upward during the completed burst needs no reading delay.
+        cityBurst.cancel();
+        showCityPlaces(true);
+      } else if (cityStep === "places") {
+        if (direction > 0) replayCityIntoYears();
+        else {
+          if (placesElement.contains(document.activeElement)) axis.focus({ preventScroll: true });
+          leavingPlaces = true;
+          cityReadyAt = Infinity;
+          cityPlaces.conceal();
+          requestDraw();
+        }
+      } else if (cityStep === "later") {
         if (cityHasWaterStory() && (direction > 0 || !waterStory.atStart)) waterStory.advance(direction);
         else if (direction < 0) moveBetweenActs(false);
       } else if (direction < 0) clearCity();
-      else moveBetweenActs(true);
+      else showCityPlaces();
     }
 
     function syncCityScroll() {
@@ -501,6 +685,7 @@
         endFrame[k+5] = 1;
       });
       axis.style.height = axisHeight + "px";
+      placesElement.style.top = Math.max(axisHeight + 16, sceneGuide.bottom + 24) + "px";
       axis.style.fontSize = fontSize + "px";
       axis.style.setProperty("--city-axis-top", y + "px");
       axis.style.setProperty("--city-axis-label-offset", labelOffset + "px");
@@ -697,6 +882,10 @@
         frame[k + 3] = frame[k + 2];
         frame[k + 5] += (1 - frame[k + 5]) * bloom;
       }
+      if (cityStep === "places") {
+        const opacity = cityPlaces.fireworkOpacity;
+        for (const index of circleOrder) frame[index * 6 + 5] *= opacity;
+      }
     }
 
     function updateFireworkPhoto() {
@@ -747,11 +936,20 @@
 
     function draw() {
       requested = false;
+      if (!cityHomePending && cityStep === "reprise" && cityReprisePhase === "exit" && !cityPlaces.busy && cityPlaces.progress === 0) moveBetweenActs(true);
+      if (cityStep === "places" && leavingPlaces && !cityPlaces.busy && cityPlaces.progress === 0) {
+        leavingPlaces = false;
+        cityStep = "firework";
+        cityReadyAt = Infinity;
+      }
       const chapter = colorExplanation.scroll.atCities
         ? mainStoryStep === finaleStep ? "finale" : mainStoryStep === colorStep ? "colors" : mainStoryStep === 0 ? "cities" : "years"
         : ({ "-2": "opening", "-1": "sphere", 0: "matrix", 1: "chemistry" })[colorExplanation.chapter];
       sceneGuide.update({ chapter, city: selectedCity >= 0 ? cityNames[selectedCity] : null,
-        waterScene: cityStep === "later" ? waterStory.targetScene : 0, exploring: explorer.active });
+        waterScene: cityStep === "later" ? waterStory.targetScene : 0,
+        places: cityStep === "places" || cityStep === "reprise", exploring: explorer.active });
+      stage.dataset.cityStep = cityStep;
+      stage.dataset.reprisePhase = cityStep === "reprise" ? cityReprisePhase : "";
       const nextTop = nextAct.hidden ? Infinity : nextAct.getBoundingClientRect().top;
       waterStory.draw(axisHeight);
       if (cityStep === "later" && cityHasWaterStory() && waterStory.atStart) {
@@ -759,7 +957,7 @@
         return;
       }
       startCityReadingWhenShown();
-      const { opening, matrixTravel: t, matrixOpacity, galleryOpacity, pointOpacity, cityArrival } = colorExplanation.readFrame();
+      const { opening, matrixTravel: t, matrixOpacity, gridOpacity, selectionOpacity, pointOpacity, cityArrival } = colorExplanation.readFrame();
       siteHeader.toggleAttribute("inert", chapter === "opening");
       siteHeader.style.opacity = opening;
       if (!colorExplanation.scroll.atCities) mainStoryReadyAt = Infinity;
@@ -779,7 +977,7 @@
       names.setAttribute("aria-hidden", String(namesOpacity === 0));
       // Clear the previous chart's labels during gathering, while navigation
       // remains locked until the full city burst completes.
-      const cityReveal = cityBurst.active ? cityBurst.reveal : cityMotion.bloom;
+      const cityReveal = cityStep === "reprise" ? 1 : cityBurst.active ? cityBurst.reveal : cityMotion.bloom;
       const mainFinaleVisibility = mainFinaleProgress() * (1 - cityReveal);
       const finaleInteractive = mainStoryStep === finaleStep && mainFinaleVisibility === 1 && selectedCity < 0;
       mainFinale.show(mainFinaleVisibility, finaleInteractive, mainFinalePointer);
@@ -817,8 +1015,8 @@
           if (matrixOpacity === 1) renderer.draw(target, order);
           else {
             frame.set(target);
-            for (let i = 0; i < count; i++) frame[i * 6 + 5] = matrixOpacity;
-            for (const index of explanationIndices) frame[index * 6 + 5] = 1 - galleryOpacity;
+            for (let i = 0; i < count; i++) frame[i * 6 + 5] = gridOpacity;
+            for (const index of explanationIndices) frame[index * 6 + 5] = 1 - selectionOpacity;
             renderer.draw(frame, order);
           }
         } else if (pointOpacity > 0) {
@@ -874,12 +1072,24 @@
         const requested = new URLSearchParams(location.search).get("city") || "Seattle";
         selectedCity = cityNames.includes(requested) ? cityNames.indexOf(requested) : cityNames.indexOf("Seattle");
         cityStep = "later";
+        cityOffset = 1;
         cityMotion.bloom = 1;
         fitFirework();
         nextAct.hidden = false;
         showNextActCity(true);
         showAxisSelection();
         scrollPage(nextAct.offsetTop);
+      }
+      if (openPlaces) {
+        openPlaces = false;
+        const requested = new URLSearchParams(location.search).get("city") || "Boston";
+        selectedCity = cityNames.includes(requested) ? cityNames.indexOf(requested) : cityNames.indexOf("Boston");
+        cityOffset = 1;
+        cityMotion.bloom = 1;
+        fitFirework();
+        showAxisSelection();
+        scrollPage(cityStart + 1);
+        showCityPlaces();
       }
       if (enterSphere) {
         scrollPage(Math.round(matrixLength / 2));

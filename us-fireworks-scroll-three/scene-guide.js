@@ -29,9 +29,12 @@
     const hint = panel.querySelector(".scene-guide-hint");
     let currentKey, fade, captionBottom = 0, captionTop = 0;
 
-    function chapterFor({ chapter, city, waterScene, exploring }) {
+    function chapterFor({ chapter, city, waterScene, places, exploring }) {
       if (exploring) return ["photos", chapters.photos];
       if (!city) return [chapter, chapters[chapter]];
+      if (places) return [city + ":places", [city + " · Places",
+        "The city after dark, traced through its landmarks.",
+        "Select a photograph. Scroll to return to the firework, then explore years."]];
       if (waterScene === 6) return ["finale", chapters.finale];
       if (waterScene === 5) return [city + ":viewpoints", [city + " · Viewing locations",
         "Explore the places linked to the city’s firework photographs.",
@@ -47,7 +50,7 @@
           : waterScene === 3 ? "Scroll for a wider view." : "Scroll to explore viewing locations."]];
       return [city + ":firework", [city,
         "One dot per photograph in the city’s Fourth of July collection.",
-        "Hover for a photo. Scroll for years."]];
+        "The skyline draws beneath the firework."]];
     }
 
     function writeHint(text) {
@@ -85,12 +88,14 @@
     function update(state) {
       const [key, copy] = chapterFor(state);
       if (key === currentKey || !copy) return;
-      const first = currentKey === undefined;
+      // The replay is part of Places. Hand its caption straight to the year chart.
+      const fromPlacesToYears = state.city && currentKey === state.city + ":places" && key === state.city + ":years";
+      const animate = currentKey !== undefined && !fromPlacesToYears && !reducedMotion.matches;
       currentKey = key;
       fade?.kill();
       write(copy);
       panel.dataset.scene = key;
-      if (!first && !reducedMotion.matches) {
+      if (animate) {
         fade = gsap.fromTo(panel, { opacity: .2 }, { opacity: 1, duration: .28, ease: "power1.out" });
       } else gsap.set(panel, { opacity: 1 });
     }
@@ -104,6 +109,7 @@
       const copies = [...Object.values(chapters)];
       for (const city of ["Washington, DC", "San Francisco", "Philadelphia"]) {
         for (const waterScene of [0, 1, 2, 3, 4, 5]) copies.push(chapterFor({ city, waterScene })[1]);
+        copies.push(chapterFor({ city, places: true })[1]);
       }
       captionBottom = headerBottom + parseFloat(getComputedStyle(panel).getPropertyValue("--scene-header-gap"));
       captionTop = Infinity;

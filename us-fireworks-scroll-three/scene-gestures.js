@@ -51,7 +51,7 @@ window.bindSceneGestures = function (getAction) {
   window.addEventListener("keydown", event => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
     const control = event.target.closest?.("button, a, input, textarea, select, [contenteditable]");
-    if (control && (event.key === " " || !control.matches(".city-axis-city, .color-slot, .city-finale-city, .viewpoint-mark"))) return;
+    if (control && (event.key === " " || !control.matches(".city-axis-city, .color-slot, .city-finale-city, .viewpoint-mark, .city-place-card"))) return;
     const direction = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[event.key]
       ?? (event.key === " " ? (event.shiftKey ? -1 : 1) : 0);
     if (!direction) return;

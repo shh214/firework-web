@@ -1,0 +1,3000 @@
+{
+  "version": 5,
+  "preparedAt": "2026-12-02",
+  "cityOrder": [
+    "san-diego",
+    "st-louis",
+    "san-francisco",
+    "washington-dc",
+    "seattle",
+    "boston",
+    "new-york-city",
+    "nashville",
+    "philadelphia"
+  ],
+  "places": [
+    {
+      "id": "san-diego-coronado-bridge",
+      "cityId": "san-diego",
+      "city": "San Diego",
+      "cityZh": "圣迭戈",
+      "name": "San Diego–Coronado Bridge",
+      "nameZh": "圣迭戈—科罗纳多大桥",
+      "category": "landmark",
+      "themes": [
+        "Architecture",
+        "Civic history"
+      ],
+      "address": "State Route 75 across San Diego Bay, between San Diego and Coronado, CA",
+      "addressNote": "The bridge spans two cities; this is a structural location, not a pedestrian viewing address.",
+      "coordinates": null,
+      "summary": "Opened in 1969, this sweeping bridge links San Diego and Coronado across the bay.",
+      "summaryZh": "这座大桥于1969年通车，跨越海湾连接圣迭戈与科罗纳多。",
+      "significance": "",
+      "significanceZh": "",
+      "visitNote": null,
+      "websiteUrl": "https://www.sandiego.gov/digital-archives-photos/coronado-bridge-under-construction",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=San%20Diego%E2%80%93Coronado%20Bridge%20State%20Route%2075%20across%20San%20Diego%20Bay%2C%20between%20San%20Diego%20and%20Coronado%2C%20CA",
+      "sources": [
+        {
+          "title": "Coronado Bridge Under Construction — City of San Diego",
+          "url": "https://www.sandiego.gov/digital-archives-photos/coronado-bridge-under-construction",
+          "supports": [
+            "identity",
+            "location",
+            "history"
+          ]
+        },
+        {
+          "title": "San Diego–Coronado Bay Bridge — California Transportation Commission",
+          "url": "https://catc.ca.gov/-/media/ctc-media/documents/ctc-meetings/2025/2025-01/31-4-8-a11y",
+          "supports": [
+            "location",
+            "identity"
+          ]
+        }
+      ],
+      "siteMatch": {
+        "labels": [],
+        "matchType": "supplemental",
+        "note": "Verified architectural landmark; this record does not claim an archived camera position or current fireworks access."
+      },
+      "image": {
+        "src": "images/san-diego/coronado-bridge.webp",
+        "width": 1600,
+        "height": 1067,
+        "title": "Coronado Bay Night JSOS",
+        "alt": "The illuminated Coronado Bridge stretching across San Diego Bay at night, with reflections on the water.",
+        "artist": "Joshssky",
+        "artistUrl": "https://commons.wikimedia.org/w/index.php?title=User:Joshssky&action=edit&redlink=1",
+        "dateTaken": "2016-01-16",
+        "dateLabel": "2016-01-16",
+        "camera": "NIKON CORPORATION NIKON D5200",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Coronado_Bay_Night_JSOS.jpg",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Coronado_Bay_Night_JSOS.jpg",
+        "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Coronado_Bay_Night_JSOS.jpg/1920px-Coronado_Bay_Night_JSOS.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "attributionRequired": true,
+        "creditLine": "Own work",
+        "attributionText": null,
+        "changes": "Resized to fit within 1600 px; converted to WebP. No crop or retouching.",
+        "originalWidth": 6000,
+        "originalHeight": 4000,
+        "retrievedAt": "2026-12-02",
+        "lighting": "night",
+        "verificationNote": "Subject and genuine night/twilight lighting visually inspected; image was resized and converted only."
+      },
+      "checkedAt": "2026-12-02",
+      "shortName": "Coronado Bridge",
+      "shortDescription": "Opened in 1969, this sweeping bridge links San Diego and Coronado across the bay.",
+      "cardPosition": {
+        "x": 19,
+        "y": 12
+      },
+      "displayCategory": "Civic landmark",
+      "categoryReason": "Opened in 1969, the bridge is a modern transportation landmark; its official history does not establish it as a fireworks viewing location or an American Revolution site.",
+      "categorySource": "https://www.sandiego.gov/digital-archives-photos/coronado-bridge-under-construction"
+    },
+    {
+      "id": "san-diego-uss-midway",
+      "cityId": "san-diego",
+      "city": "San Diego",
+      "cityZh": "圣迭戈",
+      "name": "USS Midway Museum",
+      "nameZh": "中途岛号航空母舰博物馆",
+      "category": "landmark",
+      "themes": [
+        "Architecture",
+        "Civic history"
+      ],
+      "address": "910 N. Harbor Drive, San Diego, CA 92101",
+      "addressNote": null,
+      "coordinates": null,
+      "summary": "Commissioned in 1945, this retired aircraft carrier now preserves naval aviation history on San Diego’s waterfront.",
+      "summaryZh": "这艘1945年服役的退役航空母舰，如今在圣迭戈海滨保存并讲述海军航空历史。",
+      "significance": "",
+      "significanceZh": "",
+      "visitNote": null,
+      "websiteUrl": "https://www.midway.org/about/about-the-uss-midway",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=USS%20Midway%20Museum%20910%20N.%20Harbor%20Drive%2C%20San%20Diego%2C%20CA%2092101",
+      "sources": [
+        {
+          "title": "About the USS Midway — USS Midway Museum",
+          "url": "https://www.midway.org/about/about-the-uss-midway",
+          "supports": [
+            "identity",
+            "location",
+            "history"
+          ]
+        },
+        {
+          "title": "Contact Us — Midway Currents",
+          "url": "https://midwaycurrents.org/spring-2026/contact-us/",
+          "supports": [
+            "address"
+          ]
+        }
+      ],
+      "siteMatch": {
+        "labels": [],
+        "matchType": "supplemental",
+        "note": "Verified architectural landmark; this record does not claim an archived camera position or current fireworks access."
+      },
+      "image": {
+        "src": "images/san-diego/uss-midway.webp",
+        "width": 1600,
+        "height": 1067,
+        "title": "USS MIDWAY NIGHT",
+        "alt": "USS Midway moored beside San Diego’s waterfront at night, with colored lights along its island and reflections below.",
+        "artist": "Joshssky",
+        "artistUrl": "https://commons.wikimedia.org/w/index.php?title=User:Joshssky&action=edit&redlink=1",
+        "dateTaken": "2016-01-16",
+        "dateLabel": "2016-01-16",
+        "camera": "NIKON CORPORATION NIKON D5200",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:USS_MIDWAY_NIGHT.jpg",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d0/USS_MIDWAY_NIGHT.jpg",
+        "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/USS_MIDWAY_NIGHT.jpg/1920px-USS_MIDWAY_NIGHT.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "attributionRequired": true,
+        "creditLine": "Own work",
+        "attributionText": null,
+        "changes": "Resized to fit within 1600 px; converted to WebP. No crop or retouching.",
+        "originalWidth": 6000,
+        "originalHeight": 4000,
+        "retrievedAt": "2026-12-02",
+        "lighting": "night",
+        "verificationNote": "Subject and genuine night/twilight lighting visually inspected; image was resized and converted only."
+      },
+      "checkedAt": "2026-12-02",
+      "shortName": "USS Midway",
+      "shortDescription": "Commissioned in 1945, this retired aircraft carrier now preserves naval aviation history on San Diego’s waterfront.",
+      "cardPosition": {
+        "x": 44,
+        "y": 0
+      },
+      "displayCategory": "Fireworks viewing (ticketed)",
+      "categoryReason": "The museum's July 4, 2026 event explicitly offered Big Bay Boom viewing from the flight deck with separate event tickets. This documents event-specific viewing, not unrestricted access or Revolutionary-era history.",
+      "categorySource": "https://www.midway.org/event/world-classic-rockers-americas-250th-anniversary"
+    },
+    {
+      "id": "san-diego-harbor-island",
+      "cityId": "san-diego",
+      "city": "San Diego",
+      "cityZh": "圣迭戈",
+      "name": "Harbor Island Waterfront",
+      "nameZh": "港湾岛滨水区",
+      "category": "viewpoint",
+      "themes": [
+        "Independence Day celebration",
+        "Archive viewing area"
+      ],
+      "address": "1875 Harbor Island Dr, San Diego, CA 92101",
+      "addressNote": "Harbor Island Park is the verified arrival reference for the wider shoreline; the photo shows the broader waterfront.",
+      "coordinates": null,
+      "summary": "Harbor Island’s shoreline faces downtown San Diego across the bay and appears among the archive’s waterfront fireworks viewpoints.",
+      "summaryZh": "港湾岛海岸隔海湾望向圣迭戈市中心，也是烟花档案中记录的滨水观景区域。",
+      "significance": "This named waterfront area is represented in the later fireworks analysis; the place photograph illustrates the viewing area rather than claiming an exact archived camera position.",
+      "significanceZh": "这一滨水区域出现在后续烟花分析中；地点照片展示观景区域，并不声称对应档案中的精确机位。",
+      "visitNote": "Archive locations describe past photographs; they do not confirm current event access, closures, or guaranteed fireworks visibility.",
+      "websiteUrl": "https://www.portofsandiego.org/experiences/where-go/harbor-island/harbor-island-park",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=Harbor%20Island%20Waterfront%201875%20Harbor%20Island%20Dr%2C%20San%20Diego%2C%20CA%2092101",
+      "sources": [
+        {
+          "title": "Harbor Island Park — Port of San Diego",
+          "url": "https://www.portofsandiego.org/experiences/where-go/harbor-island/harbor-island-park",
+          "supports": [
+            "address",
+            "description"
+          ]
+        },
+        {
+          "title": "Photograph source and viewpoint context — Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File:San_Diego_Skyline_at_Night.jpg",
+          "supports": [
+            "photograph identity",
+            "photographer",
+            "date",
+            "license",
+            "viewpoint context"
+          ]
+        }
+      ],
+      "siteMatch": {
+        "labels": [
+          "Harbor Island",
+          "Near Harbor Island Drive"
+        ],
+        "matchType": "exact",
+        "photoIds": [
+          "14481373869",
+          "14481376979",
+          "14481393558",
+          "14481401548",
+          "14664824351",
+          "14665735794",
+          "14667690622",
+          "14668026315",
+          "14668032555",
+          "14668038075",
+          "14687924273",
+          "14687935423",
+          "43238099111",
+          "43238102841",
+          "43238104831",
+          "9211942211"
+        ],
+        "archivePhotoIds": [
+          "43238099111",
+          "43238102841",
+          "43238104831",
+          "14481373869",
+          "14481376979",
+          "14481393558",
+          "14481401548",
+          "14664824351",
+          "14665735794",
+          "14667690622",
+          "14668026315",
+          "14668032555",
+          "14668038075",
+          "14687924273",
+          "14687935423",
+          "9211942211"
+        ],
+        "archivePoints": [
+          {
+            "label": "Near Harbor Island Drive",
+            "x": 37.9243,
+            "y": 10.7283,
+            "photoIds": [
+              "43238099111",
+              "43238102841",
+              "43238104831"
+            ]
+          },
+          {
+            "label": "Harbor Island",
+            "x": 38.5743,
+            "y": 10.443,
+            "photoIds": [
+              "14481373869",
+              "14481376979",
+              "14481393558",
+              "14481401548",
+              "14664824351",
+              "14665735794",
+              "14667690622",
+              "14668026315",
+              "14668032555",
+              "14668038075",
+              "14687924273",
+              "14687935423"
+            ]
+          },
+          {
+            "label": "Near Harbor Island Drive",
+            "x": 43.5942,
+            "y": 10.0138,
+            "photoIds": [
+              "9211942211"
+            ]
+          }
+        ],
+        "sourceFile": "assets/city-viewpoints.js",
+        "note": "Exact means the named viewing area matches the archive. Labels beginning Near remain approximate camera areas. The curated place image is separate from those archive photographs; no current event access is asserted."
+      },
+      "image": {
+        "src": "images/san-diego/harbor-island.webp",
+        "width": 1600,
+        "height": 1600,
+        "title": "San Diego Skyline at Night",
+        "alt": "San Diego’s illuminated downtown skyline reflected in the bay at night, viewed from Harbor Island with shoreline rocks in the foreground.",
+        "artist": "Mickpb",
+        "artistUrl": "https://commons.wikimedia.org/w/index.php?title=User:Mickpb&action=edit&redlink=1",
+        "dateTaken": "30 July 2014 (according to Exif data)",
+        "dateLabel": "30 July 2014 (according to Exif data)",
+        "camera": null,
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:San_Diego_Skyline_at_Night.jpg",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/6/61/San_Diego_Skyline_at_Night.jpg",
+        "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/San_Diego_Skyline_at_Night.jpg/1920px-San_Diego_Skyline_at_Night.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "attributionRequired": true,
+        "creditLine": "Own work",
+        "attributionText": null,
+        "changes": "Resized to fit within 1600 px; converted to WebP. No crop or retouching.",
+        "originalWidth": 3072,
+        "originalHeight": 3072,
+        "retrievedAt": "2026-12-02",
+        "lighting": "night",
+        "visuallyVerified": true,
+        "verificationNote": "Subject, viewpoint context, and genuine night/twilight lighting visually inspected in the downloaded photograph; only resizing and WebP conversion were applied."
+      },
+      "shortName": "Harbor Island",
+      "displayCategory": "Fireworks viewpoint",
+      "shortDescription": "Harbor Island’s shoreline faces downtown San Diego across the bay and appears among the archive’s waterfront fireworks viewpoints.",
+      "cardPosition": {
+        "x": 78,
+        "y": 17
+      },
+      "checkedAt": "2026-12-02",
+      "analysisViewpoint": {
+        "source": "assets/city-viewpoints.js",
+        "labels": [
+          "Harbor Island",
+          "Near Harbor Island Drive"
+        ],
+        "photoIds": [
+          "14481373869",
+          "14481376979",
+          "14481393558",
+          "14481401548",
+          "14664824351",
+          "14665735794",
+          "14667690622",
+          "14668026315",
+          "14668032555",
+          "14668038075",
+          "14687924273",
+          "14687935423",
+          "43238099111",
+          "43238102841",
+          "43238104831",
+          "9211942211"
+        ]
+      }
+    },
+    {
+      "id": "st-louis-old-courthouse",
+      "cityId": "st-louis",
+      "city": "St. Louis",
+      "cityZh": "圣路易斯",
+      "name": "Old Courthouse",
+      "nameZh": "圣路易斯旧法院",
+      "category": "landmark",
+      "themes": [
+        "Architecture",
+        "Civic history"
+      ],
+      "address": "11 N 4th St, St. Louis, MO 63102",
+      "addressNote": null,
+      "coordinates": null,
+      "summary": "This domed courthouse preserves the history of Dred and Harriet Scott’s legal fight for freedom.",
+      "summaryZh": "这座圆顶法院保存了德雷德与哈丽雅特·斯科特通过诉讼争取自由的历史。",
+      "significance": "",
+      "significanceZh": "",
+      "visitNote": null,
+      "websiteUrl": "https://www.nps.gov/thingstodo/visit-the-old-courthouse.htm",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=Old%20Courthouse%2011%20N%204th%20St%2C%20St.%20Louis%2C%20MO%2063102",
+      "sources": [
+        {
+          "title": "Visit the Old Courthouse — National Park Service",
+          "url": "https://www.nps.gov/thingstodo/visit-the-old-courthouse.htm",
+          "supports": [
+            "identity",
+            "location",
+            "history"
+          ]
+        }
+      ],
+      "siteMatch": {
+        "labels": [],
+        "matchType": "supplemental",
+        "note": "Verified architectural landmark; this record does not claim an archived camera position or current fireworks access."
+      },
+      "image": {
+        "src": "images/st-louis/old-courthouse.webp",
+        "width": 1600,
+        "height": 1064,
+        "title": "St. Louis Missouri-View NE from N Broadway St, the Old Courthouse and Downtown Buildings - panoramio",
+        "alt": "The illuminated Old Courthouse and its dome against a deep blue evening sky, with the Gateway Arch behind it.",
+        "artist": "Chris English",
+        "artistUrl": "https://web.archive.org/web/20161022010227/http://www.panoramio.com/user/4447772?with_photo_id=64228074",
+        "dateTaken": "Taken on 7 April 2008",
+        "dateLabel": "Taken on 7 April 2008",
+        "camera": "KONICA MINOLTA  MAXXUM 5D",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:St._Louis_Missouri-View_NE_from_N_Broadway_St,_the_Old_Courthouse_and_Downtown_Buildings_-_panoramio.jpg",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/d/df/St._Louis_Missouri-View_NE_from_N_Broadway_St%2C_the_Old_Courthouse_and_Downtown_Buildings_-_panoramio.jpg",
+        "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/St._Louis_Missouri-View_NE_from_N_Broadway_St%2C_the_Old_Courthouse_and_Downtown_Buildings_-_panoramio.jpg/1920px-St._Louis_Missouri-View_NE_from_N_Broadway_St%2C_the_Old_Courthouse_and_Downtown_Buildings_-_panoramio.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "attributionRequired": true,
+        "creditLine": "https://web.archive.org/web/20161022010225/http://www.panoramio.com/photo/64228074",
+        "attributionText": "Chris English",
+        "changes": "Resized to fit within 1600 px; converted to WebP. No crop or retouching.",
+        "originalWidth": 3008,
+        "originalHeight": 2000,
+        "retrievedAt": "2026-12-02",
+        "lighting": "twilight",
+        "verificationNote": "Subject and genuine night/twilight lighting visually inspected; image was resized and converted only."
+      },
+      "checkedAt": "2026-12-02",
+      "shortName": "Old Courthouse",
+      "shortDescription": "This domed courthouse preserves the history of Dred and Harriet Scott’s legal fight for freedom.",
+      "skylineAnchor": {
+        "x": 606.39,
+        "y": 229.6,
+        "landmarkId": "old-courthouse",
+        "pathId": "st-louis-12"
+      },
+      "cardPosition": {
+        "x": 27,
+        "y": 7
+      },
+      "displayCategory": "Civil rights history",
+      "categoryReason": "The courthouse interprets Dred and Harriet Scott's nineteenth-century legal struggle for freedom; that history is distinct from the American Revolution.",
+      "categorySource": "https://www.nps.gov/thingstodo/visit-the-old-courthouse.htm"
+    },
+    {
+      "id": "st-louis-gateway-arch",
+      "cityId": "st-louis",
+      "city": "St. Louis",
+      "cityZh": "圣路易斯",
+      "name": "Gateway Arch National Park",
+      "nameZh": "大拱门国家公园",
+      "category": "both",
+      "themes": [
+        "Fireworks viewing",
+        "Riverfront park",
+        "Westward expansion memorial"
+      ],
+      "address": "Gateway Arch National Park riverfront grounds, St. Louis, MO 63102",
+      "addressNote": "This card identifies the outdoor park grounds, not the Arch observation deck; the NPS mailing address at 11 N 4th Street belongs to the Old Courthouse.",
+      "coordinates": null,
+      "summary": "The Gateway Arch grounds face the Mississippi River, where St. Louis gathers for Fourth of July fireworks beneath its signature monument.",
+      "summaryZh": "大拱门公园面向密西西比河，是圣路易斯在城市标志性纪念建筑旁欣赏独立日烟花的河岸区域。",
+      "significance": "The Arch commemorates St. Louis’s role in westward expansion; its park grounds host modern Independence Day celebrations.",
+      "significanceZh": "大拱门纪念圣路易斯在美国西进历史中的角色，其公园举办现代独立日庆祝活动。",
+      "visitNote": "Viewing refers to the outdoor grounds. Check the current event perimeter and park guidance; archived photo locations do not guarantee access.",
+      "websiteUrl": "https://www.nps.gov/jeff/planyourvisit/gateway-arch.htm",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=Gateway%20Arch%20National%20Park%20riverfront%20grounds%2C%20St.%20Louis%2C%20MO%2063102",
+      "sources": [
+        {
+          "title": "Gateway Arch — National Park Service",
+          "url": "https://www.nps.gov/jeff/planyourvisit/gateway-arch.htm",
+          "supports": [
+            "identity",
+            "location",
+            "history"
+          ]
+        },
+        {
+          "title": "Celebrate Saint Louis — event FAQ",
+          "url": "https://www.celebratesaintlouis.org/faq/",
+          "supports": [
+            "fireworks viewing",
+            "outdoor grounds"
+          ]
+        },
+        {
+          "title": "Fourth of July at the Gateway Arch — National Park Service",
+          "url": "https://www.nps.gov/jeff/learn/news/2026-07-01-fourth-of-july.htm",
+          "supports": [
+            "event area",
+            "access context"
+          ]
+        }
+      ],
+      "siteMatch": {
+        "labels": [
+          "Gateway Arch National Park"
+        ],
+        "matchType": "exact",
+        "photoIds": [
+          "4775995109",
+          "6291056065",
+          "6291056131",
+          "6291575756"
+        ],
+        "sourceAsset": "assets/city-viewpoints.js",
+        "snapshotAsset": "assets/city-places/source-site-viewpoints.json",
+        "points": [
+          {
+            "x": 40.1642,
+            "y": 52.3099,
+            "name": "Gateway Arch National Park",
+            "photos": [
+              "6291056065",
+              "6291056131",
+              "6291575756"
+            ]
+          },
+          {
+            "x": 40.308,
+            "y": 49.8183,
+            "name": "Gateway Arch National Park",
+            "photos": [
+              "4775995109"
+            ]
+          }
+        ],
+        "note": "Exact named-place match to two later-analysis archive clusters. The reused photograph depicts the Arch and riverfront, not a verified archive camera position. Viewing is from the grounds, not inside the Arch."
+      },
+      "image": {
+        "src": "images/st-louis/gateway-arch.webp",
+        "width": 1064,
+        "height": 1600,
+        "title": "Gateway Arch Night",
+        "alt": "The illuminated Gateway Arch at night above downtown St. Louis buildings and the Mississippi River.",
+        "artist": "Ritchie Porch",
+        "artistUrl": "https://commons.wikimedia.org/w/index.php?title=User:Rporch&action=edit&redlink=1",
+        "dateTaken": "2013-04-21 20:49:20",
+        "dateLabel": "2013-04-21 20:49:20",
+        "camera": "NIKON CORPORATION NIKON D70s",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Gateway_Arch_Night.jpg",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/4/49/Gateway_Arch_Night.jpg",
+        "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Gateway_Arch_Night.jpg/1920px-Gateway_Arch_Night.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "attributionRequired": true,
+        "creditLine": "Own work",
+        "attributionText": null,
+        "changes": "Resized to fit within 1600 px; converted to WebP. No crop or retouching.",
+        "originalWidth": 2000,
+        "originalHeight": 3008,
+        "retrievedAt": "2026-12-02",
+        "lighting": "night",
+        "verificationNote": "Subject and genuine night/twilight lighting visually inspected; image was resized and converted only."
+      },
+      "checkedAt": "2026-12-02",
+      "shortName": "Gateway Arch grounds",
+      "shortDescription": "The Gateway Arch grounds face the Mississippi River, where St. Louis gathers for Fourth of July fireworks beneath its signature monument.",
+      "skylineAnchor": {
+        "x": 608.23275,
+        "y": 48.439466,
+        "landmarkId": "gateway-arch",
+        "pathId": "st-louis-01"
+      },
+      "cardPosition": {
+        "x": 55,
+        "y": 0
+      },
+      "displayCategory": "Fireworks viewpoint",
+      "categoryReason": "The later analysis contains two clusters named Gateway Arch National Park, and the official event organizer confirms Fourth of July fireworks on the grounds.",
+      "categorySource": "https://www.celebratesaintlouis.org/faq/",
+      "analysisViewpoint": {
+        "source": "assets/city-viewpoints.js",
+        "labels": [
+          "Gateway Arch National Park"
+        ],
+        "photoIds": [
+          "4775995109",
+          "6291056065",
+          "6291056131",
+          "6291575756"
+        ]
+      }
+    },
+    {
+      "id": "st-louis-art-museum",
+      "cityId": "st-louis",
+      "city": "St. Louis",
+      "cityZh": "圣路易斯",
+      "name": "Saint Louis Art Museum",
+      "nameZh": "圣路易斯艺术博物馆",
+      "category": "landmark",
+      "themes": [
+        "Architecture",
+        "Civic history"
+      ],
+      "address": "One Fine Arts Drive, Forest Park, St. Louis, MO 63110",
+      "addressNote": null,
+      "coordinates": null,
+      "summary": "Built as the Palace of Fine Arts for the 1904 World’s Fair, this Forest Park landmark now houses the Saint Louis Art Museum.",
+      "summaryZh": "这座森林公园地标原为1904年世界博览会的美术宫，如今是圣路易斯艺术博物馆。",
+      "significance": "",
+      "significanceZh": "",
+      "visitNote": null,
+      "websiteUrl": "https://www.slam.org/",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=Saint%20Louis%20Art%20Museum%20One%20Fine%20Arts%20Drive%2C%20Forest%20Park%2C%20St.%20Louis%2C%20MO%2063110",
+      "sources": [
+        {
+          "title": "Art Museum, City Landmark 21 — City of St. Louis",
+          "url": "https://www.stlouis-mo.gov/government/departments/planning/cultural-resources/city-landmarks/art-museum.cfm",
+          "supports": [
+            "identity",
+            "location",
+            "history"
+          ]
+        },
+        {
+          "title": "Saint Louis Art Museum",
+          "url": "https://www.slam.org/",
+          "supports": [
+            "address",
+            "identity"
+          ]
+        }
+      ],
+      "siteMatch": {
+        "labels": [],
+        "matchType": "supplemental",
+        "note": "Verified architectural landmark; this record does not claim an archived camera position or current fireworks access."
+      },
+      "image": {
+        "src": "images/st-louis/art-museum.webp",
+        "width": 1600,
+        "height": 541,
+        "title": "StLouisArtMuseum",
+        "alt": "The Saint Louis Art Museum’s illuminated historic facade at twilight, with the equestrian statue silhouetted before its central entrance.",
+        "artist": "Matt Kitces (Kitz000)",
+        "artistUrl": "https://commons.wikimedia.org/w/index.php?title=User:Kitz000&action=edit&redlink=1",
+        "dateTaken": "2008-09-27",
+        "dateLabel": "2008-09-27",
+        "camera": "Canon Canon EOS DIGITAL REBEL XTi",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:StLouisArtMuseum.jpg",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/5/5c/StLouisArtMuseum.jpg",
+        "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/StLouisArtMuseum.jpg/1920px-StLouisArtMuseum.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "attributionRequired": true,
+        "creditLine": "Own work",
+        "attributionText": null,
+        "changes": "Resized to fit within 1600 px; converted to WebP. No crop or retouching.",
+        "originalWidth": 3888,
+        "originalHeight": 1314,
+        "retrievedAt": "2026-12-02",
+        "lighting": "twilight",
+        "verificationNote": "Subject and genuine night/twilight lighting visually inspected; image was resized and converted only."
+      },
+      "checkedAt": "2026-12-02",
+      "shortName": "Saint Louis Art Museum",
+      "shortDescription": "Built as the Palace of Fine Arts for the 1904 World’s Fair, this Forest Park landmark now houses the Saint Louis Art Museum.",
+      "cardPosition": {
+        "x": 83,
+        "y": 15
+      },
+      "displayCategory": "Historic landmark",
+      "categoryReason": "Built as the Palace of Fine Arts for the 1904 World's Fair, the museum was designated a St. Louis City Landmark in 1969; its significance is architectural and cultural.",
+      "categorySource": "https://www.stlouis-mo.gov/government/departments/planning/cultural-resources/city-landmarks/art-museum.cfm"
+    },
+    {
+      "id": "san-francisco-golden-gate-bridge",
+      "cityId": "san-francisco",
+      "city": "San Francisco",
+      "cityZh": "旧金山",
+      "name": "Golden Gate Bridge",
+      "nameZh": "金门大桥",
+      "category": "landmark",
+      "themes": [
+        "Architecture",
+        "Civic history"
+      ],
+      "address": "Golden Gate Strait, between San Francisco and Marin County, CA",
+      "addressNote": "The bridge spans San Francisco and Marin County; the photograph looks toward San Francisco from the Marin side.",
+      "coordinates": null,
+      "summary": "Opened in 1937, the Golden Gate Bridge connects San Francisco with Marin County across the entrance to San Francisco Bay.",
+      "summaryZh": "金门大桥于1937年开放，跨越旧金山湾入口，连接旧金山与马林县。",
+      "significance": "",
+      "significanceZh": "",
+      "visitNote": null,
+      "websiteUrl": "https://www.goldengate.org/bridge/",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=Golden%20Gate%20Bridge%20Golden%20Gate%20Strait%2C%20between%20San%20Francisco%20and%20Marin%20County%2C%20CA",
+      "sources": [
+        {
+          "title": "Bridge History and Construction FAQs — Golden Gate Bridge District",
+          "url": "https://www.goldengate.org/bridge/history-research/statistics-data/faqs/",
+          "supports": [
+            "identity",
+            "location",
+            "history"
+          ]
+        }
+      ],
+      "siteMatch": {
+        "labels": [],
+        "matchType": "supplemental",
+        "note": "Verified architectural landmark; this record does not claim an archived camera position or current fireworks access."
+      },
+      "image": {
+        "src": "images/san-francisco/golden-gate-bridge.webp",
+        "width": 1600,
+        "height": 1140,
+        "title": "Golden Gate Bridge by night",
+        "alt": "The Golden Gate Bridge’s illuminated orange towers and traffic trails at night, viewed from the Marin side toward San Francisco.",
+        "artist": "Daniel Schwen",
+        "artistUrl": "https://commons.wikimedia.org/wiki/User:Dschwen",
+        "dateTaken": "12 September 2004",
+        "dateLabel": "12 September 2004",
+        "camera": null,
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge_by_night.jpg",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c2/Golden_Gate_Bridge_by_night.jpg",
+        "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c2/Golden_Gate_Bridge_by_night.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+        "attributionRequired": true,
+        "creditLine": "Own work",
+        "attributionText": null,
+        "changes": "Resized to fit within 1600 px; converted to WebP. No crop or retouching.",
+        "originalWidth": 1800,
+        "originalHeight": 1283,
+        "retrievedAt": "2026-12-02",
+        "lighting": "night",
+        "verificationNote": "Subject and genuine night/twilight lighting visually inspected; image was resized and converted only."
+      },
+      "checkedAt": "2026-12-02",
+      "shortName": "Golden Gate Bridge",
+      "shortDescription": "Opened in 1937, the Golden Gate Bridge connects San Francisco with Marin County across the entrance to San Francisco Bay.",
+      "skylineAnchor": {
+        "x": 127.59,
+        "y": 225.68,
+        "landmarkId": "golden-gate-bridge",
+        "pathId": "san-francisco-03"
+      },
+      "cardPosition": {
+        "x": 14,
+        "y": 0
+      },
+      "displayCategory": "Historic landmark",
+      "categoryReason": "Opened to traffic in 1937, the bridge is a historic transportation and engineering landmark; the bridge itself is not verified here as a July 4 fireworks viewing spot.",
+      "categorySource": "https://www.goldengate.org/bridge/history-research/statistics-data/faqs/"
+    },
+    {
+      "id": "san-francisco-pier-39",
+      "city": "San Francisco",
+      "cityId": "san-francisco",
+      "cityZh": "旧金山",
+      "name": "Pier 39",
+      "nameZh": "39号码头",
+      "shortName": "Pier 39",
+      "category": "viewpoint",
+      "displayCategory": "Fireworks viewpoint",
+      "themes": [
+        "Independence Day celebration",
+        "Archive viewing area"
+      ],
+      "coordinates": null,
+      "summary": "Pier 39 overlooks San Francisco Bay and is explicitly named among the archive’s fireworks viewpoints.",
+      "shortDescription": "Pier 39 overlooks San Francisco Bay and is explicitly named among the archive’s fireworks viewpoints.",
+      "summaryZh": "39号码头面向旧金山湾，也是烟花档案中明确标注的观景区域。",
+      "significance": "This named waterfront area is represented in the later fireworks analysis; the place photograph illustrates the viewing area rather than claiming an exact archived camera position.",
+      "significanceZh": "这一滨水区域出现在后续烟花分析中；地点照片展示观景区域，并不声称对应档案中的精确机位。",
+      "visitNote": "Archive locations describe past photographs; they do not confirm current event access, closures, or guaranteed fireworks visibility.",
+      "cardPosition": {
+        "x": 51,
+        "y": 17
+      },
+      "checkedAt": "2026-12-02",
+      "address": "Beach Street & The Embarcadero, San Francisco, CA 94133",
+      "addressNote": "Official public arrival address for Pier 39; the photograph shows its marina, not an archived fireworks camera position.",
+      "websiteUrl": "https://www.pier39.com/pier-info/address-hours/",
+      "sources": [
+        {
+          "title": "PIER 39 — Address & Hours",
+          "url": "https://www.pier39.com/pier-info/address-hours/",
+          "supports": [
+            "address",
+            "identity"
+          ]
+        },
+        {
+          "title": "PIER 39 — PIER Info",
+          "url": "https://www.pier39.com/pier-info/",
+          "supports": [
+            "waterfront location",
+            "description"
+          ]
+        },
+        {
+          "title": "Photograph source and viewpoint context — Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File:Pier_39_at_Sunset_(2079161709).jpg",
+          "supports": [
+            "photograph identity",
+            "photographer",
+            "date",
+            "license",
+            "viewpoint context"
+          ]
+        }
+      ],
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=Pier%2039%20Beach%20Street%20%26%20The%20Embarcadero%2C%20San%20Francisco%2C%20CA%2094133",
+      "siteMatch": {
+        "labels": [
+          "Pier 39",
+          "Near Pier 39"
+        ],
+        "matchType": "exact",
+        "photoIds": [
+          "5906718969",
+          "5907284956",
+          "5907294966",
+          "728289331",
+          "7723770366"
+        ],
+        "archivePhotoIds": [
+          "728289331",
+          "7723770366",
+          "5907294966",
+          "5907284956",
+          "5906718969"
+        ],
+        "archivePoints": [
+          {
+            "label": "Near Pier 39",
+            "x": 48.285,
+            "y": 52.6165,
+            "photoIds": [
+              "728289331"
+            ]
+          },
+          {
+            "label": "Near Pier 39",
+            "x": 48.1908,
+            "y": 52.1511,
+            "photoIds": [
+              "7723770366"
+            ]
+          },
+          {
+            "label": "Pier 39",
+            "x": 48.0828,
+            "y": 49.9339,
+            "photoIds": [
+              "5907294966"
+            ]
+          },
+          {
+            "label": "Pier 39",
+            "x": 48.1368,
+            "y": 49.0691,
+            "photoIds": [
+              "5907284956"
+            ]
+          },
+          {
+            "label": "Pier 39",
+            "x": 47.9747,
+            "y": 48.9066,
+            "photoIds": [
+              "5906718969"
+            ]
+          }
+        ],
+        "sourceFile": "assets/city-viewpoints.js",
+        "note": "Exact means the named viewing area matches the archive. Labels beginning Near remain approximate camera areas. The curated place image is separate from those archive photographs; no current event access is asserted."
+      },
+      "image": {
+        "src": "images/san-francisco/pier-39.webp",
+        "width": 1600,
+        "height": 960,
+        "title": "Pier 39 at Sunset (2079161709)",
+        "alt": "Boats and illuminated docks at Pier 39’s marina under orange and blue twilight clouds, with San Francisco Bay beyond.",
+        "artist": "Tony Webster from Portland, Oregon, United States",
+        "artistUrl": "https://www.flickr.com/people/87296837@N00",
+        "dateTaken": "2007-12-01 17:32",
+        "dateLabel": "2007-12-01 17:32",
+        "camera": "Canon EOS 40D",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Pier_39_at_Sunset_(2079161709).jpg",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Pier_39_at_Sunset_%282079161709%29.jpg",
+        "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Pier_39_at_Sunset_%282079161709%29.jpg/1920px-Pier_39_at_Sunset_%282079161709%29.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+        "attributionRequired": true,
+        "creditLine": "Pier 39 at Sunset",
+        "attributionText": null,
+        "changes": "Resized to fit within 1600 px; converted to WebP. No crop or retouching.",
+        "originalWidth": 3180,
+        "originalHeight": 1908,
+        "retrievedAt": "2026-12-02",
+        "lighting": "twilight",
+        "visuallyVerified": true,
+        "verificationNote": "Subject, viewpoint context, and genuine night/twilight lighting visually inspected in the downloaded photograph; only resizing and WebP conversion were applied.",
+        "cameraSource": "Embedded camera metadata supplied by Wikimedia Commons"
+      },
+      "analysisViewpoint": {
+        "source": "assets/city-viewpoints.js",
+        "labels": [
+          "Pier 39",
+          "Near Pier 39"
+        ],
+        "photoIds": [
+          "5906718969",
+          "5907284956",
+          "5907294966",
+          "728289331",
+          "7723770366"
+        ]
+      }
+    },
+    {
+      "id": "san-francisco-ferry-building",
+      "cityId": "san-francisco",
+      "city": "San Francisco",
+      "cityZh": "旧金山",
+      "name": "Ferry Building",
+      "nameZh": "旧金山渡轮大厦",
+      "category": "landmark",
+      "themes": [
+        "Architecture",
+        "Civic history"
+      ],
+      "address": "One Ferry Building, San Francisco, CA 94111",
+      "addressNote": null,
+      "coordinates": null,
+      "summary": "The Ferry Building’s 1898 clock tower marks San Francisco’s historic waterfront transit hub and today’s marketplace.",
+      "summaryZh": "渡轮大厦的1898年钟楼标记着旧金山历史上的滨水交通枢纽，如今也是城市市集。",
+      "significance": "",
+      "significanceZh": "",
+      "visitNote": null,
+      "websiteUrl": "https://www.ferrybuildingmarketplace.com/about/",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=Ferry%20Building%20One%20Ferry%20Building%2C%20San%20Francisco%2C%20CA%2094111",
+      "sources": [
+        {
+          "title": "About the Ferry Building Marketplace",
+          "url": "https://www.ferrybuildingmarketplace.com/about/",
+          "supports": [
+            "identity",
+            "location",
+            "history"
+          ]
+        }
+      ],
+      "siteMatch": {
+        "labels": [],
+        "matchType": "supplemental",
+        "note": "Verified architectural landmark; this record does not claim an archived camera position or current fireworks access."
+      },
+      "image": {
+        "src": "images/san-francisco/ferry-building.webp",
+        "width": 1600,
+        "height": 900,
+        "title": "View of the Ferry Building from Pier 1, San Francisco dllu",
+        "alt": "The Ferry Building and its illuminated clock tower reflected in San Francisco Bay at night, viewed from Pier 1.",
+        "artist": "Dllu",
+        "artistUrl": "https://commons.wikimedia.org/wiki/User:Dllu",
+        "dateTaken": "2020-07-04 21:20:38",
+        "dateLabel": "2020-07-04 21:20:38",
+        "camera": "FUJIFILM GFX 50R",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:View_of_the_Ferry_Building_from_Pier_1,_San_Francisco_dllu.jpg",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2b/View_of_the_Ferry_Building_from_Pier_1%2C_San_Francisco_dllu.jpg",
+        "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/View_of_the_Ferry_Building_from_Pier_1%2C_San_Francisco_dllu.jpg/1920px-View_of_the_Ferry_Building_from_Pier_1%2C_San_Francisco_dllu.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "attributionRequired": true,
+        "creditLine": "Own work",
+        "attributionText": null,
+        "changes": "Resized to fit within 1600 px; converted to WebP. No crop or retouching.",
+        "originalWidth": 8146,
+        "originalHeight": 4582,
+        "retrievedAt": "2026-12-02",
+        "lighting": "night",
+        "verificationNote": "Subject and genuine night/twilight lighting visually inspected; image was resized and converted only."
+      },
+      "checkedAt": "2026-12-02",
+      "shortName": "Ferry Building",
+      "shortDescription": "The Ferry Building’s 1898 clock tower marks San Francisco’s historic waterfront transit hub and today’s marketplace.",
+      "cardPosition": {
+        "x": 79,
+        "y": 5
+      },
+      "displayCategory": "Historic landmark",
+      "categoryReason": "The 1898 ferry terminal and clock tower preserve San Francisco's waterfront transportation history and now house a public marketplace.",
+      "categorySource": "https://www.ferrybuildingmarketplace.com/about/"
+    },
+    {
+      "id": "washington-dc-united-states-capitol",
+      "cityId": "washington-dc",
+      "city": "Washington, DC",
+      "cityZh": "华盛顿特区",
+      "name": "United States Capitol",
+      "nameZh": "美国国会大厦",
+      "category": "landmark",
+      "themes": [
+        "Representative government",
+        "American civic history"
+      ],
+      "address": "First Street and East Capitol Street, Washington, DC",
+      "addressNote": "The official visitor entrance is beneath the East Front plaza; this address identifies that entrance.",
+      "coordinates": null,
+      "summary": "The U.S. Capitol’s dome crowns the home of Congress, a landmark of representative government at the eastern end of the National Mall.",
+      "summaryZh": "美国国会大厦的圆顶矗立于国家广场东端，这座国会所在地是代议政府的标志。",
+      "significance": "Construction began in 1793; the Senate and House of Representatives make national law here.",
+      "significanceZh": "国会大厦于1793年开工，参议院与众议院在此制定国家法律。",
+      "visitNote": null,
+      "websiteUrl": "https://www.aoc.gov/explore-capitol-campus/buildings-grounds/capitol-building",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=United%20States%20Capitol%20First%20Street%20and%20East%20Capitol%20Street%2C%20Washington%2C%20DC",
+      "sources": [
+        {
+          "title": "U.S. Capitol Building — Architect of the Capitol",
+          "url": "https://www.aoc.gov/explore-capitol-campus/buildings-grounds/capitol-building",
+          "supports": [
+            "description",
+            "historical significance"
+          ]
+        },
+        {
+          "title": "Directions & Hours — U.S. Capitol Visitor Center",
+          "url": "https://www.visitthecapitol.gov/visit/directions-and-hours",
+          "supports": [
+            "address"
+          ]
+        }
+      ],
+      "siteMatch": {
+        "labels": [],
+        "matchType": "supplemental",
+        "note": "Selected as a representative city landmark; no archive fireworks-viewpoint match or current event access is claimed."
+      },
+      "image": {
+        "src": "images/washington-dc/united-states-capitol.webp",
+        "width": 1600,
+        "height": 1208,
+        "title": "US Capitol Building at night Jan 2006",
+        "alt": "The illuminated United States Capitol dome and west facade against a purple evening sky.",
+        "artist": "DAVID ILIFF",
+        "artistUrl": "https://commons.wikimedia.org/wiki/User:Diliff",
+        "dateTaken": "13 January 2006 (according to Exif data)",
+        "dateLabel": "13 January 2006 (according to Exif data)",
+        "camera": null,
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:US_Capitol_Building_at_night_Jan_2006.jpg",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/5/57/US_Capitol_Building_at_night_Jan_2006.jpg",
+        "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/US_Capitol_Building_at_night_Jan_2006.jpg/1920px-US_Capitol_Building_at_night_Jan_2006.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "attributionRequired": true,
+        "creditLine": "Self-published work by Diliff",
+        "attributionText": "Photo by DAVID ILIFF. License: CC BY-SA 3.0.",
+        "changes": "Resized to fit within 1600 px; converted to WebP. No crop or retouching.",
+        "originalWidth": 4529,
+        "originalHeight": 3418,
+        "retrievedAt": "2026-12-02",
+        "licenseNote": "The Photograph section licenses the image under CC BY-SA 3.0; the public-domain notice applies to the architecture.",
+        "sourceEdits": "Photographer-stitched mosaic of approximately ten camera exposures, documented on the Commons page; this project only resized and converted the supplied photograph.",
+        "timeOfDay": "twilight",
+        "visuallyVerified": true,
+        "lighting": "twilight",
+        "cameraSource": null
+      },
+      "shortName": "U.S. Capitol",
+      "shortDescription": "The U.S. Capitol’s dome crowns the home of Congress, a landmark of representative government at the eastern end of the National Mall.",
+      "skylineAnchor": {
+        "x": 404.87,
+        "y": 226.13,
+        "landmarkId": "united-states-capitol",
+        "pathId": "washington-dc-02"
+      },
+      "cardPosition": {
+        "x": 32,
+        "y": 12
+      },
+      "displayCategory": "Civic landmark",
+      "categoryReason": "Home of the U.S. Congress, begun in 1793; its primary identity is national government in the early republic and today.",
+      "categorySource": "https://www.aoc.gov/explore-capitol-campus/buildings-grounds/capitol-building"
+    },
+    {
+      "id": "washington-dc-washington-monument",
+      "cityId": "washington-dc",
+      "city": "Washington, DC",
+      "cityZh": "华盛顿特区",
+      "name": "Washington Monument grounds",
+      "nameZh": "华盛顿纪念碑周边草坪",
+      "category": "both",
+      "themes": [
+        "Fireworks viewing",
+        "American Revolution remembrance",
+        "National Mall"
+      ],
+      "address": "Washington Monument grounds, 2 15th Street NW, Washington, DC 20024",
+      "addressNote": "The location identifies the outdoor grounds around the monument, not elevator or observation-level access.",
+      "coordinates": null,
+      "summary": "The lawns around the Washington Monument form a National Mall fireworks viewing area beside the memorial to George Washington.",
+      "summaryZh": "华盛顿纪念碑周围的草坪是国家广场的烟花观赏区域，毗邻纪念乔治·华盛顿的方尖碑。",
+      "significance": "The monument commemorates the Continental Army’s commander and the first president.",
+      "significanceZh": "纪念碑致敬大陆军总司令及美国首任总统。",
+      "visitNote": "Viewing refers to the outdoor grounds. Follow current security and event notices; archived points do not guarantee access to any particular lawn or to the monument interior.",
+      "websiteUrl": "https://www.nps.gov/wamo/planyourvisit/index.htm",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=Washington%20Monument%20grounds%2C%202%2015th%20Street%20NW%2C%20Washington%2C%20DC%2020024",
+      "sources": [
+        {
+          "title": "Plan Your Visit — Washington Monument, National Park Service",
+          "url": "https://www.nps.gov/wamo/planyourvisit/index.htm",
+          "supports": [
+            "address",
+            "description",
+            "historical significance"
+          ]
+        },
+        {
+          "title": "July 4, 2026 visitor FAQ — Destination DC",
+          "url": "https://washington.org/faq/washington-dc-july-4-2026",
+          "supports": [
+            "fireworks viewing",
+            "grounds access context"
+          ]
+        }
+      ],
+      "siteMatch": {
+        "labels": [
+          "Washington Monument grounds",
+          "Washington Monument Grounds"
+        ],
+        "matchType": "exact",
+        "photoIds": [
+          "14428640769",
+          "14428866797",
+          "14592199416",
+          "14613164234",
+          "19476211782",
+          "3714878744",
+          "3938469601",
+          "3939243830",
+          "3939245020",
+          "754307793"
+        ],
+        "sourceAsset": "assets/city-viewpoints.js",
+        "snapshotAsset": "assets/city-places/source-site-viewpoints.json",
+        "points": [
+          {
+            "x": 74.3147,
+            "y": 51.6295,
+            "name": "Washington Monument grounds",
+            "photos": [
+              "14428640769",
+              "14428866797",
+              "14592199416",
+              "14613164234"
+            ]
+          },
+          {
+            "x": 67.2354,
+            "y": 48.7883,
+            "name": "Washington Monument Grounds",
+            "photos": [
+              "754307793"
+            ]
+          },
+          {
+            "x": 68.963,
+            "y": 48.6928,
+            "name": "Washington Monument Grounds",
+            "photos": [
+              "3714878744"
+            ]
+          },
+          {
+            "x": 74.8324,
+            "y": 48.1914,
+            "name": "Washington Monument Grounds",
+            "photos": [
+              "3938469601",
+              "3939243830",
+              "3939245020"
+            ]
+          },
+          {
+            "x": 75.6399,
+            "y": 46.9976,
+            "name": "Washington Monument Grounds",
+            "photos": [
+              "19476211782"
+            ]
+          }
+        ],
+        "note": "Exact named-place match, preserving both capitalization variants in the later analysis. The photo depicts the monument on its grounds; the archive clusters are not confirmed camera coordinates for this image. Viewing is outdoors, not from the tower."
+      },
+      "image": {
+        "src": "images/washington-dc/washington-monument.webp",
+        "width": 1010,
+        "height": 1600,
+        "title": "Washington Monument at blue hour",
+        "alt": "Washington Monument rises above a ring of flags into a deep blue twilight sky.",
+        "artist": "Dale Youngkin",
+        "artistUrl": "https://commons.wikimedia.org/w/index.php?title=User:Dyoungkin&action=edit&redlink=1",
+        "dateTaken": "Taken on 8 August 2015, 20:51:38",
+        "dateLabel": "Taken on 8 August 2015, 20:51:38",
+        "camera": "Canon EOS Rebel T6s",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Washington_Monument_at_blue_hour.jpg",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Washington_Monument_at_blue_hour.jpg",
+        "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Washington_Monument_at_blue_hour.jpg/1920px-Washington_Monument_at_blue_hour.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "attributionRequired": true,
+        "creditLine": "Own work",
+        "attributionText": null,
+        "changes": "Resized to fit within 1600 px; converted to WebP. No crop or retouching.",
+        "originalWidth": 3542,
+        "originalHeight": 5613,
+        "retrievedAt": "2026-12-02",
+        "timeOfDay": "twilight",
+        "visuallyVerified": true,
+        "lighting": "twilight",
+        "cameraSource": "Embedded image metadata recorded by Wikimedia Commons"
+      },
+      "shortName": "Washington Monument grounds",
+      "shortDescription": "The lawns around the Washington Monument form a National Mall fireworks viewing area beside the memorial to George Washington.",
+      "skylineAnchor": {
+        "x": 602.16,
+        "y": 160.37,
+        "landmarkId": "washington-monument",
+        "pathId": "washington-dc-05"
+      },
+      "cardPosition": {
+        "x": 53,
+        "y": 0
+      },
+      "displayCategory": "Fireworks viewpoint",
+      "categoryReason": "The later analysis names Washington Monument grounds in five archive clusters; official visitor guidance confirms the grounds as a fireworks viewing area.",
+      "categorySource": "https://washington.org/faq/washington-dc-july-4-2026",
+      "checkedAt": "2026-12-02",
+      "analysisViewpoint": {
+        "source": "assets/city-viewpoints.js",
+        "labels": [
+          "Washington Monument grounds",
+          "Washington Monument Grounds"
+        ],
+        "photoIds": [
+          "14428640769",
+          "14428866797",
+          "14592199416",
+          "14613164234",
+          "19476211782",
+          "3714878744",
+          "3938469601",
+          "3939243830",
+          "3939245020",
+          "754307793"
+        ]
+      }
+    },
+    {
+      "id": "washington-dc-lincoln-memorial",
+      "cityId": "washington-dc",
+      "city": "Washington, DC",
+      "cityZh": "华盛顿特区",
+      "name": "Lincoln Memorial",
+      "nameZh": "林肯纪念堂",
+      "category": "landmark",
+      "themes": [
+        "Civil rights",
+        "Presidential remembrance"
+      ],
+      "address": "2 Lincoln Memorial Circle NW, Washington, DC 20002",
+      "addressNote": null,
+      "coordinates": null,
+      "summary": "Dedicated in 1922, this columned memorial honors Abraham Lincoln and became a defining setting for America’s civil-rights movement.",
+      "summaryZh": "这座柱廊式纪念堂于1922年落成，纪念亚伯拉罕·林肯，也成为美国民权运动的重要场所。",
+      "significance": "Martin Luther King Jr. delivered his 1963 “I Have a Dream” speech from its steps.",
+      "significanceZh": "马丁·路德·金于1963年在这里的台阶上发表《我有一个梦想》演说。",
+      "visitNote": null,
+      "websiteUrl": "https://www.nps.gov/linc/planyourvisit/directions.htm",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=Lincoln%20Memorial%202%20Lincoln%20Memorial%20Circle%20NW%2C%20Washington%2C%20DC%2020002",
+      "sources": [
+        {
+          "title": "Directions — Lincoln Memorial, National Park Service",
+          "url": "https://www.nps.gov/linc/planyourvisit/directions.htm",
+          "supports": [
+            "address"
+          ]
+        },
+        {
+          "title": "District of Columbia: Lincoln Memorial — National Park Service",
+          "url": "https://www.nps.gov/articles/lincoln.htm",
+          "supports": [
+            "description",
+            "historical significance"
+          ]
+        }
+      ],
+      "siteMatch": {
+        "labels": [],
+        "matchType": "supplemental",
+        "note": "Selected as a representative city landmark; no archive fireworks-viewpoint match or current event access is claimed."
+      },
+      "image": {
+        "src": "images/washington-dc/lincoln-memorial.webp",
+        "width": 1600,
+        "height": 833,
+        "title": "Abraham Lincoln Memorial Night View",
+        "alt": "The Lincoln Memorial’s illuminated exterior columns and broad steps at night.",
+        "artist": "Ramakrishna Gundra",
+        "artistUrl": "https://commons.wikimedia.org/w/index.php?title=User:Gundra.ramki&action=edit&redlink=1",
+        "dateTaken": "Taken on 8 August 2016",
+        "dateLabel": "Taken on 8 August 2016",
+        "camera": "Canon EOS 700D",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Abraham_Lincoln_Memorial_Night_View.jpg",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Abraham_Lincoln_Memorial_Night_View.jpg",
+        "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Abraham_Lincoln_Memorial_Night_View.jpg/1920px-Abraham_Lincoln_Memorial_Night_View.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "attributionRequired": true,
+        "creditLine": "Own work",
+        "attributionText": null,
+        "changes": "Resized to fit within 1600 px; converted to WebP. No crop or retouching.",
+        "originalWidth": 4963,
+        "originalHeight": 2582,
+        "retrievedAt": "2026-12-02",
+        "timeOfDay": "night",
+        "visuallyVerified": true,
+        "lighting": "night",
+        "cameraSource": "Embedded image metadata recorded by Wikimedia Commons"
+      },
+      "shortName": "Lincoln Memorial",
+      "shortDescription": "Dedicated in 1922, this columned memorial honors Abraham Lincoln and became a defining setting for America’s civil-rights movement.",
+      "cardPosition": {
+        "x": 79,
+        "y": 18
+      },
+      "displayCategory": "Memorial",
+      "categoryReason": "The 1922 memorial honors Abraham Lincoln and became a major civil-rights setting, representing a later chapter of American freedom and democracy.",
+      "categorySource": "https://www.nps.gov/articles/lincoln.htm"
+    },
+    {
+      "id": "seattle-space-needle",
+      "cityId": "seattle",
+      "city": "Seattle",
+      "cityZh": "西雅图",
+      "name": "Space Needle",
+      "nameZh": "太空针塔",
+      "category": "landmark",
+      "themes": [
+        "Architecture",
+        "Civic history"
+      ],
+      "address": "400 Broad St, Seattle, WA 98109",
+      "addressNote": null,
+      "coordinates": null,
+      "summary": "Built for the 1962 World’s Fair, the Space Needle’s saucer-shaped observation deck became a lasting symbol of Seattle.",
+      "summaryZh": "为1962年世界博览会建造的太空针塔，以飞碟形观景台成为西雅图的持久象征。",
+      "significance": "",
+      "significanceZh": "",
+      "visitNote": null,
+      "websiteUrl": "https://www.spaceneedle.com/about",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=Space%20Needle%20400%20Broad%20St%2C%20Seattle%2C%20WA%2098109",
+      "sources": [
+        {
+          "title": "About the Space Needle",
+          "url": "https://audio.spaceneedle.com/about",
+          "supports": [
+            "identity",
+            "location",
+            "history"
+          ]
+        }
+      ],
+      "siteMatch": {
+        "labels": [],
+        "matchType": "supplemental",
+        "note": "Verified architectural landmark; this record does not claim an archived camera position or current fireworks access."
+      },
+      "image": {
+        "src": "images/seattle/space-needle.webp",
+        "width": 1056,
+        "height": 1600,
+        "title": "Space needle at night dllu",
+        "alt": "The Space Needle’s illuminated observation deck and slender legs above Seattle at night.",
+        "artist": "Dllu",
+        "artistUrl": "https://commons.wikimedia.org/wiki/User:Dllu",
+        "dateTaken": "2018-09-15 09:01:35",
+        "dateLabel": "2018-09-15 09:01:35",
+        "camera": "SONY ILCE-7RM2",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Space_needle_at_night_dllu.jpg",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d0/Space_needle_at_night_dllu.jpg",
+        "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Space_needle_at_night_dllu.jpg/1920px-Space_needle_at_night_dllu.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "attributionRequired": true,
+        "creditLine": "Own work",
+        "attributionText": null,
+        "changes": "Resized to fit within 1600 px; converted to WebP. No crop or retouching.",
+        "originalWidth": 5247,
+        "originalHeight": 7947,
+        "retrievedAt": "2026-12-02",
+        "lighting": "night",
+        "verificationNote": "Subject and genuine night/twilight lighting visually inspected; image was resized and converted only.",
+        "note": "The source records 2018-09-15 09:01:35 without a confirmed timezone; the photograph itself visibly shows night. The original date label is preserved."
+      },
+      "checkedAt": "2026-12-02",
+      "shortName": "Space Needle",
+      "shortDescription": "Built for the 1962 World’s Fair, the Space Needle’s saucer-shaped observation deck became a lasting symbol of Seattle.",
+      "skylineAnchor": {
+        "x": 282.5,
+        "y": 58,
+        "landmarkId": "space-needle",
+        "pathId": "seattle-01"
+      },
+      "cardPosition": {
+        "x": 22,
+        "y": 0
+      },
+      "displayCategory": "Civic landmark",
+      "categoryReason": "Built for the 1962 World's Fair, the observation tower represents Seattle's Space Age identity; panoramic views alone do not establish July 4 fireworks viewing access.",
+      "categorySource": "https://www.spaceneedle.com/about"
+    },
+    {
+      "id": "seattle-gas-works-park",
+      "cityId": "seattle",
+      "city": "Seattle",
+      "cityZh": "西雅图",
+      "name": "Gas Works Park",
+      "nameZh": "煤气厂公园",
+      "category": "viewpoint",
+      "themes": [
+        "Independence Day celebration",
+        "Archive viewing area"
+      ],
+      "address": "2101 N. Northlake Way, Seattle, WA 98103",
+      "addressNote": null,
+      "coordinates": null,
+      "summary": "On Lake Union’s north shore, Gas Works Park offers the downtown view recorded repeatedly in the fireworks archive.",
+      "summaryZh": "煤气厂公园位于联合湖北岸，可眺望市中心，也是烟花档案中多次记录的观景区域。",
+      "significance": "This named waterfront area is represented in the later fireworks analysis; the place photograph illustrates the viewing area rather than claiming an exact archived camera position.",
+      "significanceZh": "这一滨水区域出现在后续烟花分析中；地点照片展示观景区域，并不声称对应档案中的精确机位。",
+      "visitNote": "Archive locations describe past photographs; they do not confirm current event access, closures, or guaranteed fireworks visibility.",
+      "websiteUrl": "https://www.seattle.gov/parks/parks/gas-works-park",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=Gas%20Works%20Park%202101%20N.%20Northlake%20Way%2C%20Seattle%2C%20WA%2098103",
+      "sources": [
+        {
+          "title": "Gas Works Park — Seattle Parks and Recreation",
+          "url": "https://www.seattle.gov/parks/parks/gas-works-park",
+          "supports": [
+            "description"
+          ]
+        },
+        {
+          "title": "Gas Works Park Map — Seattle Parks and Recreation",
+          "url": "https://www.seattle.gov/documents/Departments/ParksAndRecreation/Reserve/2025%20Permit%20Maps%20-%20ADA/Gas%20Works%20Map_Directions%202025.pdf",
+          "supports": [
+            "address",
+            "description"
+          ]
+        },
+        {
+          "title": "Photograph source and viewpoint context — Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File:Seattle_Downtown_from_Gas_Works_Park_(4762697321).jpg",
+          "supports": [
+            "photograph identity",
+            "photographer",
+            "date",
+            "license",
+            "viewpoint context"
+          ]
+        }
+      ],
+      "siteMatch": {
+        "labels": [
+          "Gas Works Park",
+          "Near Lake View Point, Gas Works Park",
+          "Near Gas Works Park",
+          "Near Kite Hill, Gas Works Park"
+        ],
+        "matchType": "exact",
+        "photoIds": [
+          "3719069131",
+          "3719069203",
+          "3719069835",
+          "3719070115",
+          "3719071013",
+          "3719882978",
+          "3719883182",
+          "3719883284",
+          "3719883372",
+          "3719883424",
+          "3719883500",
+          "3719883562",
+          "3719883796",
+          "3719884070",
+          "3719884156",
+          "3728138139",
+          "4788768031",
+          "4788775573",
+          "4789404458",
+          "4789405814",
+          "53021138665",
+          "5400671907",
+          "5400672715",
+          "5400673429",
+          "5400676041",
+          "6115349134",
+          "724635710"
+        ],
+        "archivePhotoIds": [
+          "3728138139",
+          "53021138665",
+          "6115349134",
+          "3719069131",
+          "3719069203",
+          "3719069835",
+          "3719070115",
+          "3719071013",
+          "3719882978",
+          "3719883182",
+          "3719883284",
+          "3719883372",
+          "3719883424",
+          "3719883500",
+          "3719883562",
+          "3719883796",
+          "3719884070",
+          "3719884156",
+          "724635710",
+          "4788768031",
+          "4788775573",
+          "4789404458",
+          "4789405814",
+          "5400671907",
+          "5400672715",
+          "5400673429",
+          "5400676041"
+        ],
+        "archivePoints": [
+          {
+            "label": "Near Lake View Point, Gas Works Park",
+            "x": 50.2509,
+            "y": 38.7186,
+            "photoIds": [
+              "3728138139"
+            ]
+          },
+          {
+            "label": "Near Lake View Point, Gas Works Park",
+            "x": 50.4209,
+            "y": 38.5172,
+            "photoIds": [
+              "53021138665"
+            ]
+          },
+          {
+            "label": "Gas Works Park",
+            "x": 50.7784,
+            "y": 38.4851,
+            "photoIds": [
+              "6115349134"
+            ]
+          },
+          {
+            "label": "Near Lake View Point, Gas Works Park",
+            "x": 50.4209,
+            "y": 37.8659,
+            "photoIds": [
+              "3719069131",
+              "3719069203",
+              "3719069835",
+              "3719070115",
+              "3719071013",
+              "3719882978",
+              "3719883182",
+              "3719883284",
+              "3719883372",
+              "3719883424",
+              "3719883500",
+              "3719883562",
+              "3719883796",
+              "3719884070",
+              "3719884156"
+            ]
+          },
+          {
+            "label": "Near Gas Works Park",
+            "x": 50.7076,
+            "y": 37.5253,
+            "photoIds": [
+              "724635710"
+            ]
+          },
+          {
+            "label": "Near Kite Hill, Gas Works Park",
+            "x": 49.1466,
+            "y": 37.4481,
+            "photoIds": [
+              "4788768031",
+              "4788775573",
+              "4789404458",
+              "4789405814"
+            ]
+          },
+          {
+            "label": "Near Gas Works Park",
+            "x": 50.3675,
+            "y": 37.3089,
+            "photoIds": [
+              "5400671907",
+              "5400672715",
+              "5400673429",
+              "5400676041"
+            ]
+          }
+        ],
+        "sourceFile": "assets/city-viewpoints.js",
+        "note": "Exact means the named viewing area matches the archive. Labels beginning Near remain approximate camera areas. The curated place image is separate from those archive photographs; no current event access is asserted."
+      },
+      "image": {
+        "src": "images/seattle/gas-works-park.webp",
+        "width": 1600,
+        "height": 1200,
+        "title": "Seattle Downtown from Gas Works Park (4762697321)",
+        "alt": "Seattle’s illuminated downtown and Space Needle reflected across Lake Union at night, photographed from Gas Works Park.",
+        "artist": "GoToVan",
+        "artistUrl": "https://www.flickr.com/people/47022937@N03",
+        "dateTaken": "2010-07-03 22:46:12",
+        "dateLabel": "2010-07-03 22:46:12",
+        "camera": "Canon PowerShot S90",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Seattle_Downtown_from_Gas_Works_Park_(4762697321).jpg",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Seattle_Downtown_from_Gas_Works_Park_%284762697321%29.jpg",
+        "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Seattle_Downtown_from_Gas_Works_Park_%284762697321%29.jpg/1920px-Seattle_Downtown_from_Gas_Works_Park_%284762697321%29.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+        "attributionRequired": true,
+        "creditLine": "https://www.flickr.com/photos/gotovan/4762697321/",
+        "attributionText": null,
+        "changes": "Resized to fit within 1600 px; converted to WebP. No crop or retouching.",
+        "originalWidth": 2816,
+        "originalHeight": 2112,
+        "retrievedAt": "2026-12-02",
+        "lighting": "night",
+        "visuallyVerified": true,
+        "verificationNote": "Subject, viewpoint context, and genuine night/twilight lighting visually inspected in the downloaded photograph; only resizing and WebP conversion were applied.",
+        "cameraSource": "Embedded camera metadata supplied by Wikimedia Commons"
+      },
+      "shortName": "Gas Works Park",
+      "displayCategory": "Fireworks viewpoint",
+      "shortDescription": "On Lake Union’s north shore, Gas Works Park offers the downtown view recorded repeatedly in the fireworks archive.",
+      "cardPosition": {
+        "x": 55,
+        "y": 14
+      },
+      "checkedAt": "2026-12-02",
+      "analysisViewpoint": {
+        "source": "assets/city-viewpoints.js",
+        "labels": [
+          "Gas Works Park",
+          "Near Lake View Point, Gas Works Park",
+          "Near Gas Works Park",
+          "Near Kite Hill, Gas Works Park"
+        ],
+        "photoIds": [
+          "3719069131",
+          "3719069203",
+          "3719069835",
+          "3719070115",
+          "3719071013",
+          "3719882978",
+          "3719883182",
+          "3719883284",
+          "3719883372",
+          "3719883424",
+          "3719883500",
+          "3719883562",
+          "3719883796",
+          "3719884070",
+          "3719884156",
+          "3728138139",
+          "4788768031",
+          "4788775573",
+          "4789404458",
+          "4789405814",
+          "53021138665",
+          "5400671907",
+          "5400672715",
+          "5400673429",
+          "5400676041",
+          "6115349134",
+          "724635710"
+        ]
+      }
+    },
+    {
+      "id": "seattle-pike-place-market",
+      "cityId": "seattle",
+      "city": "Seattle",
+      "cityZh": "西雅图",
+      "name": "Pike Place Market",
+      "nameZh": "派克市场",
+      "category": "landmark",
+      "themes": [
+        "Architecture",
+        "Civic history"
+      ],
+      "address": "85 Pike Street, Seattle, WA 98101",
+      "addressNote": null,
+      "coordinates": null,
+      "summary": "Founded in 1907, Pike Place Market remains a public market and historic gathering place for Seattle’s farmers, artisans and neighbors.",
+      "summaryZh": "1907年创立的派克市场，至今仍是西雅图农人、手艺人与市民汇聚的公共市场和历史场所。",
+      "significance": "",
+      "significanceZh": "",
+      "visitNote": null,
+      "websiteUrl": "https://www.pikeplacemarket.org/about-pike-place-market/",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=Pike%20Place%20Market%2085%20Pike%20Street%2C%20Seattle%2C%20WA%2098101",
+      "sources": [
+        {
+          "title": "About Pike Place Market",
+          "url": "https://www.pikeplacemarket.org/about-pike-place-market/",
+          "supports": [
+            "identity",
+            "history"
+          ]
+        },
+        {
+          "title": "Parking and Directions — Pike Place Market",
+          "url": "https://www.pikeplacemarket.org/parking-directions/",
+          "supports": [
+            "address",
+            "location"
+          ]
+        }
+      ],
+      "siteMatch": {
+        "labels": [],
+        "matchType": "supplemental",
+        "note": "Verified architectural landmark; this record does not claim an archived camera position or current fireworks access."
+      },
+      "image": {
+        "src": "images/seattle/pike-place-market.webp",
+        "width": 1600,
+        "height": 893,
+        "title": "Pike Place Market at night",
+        "alt": "Pike Place Market’s red neon Public Market Center sign and clock glowing above the entrance after dusk.",
+        "artist": "Michael Righi",
+        "artistUrl": null,
+        "dateTaken": "2006-03-15",
+        "dateLabel": "2006-03-15",
+        "camera": null,
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Pike_Place_Market_at_night.jpg",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/5/56/Pike_Place_Market_at_night.jpg",
+        "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Pike_Place_Market_at_night.jpg/1920px-Pike_Place_Market_at_night.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+        "attributionRequired": true,
+        "creditLine": "https://www.flickr.com/photos/michaelrighi/112714001",
+        "attributionText": null,
+        "changes": "Resized to fit within 1600 px; converted to WebP. No crop or retouching.",
+        "originalWidth": 2753,
+        "originalHeight": 1537,
+        "retrievedAt": "2026-12-02",
+        "lighting": "twilight",
+        "verificationNote": "Subject and genuine night/twilight lighting visually inspected; image was resized and converted only."
+      },
+      "checkedAt": "2026-12-02",
+      "shortName": "Pike Place Market",
+      "shortDescription": "Founded in 1907, Pike Place Market remains a public market and historic gathering place for Seattle’s farmers, artisans and neighbors.",
+      "cardPosition": {
+        "x": 83,
+        "y": 6
+      },
+      "displayCategory": "Historic market",
+      "categoryReason": "Founded in 1907 and preserved through Seattle's historic-district protections, the public market represents the city's commercial and community history.",
+      "categorySource": "https://www.pikeplacemarket.org/about-pike-place-market/"
+    },
+    {
+      "id": "boston-cambridge-mit-riverbank",
+      "cityId": "boston",
+      "city": "Boston",
+      "cityZh": "波士顿",
+      "name": "Cambridge riverbank near MIT",
+      "nameZh": "麻省理工学院附近的剑桥河岸",
+      "category": "viewpoint",
+      "themes": [
+        "Independence Day celebration",
+        "Riverfront views"
+      ],
+      "address": "Memorial Drive riverbank opposite Killian Court / MIT Great Dome, Cambridge, MA",
+      "addressNote": "Named riverfront area on the Cambridge side of the Charles, across Memorial Drive from MIT. This is not a street-number address or a confirmed archive camera coordinate.",
+      "coordinates": null,
+      "summary": "The Cambridge bank beside MIT faces Boston across the Charles and is a recorded setting for Independence Day fireworks.",
+      "summaryZh": "麻省理工学院旁的剑桥河岸隔查尔斯河望向波士顿，也是档案记录中的独立日烟花观赏区域。",
+      "significance": "The archive photographer describes watching from the Cambridge bank across the street from the MIT dome. Cambridge’s 2026 city advisory also identifies both banks of the Charles as fireworks viewing areas.",
+      "significanceZh": "档案摄影者说明自己位于麻省理工学院穹顶对街的剑桥河岸。剑桥市2026年公告也确认查尔斯河两岸均为烟花观赏区域。",
+      "visitNote": "This is an archive-linked viewing area. Fireworks routes, tickets, closures, and crowd controls change by event year; check current organizer and city notices before visiting.",
+      "websiteUrl": "https://www.cambridgema.gov/news/2026/06/cityofcambridgeclosuresandserviceinformationforindependencedayholidayonjuly3andjuly4",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=Cambridge%20riverbank%20near%20MIT%20Memorial%20Drive%20riverbank%20opposite%20Killian%20Court%20%2F%20MIT%20Great%20Dome%2C%20Cambridge%2C%20MA",
+      "sources": [
+        {
+          "title": "City of Cambridge — 2026 Independence Day information",
+          "url": "https://www.cambridgema.gov/news/2026/06/cityofcambridgeclosuresandserviceinformationforindependencedayholidayonjuly3andjuly4",
+          "supports": [
+            "historical fireworks viewing context",
+            "year-specific access caveat"
+          ]
+        },
+        {
+          "title": "MIT official campus map",
+          "url": "https://web.mit.edu/facilities/maps/campusmap_index.pdf",
+          "supports": [
+            "Killian Court and Great Dome beside Memorial Drive",
+            "Cambridge riverbank location"
+          ]
+        },
+        {
+          "title": "D. Brim — original archive fireworks photograph and caption",
+          "url": "https://www.flickr.com/photos/24873359@N07/3689617176/",
+          "supports": [
+            "Cambridge bank across the street from MIT dome",
+            "archive viewpoint context"
+          ]
+        },
+        {
+          "title": "Wikimedia Commons — selected photograph and licensing",
+          "url": "https://commons.wikimedia.org/wiki/File:Boston_night_skyline_from_across_the_Charles_September_2025.jpg",
+          "supports": [
+            "photographer",
+            "night photograph",
+            "photo location",
+            "camera metadata",
+            "reuse license"
+          ]
+        }
+      ],
+      "siteMatch": {
+        "labels": [
+          "Cambridge riverbank opposite MIT dome"
+        ],
+        "photoIds": [
+          "3689617176"
+        ],
+        "matchType": "nearby",
+        "note": "The LIVE archive label and photo ID are retained exactly. The original photographer’s caption locates the spot on the Cambridge bank across the street from MIT’s dome, not across the river on the Boston bank. The selected night skyline photograph was made from the nearby MIT riverfront; it does not establish the archive’s exact camera point."
+      },
+      "image": {
+        "src": "images/boston/cambridge-mit-riverbank.webp",
+        "width": 1600,
+        "height": 1067,
+        "title": "Boston night skyline from across the Charles September 2025",
+        "alt": "Boston’s illuminated Back Bay skyline and reflections across the Charles River, photographed from the Cambridge riverbank near MIT at night.",
+        "artist": "4300streetcar",
+        "artistUrl": "https://commons.wikimedia.org/wiki/User:4300streetcar",
+        "dateTaken": "2025-09-06 22:09:32",
+        "dateLabel": "2025-09-06 22:09:32",
+        "camera": "NIKON CORPORATION NIKON Z 8",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Boston_night_skyline_from_across_the_Charles_September_2025.jpg",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/3/31/Boston_night_skyline_from_across_the_Charles_September_2025.jpg",
+        "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Boston_night_skyline_from_across_the_Charles_September_2025.jpg/1920px-Boston_night_skyline_from_across_the_Charles_September_2025.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+        "attributionRequired": true,
+        "creditLine": "Own work",
+        "attributionText": "4300streetcar",
+        "changes": "Resized to fit within 1600 px; converted to WebP. No crop or retouching.",
+        "originalWidth": 8256,
+        "originalHeight": 5504,
+        "retrievedAt": "2026-12-02",
+        "lighting": "night",
+        "visuallyVerified": true,
+        "cameraCoordinates": {
+          "latitude": 42.358187,
+          "longitude": -71.088888
+        },
+        "cameraCoordinatesSource": "https://commons.wikimedia.org/wiki/File:Boston_night_skyline_from_across_the_Charles_September_2025.jpg",
+        "cameraSource": "Embedded image metadata recorded by Wikimedia Commons"
+      },
+      "shortName": "Cambridge riverbank",
+      "shortDescription": "The Cambridge bank beside MIT faces Boston across the Charles and is a recorded setting for Independence Day fireworks.",
+      "cardPosition": {
+        "x": 16,
+        "y": 14
+      },
+      "displayCategory": "Fireworks viewpoint",
+      "categoryReason": "The LIVE archive includes this Cambridge-side fireworks viewpoint, and the City of Cambridge confirms the riverbank viewing context. This is an event-viewing location, not a Revolutionary-era building.",
+      "categorySource": "https://www.cambridgema.gov/news/2026/06/cityofcambridgeclosuresandserviceinformationforindependencedayholidayonjuly3andjuly4",
+      "checkedAt": "2026-12-03",
+      "analysisViewpoint": {
+        "source": "assets/city-viewpoints.js",
+        "labels": [
+          "Cambridge riverbank opposite MIT dome"
+        ],
+        "photoIds": [
+          "3689617176"
+        ]
+      }
+    },
+    {
+      "id": "boston-massachusetts-state-house",
+      "cityId": "boston",
+      "city": "Boston",
+      "cityZh": "波士顿",
+      "name": "Massachusetts State House",
+      "nameZh": "马萨诸塞州议会大厦",
+      "category": "landmark",
+      "themes": [
+        "Early republic",
+        "State government"
+      ],
+      "address": "24 Beacon Street, Boston, MA 02108",
+      "addressNote": null,
+      "coordinates": null,
+      "summary": "Opened on Beacon Hill in 1798, Charles Bulfinch’s State House remains a center of Massachusetts government and a landmark of the early republic.",
+      "summaryZh": "查尔斯·布尔芬奇设计的州议会大厦于1798年在灯塔山启用，至今仍是马萨诸塞州政府中心和美国建国初期的建筑地标。",
+      "significance": "The State House preserves the Commonwealth’s civic history through government, architecture, and its public art collection.",
+      "significanceZh": "州议会大厦通过政府活动、建筑及公共艺术藏品，保存马萨诸塞州的公民历史。",
+      "visitNote": null,
+      "websiteUrl": "https://www.mass.gov/orgs/bureau-of-the-state-house",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=Massachusetts%20State%20House%2024%20Beacon%20Street%2C%20Boston%2C%20MA%2002108",
+      "sources": [
+        {
+          "title": "Bureau of the State House — Mass.gov",
+          "url": "https://www.mass.gov/orgs/bureau-of-the-state-house",
+          "supports": [
+            "address",
+            "description"
+          ]
+        },
+        {
+          "title": "About the Collection — Massachusetts State House Art Commission",
+          "url": "https://www.mass.gov/about-the-collection",
+          "supports": [
+            "historical significance",
+            "1798 opening"
+          ]
+        }
+      ],
+      "siteMatch": {
+        "labels": [],
+        "matchType": "supplemental",
+        "note": "Selected as a representative city landmark; no archive fireworks-viewpoint match or current event access is claimed."
+      },
+      "image": {
+        "src": "images/boston/massachusetts-state-house.webp",
+        "width": 1600,
+        "height": 1200,
+        "title": "Massachusetts Statehouse at night",
+        "alt": "The Massachusetts State House’s illuminated columns and brick facade beneath its dome on a winter night.",
+        "artist": "Ario Barzan",
+        "artistUrl": "https://commons.wikimedia.org/w/index.php?title=User:Barzandus&action=edit&redlink=1",
+        "dateTaken": "2017-02-16 21:33:44",
+        "dateLabel": "2017-02-16 21:33:44",
+        "camera": "Apple iPhone 6",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Massachusetts_Statehouse_at_night.jpg",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Massachusetts_Statehouse_at_night.jpg",
+        "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Massachusetts_Statehouse_at_night.jpg/1920px-Massachusetts_Statehouse_at_night.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "attributionRequired": true,
+        "creditLine": "Own work",
+        "attributionText": null,
+        "changes": "Resized to fit within 1600 px; converted to WebP. No crop or retouching.",
+        "originalWidth": 3264,
+        "originalHeight": 2448,
+        "retrievedAt": "2026-12-02",
+        "timeOfDay": "night",
+        "visuallyVerified": true,
+        "lighting": "night",
+        "cameraSource": "Embedded image metadata recorded by Wikimedia Commons"
+      },
+      "shortName": "Massachusetts State House",
+      "shortDescription": "Opened on Beacon Hill in 1798, Charles Bulfinch’s State House remains a center of Massachusetts government and a landmark of the early republic.",
+      "cardPosition": {
+        "x": 47,
+        "y": 0
+      },
+      "displayCategory": "Civic landmark",
+      "categoryReason": "Opened in 1798, the State House houses Massachusetts government and preserves the civic history of the early republic.",
+      "categorySource": "https://malegislature.gov/VirtualTour/AllFloors"
+    },
+    {
+      "id": "boston-bunker-hill-monument",
+      "cityId": "boston",
+      "city": "Boston",
+      "cityZh": "波士顿",
+      "name": "Bunker Hill Monument",
+      "nameZh": "邦克山纪念碑",
+      "category": "landmark",
+      "themes": [
+        "American Revolution",
+        "Independence"
+      ],
+      "address": "Monument Square, Charlestown, Boston, MA 02129",
+      "addressNote": "The monument stands on Breed’s Hill in Monument Square; the museum across the street has a separate address.",
+      "coordinates": null,
+      "summary": "This granite obelisk on Breed’s Hill commemorates the 1775 Battle of Bunker Hill and the Revolution’s costly struggle for independence.",
+      "summaryZh": "这座位于布里兹山的花岗岩方尖碑纪念1775年的邦克山战役，以及美国争取独立的艰苦历程。",
+      "significance": "Dedicated in 1843, the monument commemorates the Revolution’s first major battle.",
+      "significanceZh": "纪念碑于1843年落成，纪念美国独立战争的首次重大战役。",
+      "visitNote": null,
+      "websiteUrl": "https://www.nps.gov/places/bunker-hill-monument.htm",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=Bunker%20Hill%20Monument%20Monument%20Square%2C%20Charlestown%2C%20Boston%2C%20MA%2002129",
+      "sources": [
+        {
+          "title": "Bunker Hill Monument — National Park Service",
+          "url": "https://www.nps.gov/places/bunker-hill-monument.htm",
+          "supports": [
+            "address",
+            "description",
+            "historical significance"
+          ]
+        },
+        {
+          "title": "The Battle of Bunker Hill — National Park Service",
+          "url": "https://www.nps.gov/articles/000/the-battle-of-bunker-hill.htm",
+          "supports": [
+            "1775 battle",
+            "Breed’s Hill location"
+          ]
+        }
+      ],
+      "siteMatch": {
+        "labels": [],
+        "matchType": "supplemental",
+        "note": "Selected as a representative city landmark; no archive fireworks-viewpoint match or current event access is claimed."
+      },
+      "image": {
+        "src": "images/boston/bunker-hill-monument.webp",
+        "width": 1066,
+        "height": 1600,
+        "title": "Boston National Historical Park Forward Into Light",
+        "alt": "Bunker Hill Monument illuminated purple and gold behind a statue during the 2020 suffrage-centennial commemoration.",
+        "artist": "NPS",
+        "artistUrl": null,
+        "dateTaken": "2020-08-26",
+        "dateLabel": "26 August 2020",
+        "camera": null,
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Boston_National_Historical_Park_Forward_Into_Light_(5b0545f2-b481-42d9-8236-58cd4eb769e7).jpg",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Boston_National_Historical_Park_Forward_Into_Light_%285b0545f2-b481-42d9-8236-58cd4eb769e7%29.jpg",
+        "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Boston_National_Historical_Park_Forward_Into_Light_%285b0545f2-b481-42d9-8236-58cd4eb769e7%29.jpg",
+        "license": "Public domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "attributionRequired": false,
+        "creditLine": "NPGallery",
+        "attributionText": null,
+        "changes": "Resized to fit within 1600 px; converted to WebP. No crop or retouching.",
+        "originalWidth": 1365,
+        "originalHeight": 2048,
+        "retrievedAt": "2026-12-02",
+        "dateSource": "NPS photo description identifies the August 26, 2020 Forward Into Light commemoration.",
+        "contextNote": "Purple and gold illumination marked the 19th Amendment centennial; it is not a depiction of the monument’s ordinary nightly lighting.",
+        "originalSourcePage": "https://npgallery.nps.gov/AssetDetail/5b0545f2-b481-42d9-8236-58cd4eb769e7",
+        "rightsSourceUrl": "https://www.nps.gov/aboutus/disclaimer.htm",
+        "licenseNote": "Commons identifies this specific image as an NPS employee work created in official duties (PD-US-NPS); it is public domain in the United States.",
+        "timeOfDay": "night",
+        "visuallyVerified": true,
+        "lighting": "night",
+        "cameraSource": null
+      },
+      "shortName": "Bunker Hill Monument",
+      "shortDescription": "This granite obelisk on Breed’s Hill commemorates the 1775 Battle of Bunker Hill and the Revolution’s costly struggle for independence.",
+      "cardPosition": {
+        "x": 73,
+        "y": 9
+      },
+      "displayCategory": "Revolutionary history",
+      "categoryReason": "This monument at the battle site commemorates the 1775 Battle of Bunker Hill, directly connecting the place to the American Revolution.",
+      "categorySource": "https://www.nps.gov/places/bunker-hill-monument.htm"
+    },
+    {
+      "id": "new-york-city-statue-of-liberty",
+      "cityId": "new-york-city",
+      "city": "New York City",
+      "cityZh": "纽约",
+      "name": "Statue of Liberty",
+      "nameZh": "自由女神像",
+      "category": "landmark",
+      "themes": [
+        "Liberty",
+        "Franco-American friendship"
+      ],
+      "address": "Liberty Island, New York, NY",
+      "addressNote": "Island location; access is by authorized ferry, not by a street entrance.",
+      "coordinates": null,
+      "summary": "Dedicated in 1886 as a gift from France, Liberty Enlightening the World stands in New York Harbor as an enduring symbol of freedom.",
+      "summaryZh": "《自由照耀世界》于1886年作为法国赠礼揭幕，矗立纽约港，成为持久的自由象征。",
+      "significance": "Its origins connect Franco-American friendship, American independence, and the abolition of slavery.",
+      "significanceZh": "其起源与法美友谊、美国独立及废除奴隶制的理想相连。",
+      "visitNote": null,
+      "websiteUrl": "https://www.nps.gov/stli/learn/statue-of-liberty-facts.htm",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=Statue%20of%20Liberty%20Liberty%20Island%2C%20New%20York%2C%20NY",
+      "sources": [
+        {
+          "title": "Statue of Liberty Facts — National Park Service",
+          "url": "https://www.nps.gov/stli/learn/statue-of-liberty-facts.htm",
+          "supports": [
+            "location",
+            "description",
+            "1886 dedication"
+          ]
+        },
+        {
+          "title": "Abolition — Statue of Liberty, National Park Service",
+          "url": "https://www.nps.gov/stli/learn/historyculture/abolition.htm",
+          "supports": [
+            "historical significance"
+          ]
+        }
+      ],
+      "siteMatch": {
+        "labels": [],
+        "matchType": "supplemental",
+        "note": "Selected as a representative city landmark; no archive fireworks-viewpoint match or current event access is claimed."
+      },
+      "image": {
+        "src": "images/new-york-city/statue-of-liberty.webp",
+        "width": 1054,
+        "height": 1600,
+        "title": "2016-11 Statue of Liberty 02",
+        "alt": "The illuminated Statue of Liberty and pedestal against a black night sky, photographed from the Staten Island Ferry.",
+        "artist": "0x010C",
+        "artistUrl": "https://commons.wikimedia.org/wiki/User:0x010C",
+        "dateTaken": "Taken on 27 November 2016, 02:18:58",
+        "dateLabel": "Taken on 27 November 2016, 02:18:58",
+        "camera": "NIKON CORPORATION NIKON D5300",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:2016-11_Statue_of_Liberty_02.jpg",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e4/2016-11_Statue_of_Liberty_02.jpg",
+        "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/2016-11_Statue_of_Liberty_02.jpg/1920px-2016-11_Statue_of_Liberty_02.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "attributionRequired": true,
+        "creditLine": "Own work",
+        "attributionText": null,
+        "changes": "Resized to fit within 1600 px; converted to WebP. No crop or retouching.",
+        "originalWidth": 1958,
+        "originalHeight": 2973,
+        "retrievedAt": "2026-12-02",
+        "timeOfDay": "night",
+        "visuallyVerified": true,
+        "lighting": "night",
+        "cameraSource": "Embedded image metadata recorded by Wikimedia Commons"
+      },
+      "shortName": "Statue of Liberty",
+      "shortDescription": "Dedicated in 1886 as a gift from France, Liberty Enlightening the World stands in New York Harbor as an enduring symbol of freedom.",
+      "skylineAnchor": {
+        "x": 70,
+        "y": 70,
+        "landmarkId": "statue-of-liberty",
+        "pathId": "new-york-city-01"
+      },
+      "cardPosition": {
+        "x": 14,
+        "y": 3
+      },
+      "displayCategory": "Historic landmark",
+      "categoryReason": "Dedicated in 1886, the statue symbolizes liberty, American independence and abolition through a later Franco-American commemorative project.",
+      "categorySource": "https://www.nps.gov/stli/learn/historyculture/abolition.htm"
+    },
+    {
+      "id": "new-york-city-empire-state-building",
+      "cityId": "new-york-city",
+      "city": "New York City",
+      "cityZh": "纽约",
+      "name": "Empire State Building",
+      "nameZh": "帝国大厦",
+      "category": "landmark",
+      "themes": [
+        "City architecture",
+        "Urban history"
+      ],
+      "address": "20 West 34th Street, New York, NY 10001",
+      "addressNote": "Official observatory entrance; the building also fronts 350 Fifth Avenue.",
+      "coordinates": null,
+      "summary": "Opened in 1931, this Art Deco skyscraper became a defining New York landmark, with observation decks overlooking the city.",
+      "summaryZh": "这座装饰艺术风格摩天楼于1931年启用，成为纽约的代表性地标，观景台可俯瞰城市。",
+      "significance": "Its architecture and observation decks represent New York’s twentieth-century urban ambitions.",
+      "significanceZh": "其建筑与观景台体现纽约二十世纪的城市发展抱负。",
+      "visitNote": null,
+      "websiteUrl": "https://www.esbnyc.com/about/history",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=Empire%20State%20Building%2020%20West%2034th%20Street%2C%20New%20York%2C%20NY%2010001",
+      "sources": [
+        {
+          "title": "Empire State Building History — Official site",
+          "url": "https://www.esbnyc.com/about/history",
+          "supports": [
+            "description",
+            "historical significance"
+          ]
+        },
+        {
+          "title": "Hours & Directions — Empire State Building",
+          "url": "https://www.esbnyc.com/visit/when-visit",
+          "supports": [
+            "address"
+          ]
+        }
+      ],
+      "siteMatch": {
+        "labels": [],
+        "matchType": "supplemental",
+        "note": "Selected as a representative city landmark; no archive fireworks-viewpoint match or current event access is claimed."
+      },
+      "image": {
+        "src": "images/new-york-city/empire-state-building.webp",
+        "width": 1139,
+        "height": 1600,
+        "title": "Empire State Building Night View",
+        "alt": "The illuminated Empire State Building rises above the Manhattan waterfront in a blue twilight sky.",
+        "artist": "Mike Sinko",
+        "artistUrl": null,
+        "dateTaken": "2018-06-25 02:35:55",
+        "dateLabel": "2018-06-25 02:35:55",
+        "camera": "Canon EOS 7D",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Empire_State_Building_Night_View.jpg",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Empire_State_Building_Night_View.jpg",
+        "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Empire_State_Building_Night_View.jpg/1920px-Empire_State_Building_Night_View.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "attributionRequired": true,
+        "creditLine": "https://www.flickr.com/photos/mikesinko/28740369787/",
+        "attributionText": null,
+        "changes": "Resized to fit within 1600 px; converted to WebP. No crop or retouching.",
+        "originalWidth": 2446,
+        "originalHeight": 3435,
+        "retrievedAt": "2026-12-02",
+        "licenseNote": "The Photograph section licenses the image under CC BY 2.0; the public-domain notice applies to the architecture.",
+        "sourceEdits": "The Commons version was cropped by Ox1997cow in 2021 to focus on the Empire State Building. This project only resized and converted that version.",
+        "timeOfDay": "twilight",
+        "visuallyVerified": true,
+        "lighting": "twilight",
+        "cameraSource": "Embedded image metadata recorded by Wikimedia Commons"
+      },
+      "shortName": "Empire State Building",
+      "shortDescription": "Opened in 1931, this Art Deco skyscraper became a defining New York landmark, with observation decks overlooking the city.",
+      "skylineAnchor": {
+        "x": 812.5,
+        "y": 125,
+        "landmarkId": "empire-state-building",
+        "pathId": "new-york-city-01"
+      },
+      "cardPosition": {
+        "x": 67,
+        "y": 0
+      },
+      "displayCategory": "Historic landmark",
+      "categoryReason": "The 1931 Art Deco skyscraper is a National Historic Landmark representing New York's twentieth-century architectural and commercial history.",
+      "categorySource": "https://www.esbnyc.com/about/history"
+    },
+    {
+      "id": "new-york-city-brooklyn-heights-promenade",
+      "cityId": "new-york-city",
+      "city": "New York City",
+      "cityZh": "纽约",
+      "name": "Brooklyn Heights Promenade",
+      "nameZh": "布鲁克林高地滨河步道",
+      "category": "viewpoint",
+      "themes": [
+        "Independence Day celebration",
+        "Riverfront views"
+      ],
+      "address": "Columbia Heights / Montague Terrace, between Joralemon Street and Orange Street, Brooklyn, NY 11201",
+      "addressNote": "NYC Parks’ named promenade area, not an exact archive camera point. The photographed view is from the promenade overlooking Brooklyn Bridge Park and the East River.",
+      "coordinates": null,
+      "summary": "Overlooking the East River and Lower Manhattan, the promenade appears near the archive’s Independence Day fireworks locations.",
+      "summaryZh": "这条步道俯瞰东河与曼哈顿下城，其附近位置出现在独立日烟花照片档案中。",
+      "significance": "Six photographs in the LIVE archive are assigned to two groups labelled Near Brooklyn Heights Promenade. This records a historical fireworks-viewing area without asserting an exact camera position or present-day access.",
+      "significanceZh": "实时档案中六张照片分属两个标记为“布鲁克林高地步道附近”的组。这表明该区域与历史烟花观赏有关，但不确认精确拍摄点或当前开放安排。",
+      "visitNote": "This is an archive-linked viewing area. Fireworks routes, tickets, closures, and crowd controls change by event year; check current organizer and city notices before visiting.",
+      "websiteUrl": "https://nycgovparks.org/parks/brooklyn-heights-promenade",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=Brooklyn%20Heights%20Promenade%20Columbia%20Heights%20%2F%20Montague%20Terrace%2C%20between%20Joralemon%20Street%20and%20Orange%20Street%2C%20Brooklyn%2C%20NY%2011201",
+      "sources": [
+        {
+          "title": "NYC Parks — Brooklyn Heights Promenade",
+          "url": "https://nycgovparks.org/parks/brooklyn-heights-promenade",
+          "supports": [
+            "official place name",
+            "named area and address"
+          ]
+        },
+        {
+          "title": "NYC Parks — Brooklyn Heights historical sign",
+          "url": "https://nycgovparks.org/about/history/historical-signs/listings?id=136",
+          "supports": [
+            "promenade context"
+          ]
+        },
+        {
+          "title": "J Sonder — one of the archive photographs near the promenade",
+          "url": "https://www.flickr.com/photos/15215996@N08/18801977644/",
+          "supports": [
+            "archived Independence Day photograph"
+          ]
+        },
+        {
+          "title": "mokastet — second archive viewpoint group",
+          "url": "https://www.flickr.com/photos/96924892@N00/19240004350/",
+          "supports": [
+            "archived Independence Day photograph"
+          ]
+        },
+        {
+          "title": "Wikimedia Commons — selected photograph and licensing",
+          "url": "https://commons.wikimedia.org/wiki/File:Night_view_of_Manhattan_from_Brooklyn_Heights_Promenade,_20231006_2015_2369.jpg",
+          "supports": [
+            "photographer",
+            "night photograph",
+            "photo location",
+            "camera metadata",
+            "reuse license"
+          ]
+        }
+      ],
+      "siteMatch": {
+        "labels": [
+          "Near Brooklyn Heights Promenade"
+        ],
+        "photoIds": [
+          "18801977644",
+          "18803983983",
+          "18803995103",
+          "19238480299",
+          "19240004350",
+          "19398565036"
+        ],
+        "matchType": "nearby",
+        "note": "Both LIVE groups with this exact Near label are retained, including all six photo IDs. The selected photograph is documented as a night view from the promenade. It represents the named vicinity, not the six archive photographs’ exact camera points."
+      },
+      "image": {
+        "src": "images/new-york-city/brooklyn-heights-promenade.webp",
+        "width": 1600,
+        "height": 1068,
+        "title": "Night view of Manhattan from Brooklyn Heights Promenade, 20231006 2015 2369",
+        "alt": "Lower Manhattan’s illuminated skyline across the East River, with Brooklyn Bridge Park below, seen from Brooklyn Heights Promenade at night.",
+        "artist": "Jakub Hałun",
+        "artistUrl": "https://commons.wikimedia.org/wiki/User:Jakubhal",
+        "dateTaken": "2023-10-06 20:15:25",
+        "dateLabel": "2023-10-06 20:15:25",
+        "camera": "NIKON CORPORATION NIKON D750",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Night_view_of_Manhattan_from_Brooklyn_Heights_Promenade,_20231006_2015_2369.jpg",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/5/51/Night_view_of_Manhattan_from_Brooklyn_Heights_Promenade%2C_20231006_2015_2369.jpg",
+        "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Night_view_of_Manhattan_from_Brooklyn_Heights_Promenade%2C_20231006_2015_2369.jpg/1920px-Night_view_of_Manhattan_from_Brooklyn_Heights_Promenade%2C_20231006_2015_2369.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+        "attributionRequired": true,
+        "creditLine": "Own work",
+        "attributionText": "Jakub Hałun",
+        "changes": "Resized to fit within 1600 px; converted to WebP. No crop or retouching.",
+        "originalWidth": 5584,
+        "originalHeight": 3728,
+        "retrievedAt": "2026-12-02",
+        "lighting": "night",
+        "visuallyVerified": true,
+        "cameraCoordinates": {
+          "latitude": 40.696286,
+          "longitude": -73.997899
+        },
+        "cameraCoordinatesSource": "https://commons.wikimedia.org/wiki/File:Night_view_of_Manhattan_from_Brooklyn_Heights_Promenade,_20231006_2015_2369.jpg",
+        "cameraSource": "Embedded image metadata recorded by Wikimedia Commons"
+      },
+      "shortName": "Brooklyn Heights Promenade",
+      "shortDescription": "Overlooking the East River and Lower Manhattan, the promenade appears near the archive’s Independence Day fireworks locations.",
+      "cardPosition": {
+        "x": 87,
+        "y": 17
+      },
+      "displayCategory": "Fireworks viewpoint",
+      "categoryReason": "The LIVE fireworks archive associates six July Fourth photographs with Near Brooklyn Heights Promenade; NYC Parks verifies the promenade’s location. The Near qualification is retained.",
+      "categorySource": "https://nycgovparks.org/parks/brooklyn-heights-promenade",
+      "checkedAt": "2026-12-03",
+      "analysisViewpoint": {
+        "source": "assets/city-viewpoints.js",
+        "labels": [
+          "Near Brooklyn Heights Promenade"
+        ],
+        "photoIds": [
+          "18801977644",
+          "18803983983",
+          "18803995103",
+          "19238480299",
+          "19240004350",
+          "19398565036"
+        ]
+      }
+    },
+    {
+      "id": "nashville-tennessee-state-capitol",
+      "cityId": "nashville",
+      "city": "Nashville",
+      "cityZh": "纳什维尔",
+      "name": "Tennessee State Capitol",
+      "nameZh": "田纳西州议会大厦",
+      "category": "landmark",
+      "themes": [
+        "State government",
+        "Independence Day history"
+      ],
+      "address": "600 Dr. Martin L. King Jr. Boulevard, Nashville, TN 37243",
+      "addressNote": null,
+      "coordinates": null,
+      "summary": "Opened in 1859, Tennessee’s hilltop Capitol remains a seat of state government, with a cornerstone laid on July 4, 1845.",
+      "summaryZh": "田纳西州议会大厦于1859年启用，至今仍是州政府所在地；其基石于1845年7月4日奠定。",
+      "significance": "The Capitol links an Independence Day cornerstone ceremony with Tennessee’s continuing civic life.",
+      "significanceZh": "大厦将独立日奠基仪式与田纳西州延续至今的公民生活相连。",
+      "visitNote": null,
+      "websiteUrl": "https://tnmuseum.org/State-Capitol",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=Tennessee%20State%20Capitol%20600%20Dr.%20Martin%20L.%20King%20Jr.%20Boulevard%2C%20Nashville%2C%20TN%2037243",
+      "sources": [
+        {
+          "title": "State Capitol — Tennessee State Museum",
+          "url": "https://tnmuseum.org/State-Capitol",
+          "supports": [
+            "address",
+            "description",
+            "historical significance"
+          ]
+        }
+      ],
+      "siteMatch": {
+        "labels": [],
+        "matchType": "supplemental",
+        "note": "Selected as a representative city landmark; no archive fireworks-viewpoint match or current event access is claimed."
+      },
+      "image": {
+        "src": "images/nashville/tennessee-state-capitol.webp",
+        "width": 1600,
+        "height": 1067,
+        "title": "State Capitol in Nashville at night",
+        "alt": "The Tennessee State Capitol illuminated above trees and a fountain on a dark night.",
+        "artist": "Peggy Anderson",
+        "artistUrl": "https://commons.wikimedia.org/w/index.php?title=User:Peggybill&action=edit&redlink=1",
+        "dateTaken": "2015-08-28 21:07:08",
+        "dateLabel": "2015-08-28 21:07:08",
+        "camera": "NIKON CORPORATION NIKON D3100",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:State_Capitol_in_Nashville_at_night.jpg",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/d/dc/State_Capitol_in_Nashville_at_night.jpg",
+        "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/State_Capitol_in_Nashville_at_night.jpg/1920px-State_Capitol_in_Nashville_at_night.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "attributionRequired": true,
+        "creditLine": "Own work",
+        "attributionText": null,
+        "changes": "Resized to fit within 1600 px; converted to WebP. No crop or retouching.",
+        "originalWidth": 4608,
+        "originalHeight": 3072,
+        "retrievedAt": "2026-12-02",
+        "timeOfDay": "night",
+        "visuallyVerified": true,
+        "lighting": "night",
+        "cameraSource": "Embedded image metadata recorded by Wikimedia Commons"
+      },
+      "shortName": "Tennessee State Capitol",
+      "shortDescription": "Opened in 1859, Tennessee’s hilltop Capitol remains a seat of state government, with a cornerstone laid on July 4, 1845.",
+      "cardPosition": {
+        "x": 18,
+        "y": 15
+      },
+      "displayCategory": "Civic landmark",
+      "categoryReason": "The working state capitol houses the General Assembly and governor's office; its July 4, 1845 cornerstone ceremony belongs to the nineteenth century.",
+      "categorySource": "https://tnmuseum.org/State-Capitol"
+    },
+    {
+      "id": "nashville-att-building",
+      "cityId": "nashville",
+      "city": "Nashville",
+      "cityZh": "纳什维尔",
+      "name": "AT&T Building (333 Commerce)",
+      "nameZh": "AT&T大厦（333 Commerce）",
+      "category": "landmark",
+      "themes": [
+        "City architecture",
+        "Communications history"
+      ],
+      "address": "333 Commerce Street, Nashville, TN 37201",
+      "addressNote": null,
+      "coordinates": null,
+      "summary": "The twin-spire tower now marketed as 333 Commerce is a distinctive downtown landmark tied to Nashville’s telecommunications and commercial history.",
+      "summaryZh": "这座双尖塔高楼现以333 Commerce为名，是纳什维尔市中心的鲜明地标，与当地通信及商业发展历史相连。",
+      "significance": "The former AT&T headquarters represents the modern commercial skyline of Nashville.",
+      "significanceZh": "这座原AT&T总部代表纳什维尔现代商业天际线。",
+      "visitNote": null,
+      "websiteUrl": "https://www.333commerce.com/",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=AT%26T%20Building%20%28333%20Commerce%29%20333%20Commerce%20Street%2C%20Nashville%2C%20TN%2037201",
+      "sources": [
+        {
+          "title": "333 Commerce — Official property site",
+          "url": "https://www.333commerce.com/",
+          "supports": [
+            "current name",
+            "description"
+          ]
+        },
+        {
+          "title": "Prickly Pear Coffee Co. in the AT&T Building — Nashville Downtown Partnership",
+          "url": "https://nashvilledowntown.com/go/prickly-pear-coffee-co",
+          "supports": [
+            "address",
+            "building identity"
+          ]
+        },
+        {
+          "title": "AT&T headquarters — ESa architects",
+          "url": "https://esarch.com/rebuilding-atts-facade-and-keeping-history-alive/",
+          "supports": [
+            "architectural identity",
+            "communications history"
+          ]
+        }
+      ],
+      "siteMatch": {
+        "labels": [],
+        "matchType": "supplemental",
+        "note": "Selected as a representative city landmark; no archive fireworks-viewpoint match or current event access is claimed."
+      },
+      "image": {
+        "src": "images/nashville/att-building.webp",
+        "width": 1067,
+        "height": 1600,
+        "title": "Nashville, TN at night27",
+        "alt": "The illuminated AT&T tower at 333 Commerce in Nashville, seen from an angle where its two spires nearly align.",
+        "artist": "dconvertini",
+        "artistUrl": "https://www.flickr.com/people/42477684@N08",
+        "dateTaken": "Taken on 21 September 2016, 02:28:20",
+        "dateLabel": "Taken on 21 September 2016, 02:28:20",
+        "camera": "NIKON CORPORATION NIKON D7100",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Nashville,_TN_at_night27.jpg",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Nashville%2C_TN_at_night27.jpg",
+        "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Nashville%2C_TN_at_night27.jpg/1920px-Nashville%2C_TN_at_night27.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "attributionRequired": true,
+        "creditLine": "https://www.flickr.com/photos/42477684@N08/30985341552/",
+        "attributionText": null,
+        "changes": "Resized to fit within 1600 px; converted to WebP. No crop or retouching.",
+        "originalWidth": 3734,
+        "originalHeight": 5601,
+        "retrievedAt": "2026-12-02",
+        "timeOfDay": "night",
+        "visuallyVerified": true,
+        "lighting": "night",
+        "cameraSource": "Embedded image metadata recorded by Wikimedia Commons"
+      },
+      "shortName": "AT&T Building",
+      "shortDescription": "The twin-spire tower now marketed as 333 Commerce is a distinctive downtown landmark tied to Nashville’s telecommunications and commercial history.",
+      "skylineAnchor": {
+        "x": 341.09,
+        "y": 147.61,
+        "landmarkId": "att-building",
+        "pathId": "nashville-01"
+      },
+      "cardPosition": {
+        "x": 40,
+        "y": 0
+      },
+      "displayCategory": "City landmark",
+      "categoryReason": "The commercial tower now marketed as 333 Commerce is a recognizable Nashville skyline landmark and office building.",
+      "categorySource": "https://www.333commerce.com/"
+    },
+    {
+      "id": "nashville-east-bank-greenway",
+      "cityId": "nashville",
+      "city": "Nashville",
+      "cityZh": "纳什维尔",
+      "name": "East Bank Greenway",
+      "nameZh": "东岸绿道",
+      "category": "viewpoint",
+      "themes": [
+        "Fireworks viewing",
+        "Cumberland River",
+        "Public greenway"
+      ],
+      "address": "East Bank Greenway, 2 Titans Way, Nashville, TN",
+      "addressNote": "Metro Parks lists this public greenway at 2 Titans Way. The archive label and the photograph refer to the east-bank riverfront vicinity, not a surveyed camera position.",
+      "coordinates": null,
+      "summary": "The East Bank Greenway follows the Cumberland River opposite downtown, with broad views of Nashville’s illuminated riverfront skyline.",
+      "summaryZh": "东岸绿道沿坎伯兰河延伸，与市中心隔河相望，可眺望纳什维尔灯火辉映的河岸天际线。",
+      "significance": "This public riverside route connects the downtown East Bank landscape; the later fireworks analysis records a viewing cluster near the greenway.",
+      "significanceZh": "这条公共河岸步道连接市中心东岸景观；后续烟花分析在绿道附近标注了一组观赏位置。",
+      "visitNote": "The archive says “Near East Bank Greenway,” so the match is approximate. Check current Metro Parks closures and event access; the 2009 photograph and archived points do not establish present-day access.",
+      "websiteUrl": "https://www.nashville.gov/departments/parks/parks",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=East%20Bank%20Greenway%2C%202%20Titans%20Way%2C%20Nashville%2C%20TN",
+      "sources": [
+        {
+          "title": "Nashville’s Parks — Metropolitan Government of Nashville",
+          "url": "https://www.nashville.gov/departments/parks/parks",
+          "supports": [
+            "official name",
+            "public park identity",
+            "address"
+          ]
+        },
+        {
+          "title": "East Bank Greenway at Cumberland Park — Greenways for Nashville",
+          "url": "https://greenwaysfornashville.org/east-bank-greenway-at-cumberland-park/",
+          "supports": [
+            "riverfront location",
+            "greenway route"
+          ]
+        }
+      ],
+      "siteMatch": {
+        "labels": [
+          "Near East Bank Greenway"
+        ],
+        "matchType": "nearby",
+        "photoIds": [
+          "844672697",
+          "844675265",
+          "844679027",
+          "845531304",
+          "845533064",
+          "845533788",
+          "845534156",
+          "845535410",
+          "845535790",
+          "845541264",
+          "845542232"
+        ],
+        "sourceAsset": "assets/city-viewpoints.js",
+        "snapshotAsset": "assets/city-places/source-site-viewpoints.json",
+        "points": [
+          {
+            "x": 51.5597,
+            "y": 50.6561,
+            "name": "Near East Bank Greenway",
+            "photos": [
+              "844672697",
+              "844675265",
+              "844679027",
+              "845531304",
+              "845533064",
+              "845533788",
+              "845534156",
+              "845535410",
+              "845535790",
+              "845541264",
+              "845542232"
+            ]
+          }
+        ],
+        "note": "Matches the named public East Bank Greenway vicinity from the later analysis. Preserve “Near”: neither the archive label nor the photograph establishes the same exact camera coordinates. Do not treat the nearby pedestrian bridge as the viewing location."
+      },
+      "image": {
+        "src": "images/nashville/east-bank-greenway.webp",
+        "width": 1600,
+        "height": 1002,
+        "title": "Nashville skyline 2009",
+        "alt": "Nashville’s illuminated downtown skyline and reflections across the Cumberland River, photographed from its east bank at twilight in 2009.",
+        "artist": "Kaldari",
+        "artistUrl": "https://commons.wikimedia.org/wiki/User:Kaldari",
+        "dateTaken": "2009-04-07",
+        "dateLabel": "7 April 2009",
+        "camera": "Canon Canon EOS DIGITAL REBEL XSi",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Nashville_skyline_2009.jpg",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/0/08/Nashville_skyline_2009.jpg",
+        "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Nashville_skyline_2009.jpg/1920px-Nashville_skyline_2009.jpg",
+        "license": "Public domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "attributionRequired": false,
+        "creditLine": "Own work",
+        "attributionText": null,
+        "changes": "Resized to fit within 1600 px; converted to WebP. No crop or retouching.",
+        "originalWidth": 3770,
+        "originalHeight": 2360,
+        "retrievedAt": "2026-12-02",
+        "lighting": "twilight",
+        "timeOfDay": "twilight",
+        "visuallyVerified": true,
+        "licenseNote": "The Commons Licensing section states that photographer Kaldari released this photograph worldwide into the public domain; the statement applies to the photograph, not just depicted buildings.",
+        "sourceEdits": "The photographer’s Commons file history records a color-balance adjustment on 31 August 2009. This project only resized and converted the supplied photograph.",
+        "verificationNote": "Genuine twilight illumination, Nashville skyline and east-bank riverfront visually verified. The photographer identifies the east bank; no exact camera coordinates are supplied.",
+        "cameraSource": "Embedded image metadata supplied by Wikimedia Commons"
+      },
+      "shortName": "East Bank Greenway",
+      "shortDescription": "The East Bank Greenway follows the Cumberland River opposite downtown, with broad views of Nashville’s illuminated riverfront skyline.",
+      "cardPosition": {
+        "x": 81,
+        "y": 9
+      },
+      "displayCategory": "Fireworks viewpoint",
+      "categoryReason": "The later analysis explicitly labels eleven archived fireworks photographs Near East Bank Greenway. Metro Parks independently confirms the public greenway; this is an archived viewing vicinity, not a current-event admission guarantee.",
+      "categorySource": "https://www.nashville.gov/departments/parks/parks",
+      "checkedAt": "2026-12-02",
+      "analysisViewpoint": {
+        "source": "assets/city-viewpoints.js",
+        "labels": [
+          "Near East Bank Greenway"
+        ],
+        "photoIds": [
+          "844672697",
+          "844675265",
+          "844679027",
+          "845531304",
+          "845533064",
+          "845533788",
+          "845534156",
+          "845535410",
+          "845535790",
+          "845541264",
+          "845542232"
+        ]
+      }
+    },
+    {
+      "id": "philadelphia-independence-hall",
+      "cityId": "philadelphia",
+      "city": "Philadelphia",
+      "cityZh": "费城",
+      "name": "Independence Hall",
+      "nameZh": "独立宫",
+      "category": "landmark",
+      "themes": [
+        "American independence",
+        "Constitutional government"
+      ],
+      "address": "520 Chestnut Street, Philadelphia, PA 19106",
+      "addressNote": null,
+      "coordinates": null,
+      "summary": "Behind this brick facade, the Declaration of Independence and the U.S. Constitution were debated and signed, making Independence Hall a central landmark of the republic.",
+      "summaryZh": "《独立宣言》与《美国宪法》在这座红砖建筑内讨论并签署，使独立宫成为美国共和国历史的核心地标。",
+      "significance": "Its Assembly Room connects the founding declarations of 1776 and the constitutional settlement of 1787.",
+      "significanceZh": "议事厅将1776年的独立宣言与1787年的宪法制定联系在一起。",
+      "visitNote": null,
+      "websiteUrl": "https://www.nps.gov/inde/planyourvisit/independencehall.htm",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=Independence%20Hall%20520%20Chestnut%20Street%2C%20Philadelphia%2C%20PA%2019106",
+      "sources": [
+        {
+          "title": "Visiting Independence Hall — National Park Service",
+          "url": "https://www.nps.gov/inde/planyourvisit/independencehall.htm",
+          "supports": [
+            "address",
+            "description",
+            "historical significance"
+          ]
+        }
+      ],
+      "siteMatch": {
+        "labels": [],
+        "matchType": "supplemental",
+        "note": "Selected as a representative city landmark; no archive fireworks-viewpoint match or current event access is claimed."
+      },
+      "image": {
+        "src": "images/philadelphia/independence-hall.webp",
+        "width": 1600,
+        "height": 1067,
+        "title": "Independence Hall at Night",
+        "alt": "Independence Hall’s brick facade and white clock tower illuminated beneath a black night sky.",
+        "artist": "Abhiram Juvvadi",
+        "artistUrl": "https://commons.wikimedia.org/wiki/User:Abhjuvphotos",
+        "dateTaken": "2023-01-28 20:37:35",
+        "dateLabel": "2023-01-28 20:37:35",
+        "camera": "Canon EOS 77D",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Independence_Hall_at_Night.jpg",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/5/56/Independence_Hall_at_Night.jpg",
+        "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Independence_Hall_at_Night.jpg/1920px-Independence_Hall_at_Night.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "attributionRequired": true,
+        "creditLine": "Own work",
+        "attributionText": null,
+        "changes": "Resized to fit within 1600 px; converted to WebP. No crop or retouching.",
+        "originalWidth": 6000,
+        "originalHeight": 4000,
+        "retrievedAt": "2026-12-02",
+        "timeOfDay": "night",
+        "visuallyVerified": true,
+        "lighting": "night",
+        "cameraSource": "Embedded image metadata recorded by Wikimedia Commons"
+      },
+      "shortName": "Independence Hall",
+      "shortDescription": "Behind this brick facade, the Declaration of Independence and the U.S. Constitution were debated and signed, making Independence Hall a central landmark of the republic.",
+      "cardPosition": {
+        "x": 18,
+        "y": 5
+      },
+      "displayCategory": "Revolutionary history",
+      "categoryReason": "The Declaration of Independence was signed here in 1776, giving the building a direct role in independence; the Constitution followed in 1787.",
+      "categorySource": "https://www.nps.gov/inde/planyourvisit/independencehall.htm"
+    },
+    {
+      "id": "philadelphia-city-hall",
+      "cityId": "philadelphia",
+      "city": "Philadelphia",
+      "cityZh": "费城",
+      "name": "Philadelphia City Hall",
+      "nameZh": "费城市政厅",
+      "category": "landmark",
+      "themes": [
+        "Municipal government",
+        "Civic architecture"
+      ],
+      "address": "1400 John F. Kennedy Boulevard, Philadelphia, PA 19107",
+      "addressNote": null,
+      "coordinates": null,
+      "summary": "Completed in 1901, Philadelphia’s ornate City Hall stands at the heart of Center City as a landmark of municipal government and public architecture.",
+      "summaryZh": "费城华丽的市政厅于1901年建成，矗立市中心核心，是市政管理与公共建筑的地标。",
+      "significance": "The building embodies Philadelphia’s civic institutions and late-nineteenth-century architectural ambition.",
+      "significanceZh": "这座建筑体现费城的市政制度与十九世纪末的建筑抱负。",
+      "visitNote": null,
+      "websiteUrl": "https://www.phila.gov/media/20190327085930/Architectural-Comm-Minutes-20180424.pdf",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=Philadelphia%20City%20Hall%201400%20John%20F.%20Kennedy%20Boulevard%2C%20Philadelphia%2C%20PA%2019107",
+      "sources": [
+        {
+          "title": "City Hall historical review — Philadelphia Historical Commission",
+          "url": "https://www.phila.gov/media/20190327085930/Architectural-Comm-Minutes-20180424.pdf",
+          "supports": [
+            "address",
+            "1901 completion"
+          ]
+        },
+        {
+          "title": "Philadelphia City Commissioners — Official elected officials directory",
+          "url": "https://votes.phila.gov/voting/current-elected-officials/elected-officials-in-philadelphia-county/",
+          "supports": [
+            "municipal government location"
+          ]
+        }
+      ],
+      "siteMatch": {
+        "labels": [],
+        "matchType": "supplemental",
+        "note": "Selected as a representative city landmark; no archive fireworks-viewpoint match or current event access is claimed."
+      },
+      "image": {
+        "src": "images/philadelphia/city-hall.webp",
+        "width": 1600,
+        "height": 1067,
+        "title": "Philadelphia City Hall night",
+        "alt": "Philadelphia City Hall’s clock tower and ornate facade beneath a blue dusk sky.",
+        "artist": "Ben Franske",
+        "artistUrl": null,
+        "dateTaken": "2008-08",
+        "dateLabel": "2008-08",
+        "camera": "Canon EOS DIGITAL REBEL XT",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Philadelphia_City_Hall_night.jpg",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/5/54/Philadelphia_City_Hall_night.jpg",
+        "downloadUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Philadelphia_City_Hall_night.jpg/1920px-Philadelphia_City_Hall_night.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "attributionRequired": true,
+        "creditLine": "Own work",
+        "attributionText": null,
+        "changes": "Resized to fit within 1600 px; converted to WebP. No crop or retouching.",
+        "originalWidth": 3456,
+        "originalHeight": 2304,
+        "retrievedAt": "2026-12-02",
+        "timeOfDay": "twilight",
+        "visuallyVerified": true,
+        "lighting": "twilight",
+        "cameraSource": "Embedded image metadata recorded by Wikimedia Commons"
+      },
+      "shortName": "Philadelphia City Hall",
+      "shortDescription": "Completed in 1901, Philadelphia’s ornate City Hall stands at the heart of Center City as a landmark of municipal government and public architecture.",
+      "cardPosition": {
+        "x": 59,
+        "y": 14
+      },
+      "displayCategory": "Civic landmark",
+      "categoryReason": "Philadelphia's City Hall houses the mayor, City Council and other municipal offices, making its primary identity local civic government.",
+      "categorySource": "https://votes.phila.gov/voting/current-elected-officials/elected-officials-in-philadelphia-county/"
+    },
+    {
+      "id": "philadelphia-kelly-drive-riverfront",
+      "cityId": "philadelphia",
+      "city": "Philadelphia",
+      "cityZh": "费城",
+      "name": "Kelly Drive riverfront / Boathouse Row",
+      "nameZh": "凯利大道河岸／船屋街",
+      "category": "viewpoint",
+      "themes": [
+        "Independence Day celebration",
+        "Riverfront views"
+      ],
+      "address": "Schuylkill River Trail along Kelly Drive, near Boathouse Row, Philadelphia, PA",
+      "addressNote": "Named public riverfront trail area, not a rowing-club address or an exact archive camera point. The selected photograph shows the view from Boathouse Row.",
+      "coordinates": null,
+      "summary": "Kelly Drive’s Schuylkill riverfront offers a skyline setting for Independence Day fireworks near Boathouse Row.",
+      "summaryZh": "凯利大道沿斯库尔基尔河的船屋街附近河岸，是以城市天际线为背景的独立日烟花观赏区域。",
+      "significance": "The LIVE archive identifies two fireworks photographs Near Kelly Drive. Visit Philadelphia’s event guide also identifies the Kelly Drive riverfront and areas beside Boathouse Row as places to watch the July Fourth display.",
+      "significanceZh": "实时档案将两张烟花照片标记为“凯利大道附近”。费城旅游局的活动指南也将凯利大道河岸及船屋街周边列为七月四日烟花观赏区域。",
+      "visitNote": "This is an archive-linked viewing area. Fireworks routes, tickets, closures, and crowd controls change by event year; check current organizer and city notices before visiting.",
+      "websiteUrl": "https://www.visitphilly.com/articles/philadelphia/where-to-watch-the-july-4th-fireworks-in-philadelphia/",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=Kelly%20Drive%20riverfront%20%2F%20Boathouse%20Row%20Schuylkill%20River%20Trail%20along%20Kelly%20Drive%2C%20near%20Boathouse%20Row%2C%20Philadelphia%2C%20PA",
+      "sources": [
+        {
+          "title": "Visit Philadelphia — July Fourth fireworks viewing locations",
+          "url": "https://www.visitphilly.com/articles/philadelphia/where-to-watch-the-july-4th-fireworks-in-philadelphia/",
+          "supports": [
+            "Kelly Drive and Boathouse Row viewing area",
+            "historical event context"
+          ]
+        },
+        {
+          "title": "Philadelphia Parks & Recreation — tours and rentals",
+          "url": "https://www.phila.gov/departments/philadelphia-parks-recreation/things-to-do/tours-and-rentals/",
+          "supports": [
+            "Boathouse Row riverfront location"
+          ]
+        },
+        {
+          "title": "City of Philadelphia — 14 Boathouse Row location documentation",
+          "url": "https://www.phila.gov/media/20250307111327/14-Boathouse-Row-submission.pdf",
+          "supports": [
+            "Boathouse Row relationship to Kelly Drive and Schuylkill riverfront"
+          ]
+        },
+        {
+          "title": "tr.robinson — archive fireworks photograph near Kelly Drive",
+          "url": "https://www.flickr.com/photos/12269257@N03/9573097981/",
+          "supports": [
+            "archived Independence Day photograph"
+          ]
+        },
+        {
+          "title": "Wikimedia Commons — selected photograph and licensing",
+          "url": "https://commons.wikimedia.org/wiki/File:Philly_Night_Skyline_From_Boathouse_Row_-_panoramio.jpg",
+          "supports": [
+            "photographer",
+            "night photograph",
+            "photo location",
+            "camera metadata",
+            "reuse license"
+          ]
+        }
+      ],
+      "siteMatch": {
+        "labels": [
+          "Near Kelly Drive"
+        ],
+        "photoIds": [
+          "9573097981",
+          "9575878782"
+        ],
+        "matchType": "nearby",
+        "note": "The LIVE Near label and both associated photo IDs are retained. The selected photograph was made from Boathouse Row along the Kelly Drive riverfront; it is a representative view from the same named riverfront area, not a confirmed match to either archive camera point."
+      },
+      "image": {
+        "src": "images/philadelphia/kelly-drive-riverfront.webp",
+        "width": 1024,
+        "height": 671,
+        "title": "Philly Night Skyline From Boathouse Row - panoramio",
+        "alt": "Philadelphia’s illuminated skyline and a bridge reflected in the Schuylkill River, photographed from Boathouse Row at night.",
+        "artist": "michaelwm25",
+        "artistUrl": "https://web.archive.org/web/20161013094342/http://www.panoramio.com/user/256932?with_photo_id=17285749",
+        "dateTaken": "Taken on 9 November 2008",
+        "dateLabel": "Taken on 9 November 2008",
+        "camera": "Canon EOS DIGITAL REBEL XT",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Philly_Night_Skyline_From_Boathouse_Row_-_panoramio.jpg",
+        "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/6/68/Philly_Night_Skyline_From_Boathouse_Row_-_panoramio.jpg",
+        "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/6/68/Philly_Night_Skyline_From_Boathouse_Row_-_panoramio.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+        "attributionRequired": true,
+        "creditLine": "https://web.archive.org/web/20161013094341/http://www.panoramio.com/photo/17285749",
+        "attributionText": "michaelwm25",
+        "changes": "Converted to WebP at the source resolution of 1024 × 671 px; no upscale, crop, or retouching.",
+        "originalWidth": 1024,
+        "originalHeight": 671,
+        "retrievedAt": "2026-12-02",
+        "lighting": "night",
+        "visuallyVerified": true,
+        "cameraCoordinates": {
+          "latitude": 39.96915,
+          "longitude": -75.187092
+        },
+        "cameraCoordinatesSource": "https://commons.wikimedia.org/wiki/File:Philly_Night_Skyline_From_Boathouse_Row_-_panoramio.jpg",
+        "cameraSource": "Embedded image metadata recorded by Wikimedia Commons",
+        "metadataNote": "Commons licenses the photograph under the Panoramio author name michaelwm25; embedded credit names Michael W Murphy. The source is 1024 × 671 px."
+      },
+      "shortName": "Kelly Drive riverfront",
+      "shortDescription": "Kelly Drive’s Schuylkill riverfront offers a skyline setting for Independence Day fireworks near Boathouse Row.",
+      "cardPosition": {
+        "x": 83,
+        "y": 0
+      },
+      "displayCategory": "Fireworks viewpoint",
+      "categoryReason": "The exact Near Kelly Drive archive label is supported by Visit Philadelphia’s official July Fourth viewing guide for the Kelly Drive / Boathouse Row riverfront.",
+      "categorySource": "https://www.visitphilly.com/articles/philadelphia/where-to-watch-the-july-4th-fireworks-in-philadelphia/",
+      "checkedAt": "2026-12-03",
+      "analysisViewpoint": {
+        "source": "assets/city-viewpoints.js",
+        "labels": [
+          "Near Kelly Drive"
+        ],
+        "photoIds": [
+          "9573097981",
+          "9575878782"
+        ]
+      }
+    }
+  ],
+  "notes": [
+    "Each city includes at least one viewing area linked by exact label and archive photo IDs to the existing later viewing-location analysis.",
+    "Near labels denote approximate mapped areas, not confirmed camera positions or present-day event access guarantees.",
+    "Original continuous skyline geometry, irregular three-photo layouts, orthogonal connectors, and night/twilight photography are preserved.",
+    "The replayed firework completes while the skyline and photos remain visible; only then do the places depart before the year analysis.",
+    "Photo credits, licenses, official sources, and concise location descriptions are retained per record."
+  ]
+}
