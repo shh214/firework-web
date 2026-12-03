@@ -21,7 +21,7 @@
   const wheelThreshold = 140;
   const cityWheelThreshold = 48;
   const selectionStop = .85;
-  const selectionHold = 2;
+  const selectionHold = 1;
 
   function createChapterScroll(showStep, cityEntry, readingTime) {
     let start, end;
@@ -236,7 +236,7 @@
       galleryTransition = gsap.timeline({ onUpdate: requestDraw });
       if (entering && animation.matrixOpacity > selectionStop) {
         // Reveal the selected photographs at their source positions, then give
-        // the reader two full seconds to locate them before the flight starts.
+        // the reader one full second to locate them before the flight starts.
         galleryTransition.to(animation, { matrixOpacity: selectionStop,
           duration: reduced ? .15 : .3, ease: "power2.out" });
         galleryTransition.to(animation, { matrixOpacity: 0,

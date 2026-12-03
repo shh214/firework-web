@@ -68,8 +68,8 @@ const base = process.env.FIREWORK_URL || "http://127.0.0.1:8001/us-fireworks-scr
       const frames = await page.evaluate(() => selectionFrames);
       const hold = frames.find(frame => frame.opacity === 1 && frame.mix === 1);
       const departure = frames.find(frame => frame.time > hold.time && (frame.mix < 1 || frame.opacity < 1));
-      assert.ok(departure.time - hold.time >= 1950, "The fully visible selection stays at its source for two seconds");
-      assert.ok(departure.time - hold.time < 2300, "The flight begins automatically after the hold");
+      assert.ok(departure.time - hold.time >= 950, "The fully visible selection stays at its source for one second");
+      assert.ok(departure.time - hold.time < 1300, "The flight begins automatically after the hold");
       for (const frame of frames.filter(frame => frame.time >= hold.time && frame.time < departure.time)) {
         assert.ok(frame.positions.every(point => Math.abs(point.x - point.sourceX) < .1 && Math.abs(point.y - point.sourceY) < .1),
           "Every selected image stays centered on its original grid cell during the hold");
@@ -81,7 +81,7 @@ const base = process.env.FIREWORK_URL || "http://127.0.0.1:8001/us-fireworks-scr
       // Returning to the matrix does not require the forward hold.
       await page.keyboard.press("PageUp");
       await page.waitForFunction(() => document.getElementById("cities").style.opacity === "1");
-      checks.push((reduced ? "Reduced motion" : "Normal motion") + ": source positions held for two seconds, then row completes without more input; reverse restores grid");
+      checks.push((reduced ? "Reduced motion" : "Normal motion") + ": source positions held for one second, then row completes without more input; reverse restores grid");
     }
 
     await openMatrix();
