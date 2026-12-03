@@ -352,28 +352,6 @@
   text-underline-offset: 3px;
 }
 .city-year-button:focus-visible { outline: 1px solid #bbb; outline-offset: -2px; }
-.city-year-summary {
-  position: absolute;
-  inset-inline: 5%;
-  color: #c7c6c3;
-  font: 400 14px/1.4 var(--font-body);
-  text-align: center;
-  pointer-events: none;
-}
-.city-year-summary:has(a) { pointer-events: auto; }
-.city-year-summary:has(a)::before {
-  content: "";
-  position: absolute;
-  inset: auto 0 100%;
-  height: var(--summary-gap);
-}
-.city-year-summary a {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: .16em;
-}
-.city-year-summary a:is(:hover, :focus-visible) { color: #fff; }
-.city-year-summary strong { display: block; color: #f7f7f5; font-weight: 500; }
 #boston-river {
   width: 100%;
 }

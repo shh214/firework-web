@@ -64,10 +64,21 @@ async function checkProfileOpens(page, activate) {
         assert.equal(await author.getAttribute("href"), "https://www.flickr.com/people/55455788@N00/");
       }
       if (city !== "Boston") continue;
+      await page.evaluate(() => document.activeElement.blur());
+      await page.mouse.move(0, 1);
+      const defaultCopy = page.locator(".scene-guide-copy");
+      const hint = page.locator(".scene-guide-hint");
+      const titleBox = await defaultCopy.locator("h2").boundingBox();
+      const descriptionBox = await defaultCopy.locator("p").boundingBox();
+      const hintBox = await hint.boundingBox();
       const year = page.locator('.city-year-button[data-year="2009"]');
       const bounds = await year.boundingBox();
       await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height - 8);
       assert.match(await summary.textContent(), /199 photographsHenry Huey Photography contributed 145/);
+      assert.equal(await defaultCopy.isVisible(), false);
+      assert.ok(Math.abs((await summary.locator("strong").boundingBox()).y - titleBox.y) < 1);
+      assert.ok(Math.abs((await summary.locator("span").boundingBox()).y - descriptionBox.y) < 1);
+      assert.ok(Math.abs((await hint.boundingBox()).y - hintBox.y) < 1);
       const author = summary.getByRole("link", { name: "Henry Huey Photography" });
       assert.equal(await author.getAttribute("href"), bostonAuthorUrl);
       assert.equal(await author.evaluate(el => getComputedStyle(el).textDecorationLine), "underline");
@@ -109,7 +120,8 @@ async function checkProfileOpens(page, activate) {
       await page.locator('.city-year-button[data-year="2024"]').hover();
       assert.equal(await summary.textContent().then(s => s.trim()), "No photographs in the collection for this year.");
       await page.mouse.move(0, 1);
-      assert.equal((await summary.textContent()).trim(), "");
+      assert.equal(await summary.isVisible(), false);
+      assert.ok(await defaultCopy.isVisible());
     }
     const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: "reduce" });
     await phone.goto(url.href);
@@ -120,9 +132,9 @@ async function checkProfileOpens(page, activate) {
     assert.match(await phone.locator(".city-year-summary").textContent(), /No photographs.*Boston Pops/);
     const info = await phone.locator(".city-year-summary").boundingBox();
     const last = await phone.locator(".city-year-button").last().boundingBox();
-    const guide = await phone.locator("#scene-guide").boundingBox();
-    assert.ok(Math.abs(info.y - last.y - last.height - 16) < 1);
-    assert.ok(info.y + info.height < guide.y);
+    const hint = await phone.locator(".scene-guide-hint").boundingBox();
+    assert.ok(last.y + last.height < info.y);
+    assert.ok(info.y + info.height <= hint.y);
     await phone.waitForTimeout(550);
     await phone.keyboard.press("PageDown");
     await phone.locator(".boston-year-labels").waitFor({ state: "hidden" });

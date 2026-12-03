@@ -117,7 +117,7 @@
     { names, getCity, selectCity }) => {
     const viewport = section.querySelector(".boston-river-viewport");
     const labels = viewport.querySelector(".boston-year-labels");
-    const yearSummary = viewport.querySelector(".city-year-summary");
+    const yearSummary = document.getElementById("city-year-summary");
     const mapFrame = viewport.querySelector(".boston-river-map");
     const mapDetails = mapFrame.querySelector(".boston-river-map-details");
     const credits = viewport.querySelector(".boston-river-map-credits");
@@ -539,7 +539,11 @@
         const control = target?.closest(".city-year-button");
         if (yearSummary.contains(target ?? null)) year = years.selectedYear;
         else if (id) year = window.FIREWORK_PHOTO_CAPTIONS[id]?.[1];
-        else year = control ? Number(control.dataset.year) : focusedYear;
+        else if (control) year = Number(control.dataset.year);
+        else if (pointer && yearSummary.querySelector("a") &&
+            pointer.y >= labels.lastElementChild.getBoundingClientRect().bottom &&
+            pointer.y <= yearSummary.getBoundingClientRect().top) year = years.selectedYear;
+        else year = focusedYear;
       } else focusedYear = undefined;
       const yearChanged = years.select(year, city.name);
       if (hoveredId === id) return yearChanged;
@@ -609,10 +613,11 @@
       redrawHover();
     });
     function leaveRiver(event) {
-      if (event.pointerType === "touch") return;
+      if (event.pointerType === "touch" || yearSummary.contains(event.relatedTarget)) return;
       pointer = undefined;
       redrawHover();
     }
+    yearSummary.addEventListener("pointerleave", leaveRiver);
     viewport.addEventListener("pointerleave", leaveRiver);
     viewport.addEventListener("pointercancel", leaveRiver);
 

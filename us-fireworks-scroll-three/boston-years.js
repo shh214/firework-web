@@ -89,7 +89,7 @@
 
     const targets = new Map();
 
-    const summary = labels.parentElement.querySelector(".city-year-summary");
+    const summary = document.getElementById("city-year-summary");
     let selected;
 
     function select(year, city) {
@@ -99,6 +99,7 @@
       selected = group;
       group?.button.setAttribute("data-highlighted", "");
       labels.toggleAttribute("data-selected", Boolean(group));
+      summary.hidden = !group;
       const count = group?.points.length;
       summary.firstElementChild.textContent = !group ? "" : count === 0 ? "No photographs in the collection for this year."
         : `${count} ${count === 1 ? "photograph" : "photographs"}`;
@@ -115,11 +116,7 @@
       const pitch = contentWidth / columns;
       const chartTop = axisHeight + (height - axisHeight) * (rows === 1 ? .14 : .045);
       const captionSpace = parseFloat(getComputedStyle(labels).getPropertyValue("--scene-caption-space")) || 0;
-      const summaryGap = 16;
-      const summaryHeight = width < 600 ? 72 : 50;
-      const chartBottom = Math.min(height * (rows === 1 ? .76 : .94), height - captionSpace - summaryHeight - summaryGap);
-      summary.style.setProperty("--summary-gap", summaryGap + "px");
-      summary.style.top = (chartBottom + summaryGap) + "px";
+      const chartBottom = Math.min(height * (rows === 1 ? .76 : .94), height - captionSpace - 16);
       const rowHeight = (chartBottom - chartTop) / rows;
       const plotHeight = Math.max(1, rowHeight - 24);
       const dotRadii = new Map(records.map(([id]) => [id, getFireworkDot(id)[2]]));

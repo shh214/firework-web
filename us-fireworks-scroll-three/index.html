@@ -16,8 +16,8 @@
   <script defer src="../us-fireworks-cloud/cloud-data.js"></script>
   <script defer src="../us-fireworks-sphere/sphere-data.js"></script>
   <script defer src="../us-fireworks-sphere/layout.js"></script>
-  <link rel="stylesheet" href="style.css?v=city-year-highlights">
-  <link rel="stylesheet" href="scene-guide.css?v=caption-second-line">
+  <link rel="stylesheet" href="style.css?v=city-year-caption">
+  <link rel="stylesheet" href="scene-guide.css?v=city-year-caption">
   <link rel="stylesheet" href="city-places.css?v=viewpoints-replay">
   <script defer src="circle-layout.js"></script>
   <script defer src="../us-fireworks-scroll/matrix-layout.js"></script>
@@ -35,7 +35,7 @@
   <script defer src="assets/photo-color-pixels.js"></script>
   <script defer src="main-story-years.js?v=year-endpoints"></script>
   <script defer src="main-story-colors.js?v=barlow"></script>
-  <script defer src="boston-years.js?v=city-year-highlights"></script>
+  <script defer src="boston-years.js?v=city-year-caption"></script>
   <script defer src="water-circles.js"></script>
   <script defer src="city-water-maps/regions.js?v=hudson-river"></script>
   <script defer src="city-water-maps/circles.js?v=water-edge-density"></script>
@@ -46,7 +46,7 @@
   <script defer src="assets/city-viewpoints.js?v=places"></script>
   <script defer src="city-viewpoints.js?v=viewpoint-spacing-18"></script>
   <script defer src="viewpoint-photos.js?v=viewpoint-spacing-18"></script>
-  <script defer src="boston-river.js?v=city-year-highlights"></script>
+  <script defer src="boston-river.js?v=city-year-caption"></script>
   <script defer src="assets/photo-details.js?v=camera-models"></script>
   <script defer src="photo-detail.js?v=assigned-cities"></script>
   <script defer src="photo-explorer.js?v=assigned-cities"></script>
@@ -70,8 +70,15 @@
   </template>
   <main>
     <aside id="scene-guide" aria-labelledby="scene-guide-heading" data-intro-hidden inert>
-      <h2 id="scene-guide-heading">The Fourth</h2>
-      <p id="scene-guide-description" class="scene-guide-description">Fourth of July fireworks, photographed across nine U.S. cities.</p>
+      <div class="scene-guide-text">
+        <div class="scene-guide-copy">
+          <h2 id="scene-guide-heading">The Fourth</h2>
+          <p id="scene-guide-description" class="scene-guide-description">Fourth of July fireworks, photographed across nine U.S. cities.</p>
+        </div>
+        <div id="city-year-summary" class="city-year-summary" role="status" aria-atomic="true" hidden>
+          <strong></strong><span></span>
+        </div>
+      </div>
       <p class="scene-guide-hint">Scroll to begin.</p>
     </aside>
     <nav id="axis" class="chart-axis" aria-label="Cities" tabindex="-1" inert>
@@ -135,9 +142,6 @@
           <section id="city-water-finale" class="city-finale" aria-label="Compare fireworks across nine cities" hidden inert></section>
           <canvas class="boston-river-circles" aria-hidden="true"></canvas>
           <ol class="boston-year-labels" role="list" aria-label="Boston fireworks photographs by capture year" hidden></ol>
-          <div class="city-year-summary" role="status" aria-atomic="true">
-            <strong></strong><span></span>
-          </div>
           <small class="boston-river-map-credits" hidden>
             <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> ·
             <a href="https://openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> ·
