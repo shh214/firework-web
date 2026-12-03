@@ -91,6 +91,15 @@
         gestures.reset();
         select(sphereStep, true);
       },
+      showOrigin() {
+        gestures.reset();
+        select(originStep, true);
+      },
+      playOpening() {
+        if (step !== originStep) return;
+        gestures.reset();
+        select(sphereStep);
+      },
       get atCities() { return !isAnchored(); },
       get awaitingScene() { return readyAt === Infinity; },
       sceneShown() {

@@ -9,7 +9,7 @@
     cities: ["Cities", "One dot per photograph, grouped by city and colored by its dominant firework color.", "Choose a city, or scroll for years."],
     years: ["Years", "Photographs by city and capture year; each dot counts an image, not an event.", "Choose a city to explore."],
     colors: ["Color by city", "One dot per photo, arranged by dominant color; mixed colors pull dots between bands.", "Choose a city to explore."],
-    finale: ["Waterways", "Photographs trace nine cities’ waterways; positions are schematic, not shooting locations.", "Hover for a map. Select a city."],
+    finale: ["Waterways", "Photographs trace nine cities’ waterways; positions are schematic, not shooting locations.", "Scroll to return to the beginning."],
     photos: ["A closer look", "Select a photo for its date, photographer, and colors.", "Scroll or press Escape to return."],
   };
 

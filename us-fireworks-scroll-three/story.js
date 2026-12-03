@@ -308,9 +308,51 @@
       waterStory.setVisible(false);
     }
 
+    let openingReplay;
+    const endingTransition = window.createEndingTransition({
+      reducedMotion,
+      getTarget: () => ({ x: width / 2, y: (height + contentTop) / 2 }),
+      onStart() { colorExplanation.scroll.suspend(true); },
+      onReset() { showHome(true); },
+      onComplete(completed) {
+        if (completed) {
+          // Keep scroll input suspended for one second after the spark is fully
+          // visible, then replay the existing opening burst without another gesture.
+          openingReplay = gsap.delayedCall(1, () => {
+            openingReplay = null;
+            colorExplanation.scroll.suspend(false);
+            colorExplanation.scroll.playOpening();
+            requestDraw();
+          });
+        } else colorExplanation.scroll.suspend(false);
+        if (document.activeElement !== document.getElementById("music-toggle")) canvas.focus({ preventScroll: true });
+        requestDraw();
+      },
+    });
+
+    function returnToOpening() {
+      let dots;
+      if (selectedCity >= 0) dots = waterStory.endingDots();
+      else {
+        composeMainStoryFrame();
+        const bounds = stage.getBoundingClientRect();
+        dots = circleOrder.filter(index => frame[index * 6 + 2] > 0 && frame[index * 6 + 5] > 0).map(index => {
+          const k = index * 6;
+          return { x: bounds.left + frame[k], y: bounds.top + frame[k + 1], radius: frame[k + 2] / 2,
+            color: circles[index].color, alpha: frame[k + 5] * bubbles.alpha };
+        });
+      }
+      endingTransition.start(dots);
+    }
+
     window.createHomeTransition(document.getElementById("site-home"), {
       reducedMotion,
-      onStart() { colorExplanation.scroll.suspend(true); },
+      onStart() {
+        endingTransition.cancel();
+        openingReplay?.kill();
+        openingReplay = null;
+        colorExplanation.scroll.suspend(true);
+      },
       onBlack: showHome,
       onComplete() {
         colorExplanation.scroll.suspend(false);
@@ -319,7 +361,7 @@
       },
     });
 
-    function showHome() {
+    function showHome(opening = false) {
       pageTween?.kill();
       pageTween = null;
       cityBurst.cancel();
@@ -345,9 +387,12 @@
       fireworkHighlight.hidden = true;
       for (const column of cityColumns) column.classList.remove("is-previewed");
       showAxisSelection();
-      colorExplanation.scroll.showSphere();
+      if (opening) colorExplanation.scroll.showOrigin();
+      else colorExplanation.scroll.showSphere();
       const url = new URL(location.href);
-      url.searchParams.set("scene", "sphere");
+      if (opening) url.searchParams.delete("scene");
+      else url.searchParams.set("scene", "sphere");
+      if (opening) url.searchParams.delete("city");
       url.searchParams.delete("effects");
       url.searchParams.delete("burst");
       history.replaceState(history.state, "", url);
@@ -403,10 +448,14 @@
     }
 
     function canAdvanceCity(direction, continuingReturn) {
+      if (endingTransition.active) return false;
       if (selectedCity < 0) {
         const next = mainStoryStep + direction;
-        return mainStoryMotion.position === mainStoryStep && next >= 0 && next <= finaleStep
+        return mainStoryMotion.position === mainStoryStep && next >= 0 && next <= finaleStep + 1
           && (direction < 0 || performance.now() >= mainStoryReadyAt);
+      }
+      if (direction > 0 && cityStep === "later" && waterStory.atFinale) {
+        return !pageTween && waterStory.readyForEnding;
       }
       const sceneReady = direction < 0 ? !continuingReturn || cityReadyAt !== Infinity
         : performance.now() >= cityReadyAt;
@@ -417,6 +466,10 @@
 
     function advanceCity(direction) {
       if (!canAdvanceCity(direction)) return;
+      if (direction > 0 && (selectedCity < 0 ? mainStoryStep === finaleStep : cityStep === "later" && waterStory.atFinale)) {
+        returnToOpening();
+        return;
+      }
       if (selectedCity < 0) {
         const previous = mainStoryStep;
         mainStoryStep += direction;

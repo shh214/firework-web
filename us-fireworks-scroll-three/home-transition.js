@@ -28,6 +28,7 @@
       event.stopPropagation();
       if (timeline) return;
 
+      onStart();
       const wasInert = content.map(node => node.inert);
       content.forEach(node => { node.inert = true; });
       for (const type of inputEvents) window.addEventListener(type, blockSceneInput, { capture: true, passive: false });
@@ -36,7 +37,6 @@
       cover.hidden = false;
       cover.dataset.phase = "out";
       gsap.set(cover, { opacity: 0 });
-      onStart();
       const duration = reducedMotion.matches ? .15 : 1;
       timeline = gsap.timeline({ defaults: { duration, ease: "sine.inOut" }, onComplete() {
         cover.hidden = true;
