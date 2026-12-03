@@ -172,7 +172,8 @@ async function checkMainFinale(page, url) {
       }
       window.dispatchEvent(new WheelEvent("wheel", { deltaY: -1, cancelable: true }));
     });
-    await page.waitForFunction(city => document.getElementById("scene-guide").dataset.scene === `${city}:firework`
+    await page.waitForFunction(city => document.getElementById("scene").dataset.cityStep === "firework"
+      && document.getElementById("scene-guide").dataset.scene === `${city}:firework`
       && Number(document.getElementById("city-places").dataset.progress) === 0, city);
     assert.equal(await nextAct.isVisible(), false, "Returning from places restores the city firework");
   }

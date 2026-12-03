@@ -103,7 +103,7 @@ def cutout_thumbnail(record, photo, cell, png_directory):
 
 
 def build(export_pngs):
-    manifest = (ROOT / "us-fireworks-cloud" / "cloud-data.js").read_text(encoding="utf-8")
+    manifest = (OUTPUT / "assets" / "cloud-data.js").read_text(encoding="utf-8")
     cloud = json.loads(manifest.split("=", 1)[1].strip().removesuffix(";"))
     photos = cloud["photos"]
     cell = cloud["atlas"]["cell"]

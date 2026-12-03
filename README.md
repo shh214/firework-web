@@ -25,10 +25,9 @@ An interactive photographic atlas of Independence Day fireworks in the United St
 | Directory | Contents |
 | --- | --- |
 | [fireworks-atlas/](fireworks-atlas/) | Main atlas page, scene navigation, charts, and photo viewer |
-| [assets/](fireworks-atlas/assets/) | Photo records, color measurements, landmark images, and audio |
+| [assets/](fireworks-atlas/assets/) | Photo records, globe and city layout data, color measurements, landmark images, and audio |
 | [city-water-maps/](fireworks-atlas/city-water-maps/) | Waterway maps, circle layouts, and geographic sources |
-| [us-fireworks-cloud/](us-fireworks-cloud/) and [us-fireworks-sphere/](us-fireworks-sphere/) | Photo IDs and coordinates for the opening globe |
-| [us-fireworks-scroll/](us-fireworks-scroll/) | Shared city layout, styles, and animation library |
+| [vendor/](fireworks-atlas/vendor/) | GSAP animation library |
 | [tools/](tools/) and [tests/](tests/) | Local preview server, audio preparation, and browser checks |
 
 ## Run the preview locally
