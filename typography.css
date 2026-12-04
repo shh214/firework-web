@@ -1,0 +1,17 @@
+:root {
+  --font-body: "Barlow", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+  font-family: var(--font-body);
+  font-weight: 400;
+  line-height: 1.5;
+}
+body { font-family: var(--font-body); }
+button, input, select, textarea { font: inherit; }
+button, select, strong, b { font-weight: 500; }
+h1 { font-family: var(--font-display); font-weight: 600; }
+h2, h3 { font-family: var(--font-body); font-weight: 500; }
+a { text-decoration: none; transition: color 160ms ease; }
+a:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  a, #site-home { transition: none; }
+}

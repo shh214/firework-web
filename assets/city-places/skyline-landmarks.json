@@ -1,0 +1,113 @@
+{
+  "san-diego": {
+    "landmarks": [],
+    "anchors": {}
+  },
+  "st-louis": {
+    "landmarks": [
+      "old-courthouse",
+      "gateway-arch"
+    ],
+    "anchors": {
+      "old-courthouse": {
+        "x": 606.39,
+        "y": 229.6,
+        "landmarkId": "old-courthouse",
+        "pathId": "st-louis-12"
+      },
+      "gateway-arch": {
+        "x": 608.23275,
+        "y": 48.439466,
+        "landmarkId": "gateway-arch",
+        "pathId": "st-louis-01"
+      }
+    }
+  },
+  "san-francisco": {
+    "landmarks": [
+      "golden-gate-bridge"
+    ],
+    "anchors": {
+      "golden-gate-bridge": {
+        "x": 127.59,
+        "y": 225.68,
+        "landmarkId": "golden-gate-bridge",
+        "pathId": "san-francisco-03"
+      }
+    }
+  },
+  "washington-dc": {
+    "landmarks": [
+      "united-states-capitol",
+      "washington-monument"
+    ],
+    "anchors": {
+      "united-states-capitol": {
+        "x": 404.87,
+        "y": 226.13,
+        "landmarkId": "united-states-capitol",
+        "pathId": "washington-dc-02"
+      },
+      "washington-monument": {
+        "x": 602.16,
+        "y": 160.37,
+        "landmarkId": "washington-monument",
+        "pathId": "washington-dc-05"
+      }
+    }
+  },
+  "seattle": {
+    "landmarks": [
+      "space-needle"
+    ],
+    "anchors": {
+      "space-needle": {
+        "x": 282.5,
+        "y": 58,
+        "landmarkId": "space-needle",
+        "pathId": "seattle-01"
+      }
+    }
+  },
+  "boston": {
+    "landmarks": [],
+    "anchors": {}
+  },
+  "new-york-city": {
+    "landmarks": [
+      "statue-of-liberty",
+      "empire-state-building"
+    ],
+    "anchors": {
+      "statue-of-liberty": {
+        "x": 70,
+        "y": 70,
+        "landmarkId": "statue-of-liberty",
+        "pathId": "new-york-city-01"
+      },
+      "empire-state-building": {
+        "x": 812.5,
+        "y": 125,
+        "landmarkId": "empire-state-building",
+        "pathId": "new-york-city-01"
+      }
+    }
+  },
+  "nashville": {
+    "landmarks": [
+      "att-building"
+    ],
+    "anchors": {
+      "att-building": {
+        "x": 341.09,
+        "y": 147.61,
+        "landmarkId": "att-building",
+        "pathId": "nashville-01"
+      }
+    }
+  },
+  "philadelphia": {
+    "landmarks": [],
+    "anchors": {}
+  }
+}

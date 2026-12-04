@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Fireworks on the Fourth — city places</title>
+  <script>
+    const target = new URL('../../', location.href);
+    target.searchParams.set('scene', 'places');
+    target.searchParams.set('city', new URLSearchParams(location.search).get('city') || 'Boston');
+    target.searchParams.set('v', 'viewpoints-replay');
+    location.replace(target.href);
+  </script>
+</head>
+<body><p><a href="../../?scene=places&amp;city=Boston&amp;v=viewpoints-replay">Open the fireworks project</a></p></body>
+</html>
