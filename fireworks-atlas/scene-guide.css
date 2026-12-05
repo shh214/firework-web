@@ -38,6 +38,9 @@
   font: inherit;
   font-weight: 500;
 }
+.scene-guide-description { white-space: pre-line; }
+.opening-count { display: inline-block; min-width: 5ch; text-align: right; font-variant-numeric: tabular-nums; }
+#scene-guide h2:empty, #scene-guide .scene-guide-description:empty { display: none; }
 #scene-guide p { display: block; margin: 0; }
 #scene-guide .scene-guide-hint {
   display: block;

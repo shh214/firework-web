@@ -2,13 +2,13 @@
 
 An interactive photographic atlas of Independence Day fireworks in the United States. Explore 2,965 Flickr photographs dated from 2004 to 2026, starting with a rotating globe of images. Select a photograph to see who took it, when it was taken, and how its colors break down. Select a city to explore its skyline, viewing spots, and waterways.
 
-[Open the local preview](http://127.0.0.1:8427/fireworks-atlas/)
+[Explore Fireworks Atlas](https://shh214.github.io/fireworks-atlas/)
 
 ## Inside the atlas
 
 - **The collection.** Rotate the globe and open individual photographs. The color view groups pixels from the fireworks into seven families, from deep red to silvery white.
 - **Nine city stories.** Explore Boston, Nashville, New York City, Philadelphia, San Diego, San Francisco, Seattle, St. Louis, and Washington, DC. Each story pairs a skyline and local landmarks with a timeline of photographs and a city sound recording.
-- **Waterways.** Follow the Charles River in Boston, the Hudson in New York, or Lake Union in Seattle. Each colored circle represents one photograph. Its position on the water is part of the composition. The map notes document the sites associated with each display.
+- **Waterways.** Follow the Charles River in Boston, the Hudson in New York, or Lake Union in Seattle. The map notes document the sites associated with each display.
 
 ## Data sources and credits
 
@@ -34,7 +34,7 @@ An interactive photographic atlas of Independence Day fireworks in the United St
 
 The main page uses a prebuilt image containing the firework cutouts. This file is stored separately in the project archive. For a fresh clone, copy `fireworks-atlas.webp` from the project archive into the repository's `fireworks-atlas/` directory.
 
-From the repository root, start the preview server with Node.js, then open the preview link above.
+From the repository root, start the preview server with Node.js, then [open the local preview](http://127.0.0.1:8427/fireworks-atlas/).
 
 ```sh
 node tools/preview-sound-track.cjs 8427
