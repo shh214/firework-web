@@ -1,16 +1,68 @@
 (() => {
   "use strict";
 
+  const total = window.FIREWORK_CLOUD.photos.length;
+  const format = new Intl.NumberFormat("en-US");
+  const openingLabel = format.format(total) + " photographs of fireworks";
+
   const chapters = {
-    opening: ["The Fourth", "Fourth of July fireworks, photographed across nine U.S. cities.", "Scroll to begin."],
-    sphere: ["The photographs", "Fourth of July fireworks from nine U.S. cities.", "Drag to turn. Select a photo to look closer."],
+    opening: [openingLabel, "from Independence Day celebrations\nacross 10 U.S. cities, 2004–2026", "Scroll down to begin"],
+    sphere: ["", "", "Drag to turn. Select a photo to look closer."],
     matrix: ["Nine cities", "The collection, grouped by city.", "Select a photo, or scroll to explore color."],
     chemistry: ["Color", "Metals and metal compounds give fireworks their colors.", "Select a firework to see its colorant."],
-    cities: ["Cities", "One dot per photograph, grouped by city and colored by its dominant firework color.", "Choose a city, or scroll for years."],
-    years: ["Years", "Photographs by city and capture year; each dot counts an image, not an event.", "Choose a city to explore."],
-    colors: ["Color by city", "One dot per photo, arranged by dominant color; mixed colors pull dots between bands.", "Choose a city to explore."],
-    finale: ["Waterways", "Photographs trace nine cities’ waterways; positions are schematic, not shooting locations.", "Scroll to return to the beginning."],
-    photos: ["A closer look", "Select a photo for its date, photographer, and colors.", "Scroll or press Escape to return."],
+    cities: ["Cities", "Photographs grouped by city and colored by their dominant firework color.", "Choose a city, or scroll for years."],
+    years: ["Years", "Photographs by city and capture year.", "Choose a city to explore."],
+    colors: ["Color by city", "Photographs arranged by dominant firework color.", "Choose a city to explore."],
+    finale: ["Fireworks by the water", "Each outline traces a body of water near a city’s fireworks display.", "Scroll to return to the beginning."],
+    photos: ["", "Select a photo for its date, photographer, and colors.", "Scroll or press Escape to return."],
+  };
+
+  const launchAreas = {
+    Boston: {
+      name: "Charles River",
+      close: "Fireworks have been launched from barges on the Charles River off the Esplanade.",
+      wide: "The Charles River separates Boston’s Back Bay from Cambridge."
+    },
+    Nashville: {
+      name: "Nissan Stadium",
+      close: "Fireworks have been launched from trailers outside Nissan Stadium on the east bank of the Cumberland River.",
+      wide: "The Cumberland River runs between Nissan Stadium and downtown’s Riverfront Park."
+    },
+    "New York City": {
+      name: "Hudson River",
+      close: "Fireworks have been launched from barges on the Hudson River off Midtown Manhattan.",
+      wide: "The Hudson River runs along Manhattan’s west side."
+    },
+    Philadelphia: {
+      name: "Philadelphia Museum of Art",
+      close: "The Parkway fireworks light up the sky over the Philadelphia Museum of Art.",
+      wide: "The museum stands beside the Schuylkill River at the northwest end of the Benjamin Franklin Parkway."
+    },
+    "San Diego": {
+      name: "Shelter Island",
+      close: "A barge off Shelter Island is one of the launch sites for the Big Bay Boom.",
+      wide: "Shelter Island lies near the entrance to San Diego Bay. Other launch barges are spaced farther along the bay."
+    },
+    "San Francisco": {
+      name: "Pier 39",
+      close: "Fourth of July fireworks have been launched from a barge off Pier 39.",
+      wide: "Pier 39 extends into San Francisco Bay from Fisherman’s Wharf on the city’s northern waterfront."
+    },
+    Seattle: {
+      name: "Lake Union",
+      close: "Seafair launches its Fourth of July fireworks from a barge on Lake Union.",
+      wide: "Lake Union lies north of downtown Seattle, with Gas Works Park on its northern shore."
+    },
+    "St. Louis": {
+      name: "Gateway Arch riverfront",
+      close: "Fireworks have been launched from barges on the Mississippi River beside the Gateway Arch.",
+      wide: "The Gateway Arch stands on the west bank of the Mississippi, between Eads Bridge and Poplar Street Bridge."
+    },
+    "Washington, DC": {
+      name: "Lincoln Memorial Reflecting Pool",
+      close: "Fireworks have been launched from both sides of the Lincoln Memorial Reflecting Pool.",
+      wide: "The Reflecting Pool lies on the National Mall between the Lincoln Memorial and the World War II Memorial."
+    }
   };
 
   const actions = { drag: "drag", click: "click", select: "click", choose: "click",
@@ -29,6 +81,24 @@
     const hint = panel.querySelector(".scene-guide-hint");
     let currentKey, fade, captionBottom = 0, captionTop = 0;
 
+    let countAnimation;
+
+    function showOpeningCount() {
+      if (reducedMotion.matches) return;
+      const count = document.createElement("span");
+      count.className = "opening-count";
+      count.setAttribute("aria-hidden", "true");
+      count.textContent = "0";
+      heading.setAttribute("aria-label", openingLabel);
+      heading.replaceChildren(count, " photographs of fireworks");
+      const value = { photos: 0 };
+      countAnimation = gsap.timeline()
+        .to(value, { photos: total, duration: .85, ease: "steps(18)",
+          onUpdate() { count.textContent = format.format(Math.round(value.photos)); }
+        }, 0)
+        .fromTo(count, { y: -6 }, { y: 0, duration: .85, ease: "bounce.out" }, 0);
+    }
+
     function chapterFor({ chapter, city, waterScene, places, exploring }) {
       if (exploring) return ["photos", chapters.photos];
       if (!city) return [chapter, chapters[chapter]];
@@ -42,14 +112,15 @@
       if (waterScene === 1) return [city + ":years", [city + " · Years",
         "Photographs by capture year, colored by their fireworks.",
         "Hover for a photo. Scroll for the waterway."]];
-      if (waterScene >= 2) return [city + ":water:" + waterScene, [city + (waterScene === 4 ? " · Wider view" : " · Waterways"),
-        waterScene === 2 ? "The photographs trace the water’s shape, not their shooting locations."
-          : waterScene === 3 ? "The map reveals the water beneath the photographs; positions are schematic."
-          : "The city’s photographs within its waterways; positions are schematic, not shooting locations.",
-        waterScene === 2 ? "Hover for a photo."
-          : waterScene === 3 ? "Scroll for a wider view." : "Scroll to explore viewing locations."]];
+      if (waterScene === 2) return [city + ":water:2", [city + " · Waterways",
+        "The photographs trace the water’s shape, not their shooting locations.", "Hover for a photo."]];
+      const area = launchAreas[city];
+      if (area && waterScene === 3) return [city + ":water:3", [city + " · " + area.name,
+        area.close, "Scroll for a wider view."]];
+      if (area && waterScene === 4) return [city + ":water:4", [city + " · " + area.name + " in context",
+        area.wide, "Scroll to explore viewing locations."]];
       return [city + ":firework", [city,
-        "One dot per photograph in the city’s Fourth of July collection.",
+        "",
         "The skyline draws beneath the firework."]];
     }
 
@@ -93,7 +164,10 @@
       const animate = currentKey !== undefined && !fromPlacesToYears && !reducedMotion.matches;
       currentKey = key;
       fade?.kill();
+      countAnimation?.kill();
+      heading.removeAttribute("aria-label");
       write(copy);
+      if (key === "opening") showOpeningCount();
       panel.dataset.scene = key;
       if (animate) {
         fade = gsap.fromTo(panel, { opacity: .2 }, { opacity: 1, duration: .28, ease: "power1.out" });
@@ -105,9 +179,10 @@
       // Measure the tallest caption so images also clear every scene's copy.
       const narrow = matchMedia("(max-width: 699px)").matches;
       const headerBottom = document.getElementById("site-header").getBoundingClientRect().bottom;
+      const headingNodes = [...heading.childNodes];
       const current = [heading.textContent, description.textContent, hint.textContent];
       const copies = [...Object.values(chapters)];
-      for (const city of ["Washington, DC", "San Francisco", "Philadelphia"]) {
+      for (const city of Object.keys(launchAreas)) {
         for (const waterScene of [0, 1, 2, 3, 4, 5]) copies.push(chapterFor({ city, waterScene })[1]);
         copies.push(chapterFor({ city, places: true })[1]);
       }
@@ -119,6 +194,7 @@
         captionTop = Math.min(captionTop, Math.floor(bounds.top));
       }
       write(current);
+      heading.replaceChildren(...headingNodes);
       const top = narrow ? captionBottom + 22 : 0;
       document.documentElement.style.setProperty("--scene-content-top", Math.ceil(top) + "px");
       document.documentElement.style.setProperty("--scene-caption-space", Math.ceil(innerHeight - captionTop + 16) + "px");
